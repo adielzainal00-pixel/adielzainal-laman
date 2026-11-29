@@ -52,6 +52,8 @@ PRODUK = {
         "fail": [
             {"id": "pdf", "label": "Ebook Claude Untuk Pemula (PDF)", "src": SUMBER / "claude-untuk-pemula.pdf",
              "simpan": "claude-untuk-pemula.pdf", "nama_muat": "Claude-Untuk-Pemula-Adiel-Zainal.pdf"},
+            {"id": "skill", "label": "Bonus: Skill SOP edit video untuk Claude Code (ZIP)", "src": SUMBER / "sop-edit-video.zip",
+             "simpan": "sop-edit-video.zip", "nama_muat": "sop-edit-video.zip"},
         ],
     },
     "autopilot": {
@@ -61,6 +63,8 @@ PRODUK = {
              "simpan": "claude-untuk-pemula.pdf", "nama_muat": "Claude-Untuk-Pemula-Adiel-Zainal.pdf"},
             {"id": "pdf2", "label": "Ebook Hermes: Pekerja AI 24 Jam v2 (PDF)", "src": SUMBER / "hermes-v2.pdf",
              "simpan": "hermes-v2.pdf", "nama_muat": "Hermes-Pekerja-AI-24-Jam-v2-Adiel-Zainal.pdf"},
+            {"id": "skill", "label": "Bonus: Skill SOP edit video untuk Claude Code (ZIP)", "src": SUMBER / "sop-edit-video.zip",
+             "simpan": "sop-edit-video.zip", "nama_muat": "sop-edit-video.zip"},
         ],
     },
 }

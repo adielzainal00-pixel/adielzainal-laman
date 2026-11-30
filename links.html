@@ -81,6 +81,7 @@
   var promoAktif = (function () { var x = Date.parse((C.promo || {}).tamat || ""); return !isNaN(x) && Date.now() < x; })();
   var IKON = { claude: "🧠", autopilot: "🚀", hermes: "🤖", meta: "📊", coaching: "🤝", laju: "⚡" };
   var item = [{ href: "index.html" + qs + "#kuiz", ikon: "🧭", t: "Tak pasti mula mana? Kuiz 30 saat", s: "3 soalan, saya cadangkan satu jalan", utama: true }];
+  item.unshift({ href: "/kelas", ikon: "🎓", t: "Sertai komuniti Telegram (kelas percuma 31 hari)", s: "Kelas live setiap malam 9:00, 30 minit, bersama Cikgu Adiel", utama: true, luar: true });
   item.push({ href: "index.html" + qs + "#portfolio", ikon: "🎬", t: "Tonton portfolio, 40 saat", s: "Kerja saya, hasil dan maklum balas pelanggan" });
   (C.produk || []).filter(function (p) { return p.aktif !== false; }).forEach(function (p) {
     item.push({ href: p.id === "coaching" ? "coaching" + qs : "index.html" + qs + "#p-" + p.id, ikon: IKON[p.id] || "•", t: p.nama, s: p.jenis + " · " + p.nota, harga: p.status === "akan_datang" ? "Akan datang" : "RM" + (promoAktif && p.harga_biasa ? p.harga : (p.harga_biasa || p.harga)), asal: promoAktif && p.harga_biasa ? "RM" + p.harga_biasa : "" });

@@ -152,6 +152,27 @@ window.LAMAN = {
       label: "Dibimbing 1-to-1"
     },
     {
+      id: "setup",
+      paparan_grid: false,            // tidak dalam grid produk utama; ada jalur sendiri + halaman /setup-siap
+      jenis: "Setup siap",
+      nama: "Setup Siap Meta Ads + AI",
+      harga: 297,                     // satu harga: Google Meet atau bersemuka (The Curve)
+      harga_biasa: 497,
+      nota: "sesi 30 hingga 45 minit · Google Meet atau bersemuka (The Curve, Mutiara Damansara)",
+      // Keputusan Adiel 1 Dis 2026: RM497 asal, RM297 promosi hingga 31 Dis. Bayar + pilih slot dalam borang tempahan BCL setup-siap.
+      ringkas: "Saya setupkan Claude bersama connector rasmi Meta Ads dalam akaun anda. Selepas siap, anda tidak perlu membuka Ads Manager lagi: tanya sahaja kepada Claude tentang prestasi iklan anda.",
+      isi: [
+        "Claude disambung ke akaun iklan Meta anda melalui connector rasmi Meta",
+        "Uji tiga soalan bersama: belanja semalam, iklan paling jimat, satu cadangan",
+        "Prompt laporan harian atau mingguan disimpan, siap untuk digunakan",
+        "Tiada kata laluan disimpan; anda log masuk dan tekan Allow sendiri",
+        "Google Meet, atau bersemuka di The Curve, Mutiara Damansara",
+        "Pilih tarikh dan masa sesi, kemudian bayar dalam borang yang sama"
+      ],
+      bcl: "https://sassoneworldwide.bcl.my/booking/setup-siap",
+      label: "Siap dipasang"
+    },
+    {
       id: "laju",
       aktif: false,
       jenis: "Ebook",

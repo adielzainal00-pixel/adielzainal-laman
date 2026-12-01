@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="/kecil.css?v=8">
 </head>
 <body>
-<!-- Halaman selepas bayar di BCL. ?p=coaching untuk tempahan coaching; tanpa ?p = ebook. -->
+<!-- Halaman selepas bayar di BCL. ?p=coaching untuk tempahan coaching; ?p=setup untuk Setup Siap; tanpa ?p = ebook. -->
 <main class="bingkai">
   <div class="kepala"><a href="/">Adiel Zainal</a><span>Pembayaran berjaya</span></div>
 
@@ -39,6 +39,18 @@
     </ol>
   </section>
 
+  <section data-untuk="setup" hidden>
+    <p class="kicker">Setup Siap Meta Ads + AI</p>
+    <h1>Slot anda <em>sudah ditempah.</em></h1>
+    <p class="lead">Terima kasih. Tarikh, masa dan cara sesi (Google Meet atau bersemuka di The Curve) ada dalam e-mel pengesahan daripada BCL.</p>
+    <ol class="langkah">
+      <li><span><b>Semak e-mel anda sekarang.</b> E-mel pengesahan BCL mengandungi pautan Google Meet. Untuk sesi bersemuka, saya WhatsApp tempat bertemu yang tepat di The Curve, Mutiara Damansara, sehari sebelum sesi. Anda juga terima peringatan sehari dan sejam sebelum sesi.</span></li>
+      <li><span><b>Sebelum sesi:</b> pastikan langganan Claude Pro anda aktif, dan anda admin akaun iklan Meta bisnes anda.</span></li>
+      <li><span><b>Semasa sesi:</b> sediakan laptop, dan simpan telefon di sisi untuk menerima kod log masuk dan menekan butang Allow. Saya tidak menyimpan kata laluan anda.</span></li>
+      <li><span><b>Nak tukar tarikh?</b> Sekali, sekurang-kurangnya 48 jam sebelum sesi. Tidak hadir atau lewat lebih 15 minit tanpa makluman, sesi dikira selesai. Lihat <a href="/terma">terma</a>.</span></li>
+    </ol>
+  </section>
+
   <div class="kotak">
     <p>Ada soalan? Mesej saya terus. Sertakan nombor resit BCL supaya saya cepat jumpa tempahan anda.</p>
     <a class="btn" data-hubungi href="https://ig.me/m/adielzainal._" target="_blank" rel="noopener noreferrer">Mesej saya →</a>
@@ -46,10 +58,10 @@
 
   <div class="kaki"><span>© Adiel Zainal · SASS ONE WORLDWIDE · No. Pendaftaran SSM: 202603017072 (JR0186691-K)</span><a href="/">Kembali ke laman utama</a></div>
 </main>
-<script src="/config.js?v=31"></script>
+<script src="/config.js?v=32"></script>
 <script>
   (function () {
-    var p = new URLSearchParams(location.search).get("p") === "coaching" ? "coaching" : "ebook";
+    var q = new URLSearchParams(location.search).get("p"); var p = q === "coaching" || q === "setup" ? q : "ebook";
     document.querySelectorAll("[data-untuk]").forEach(function (s) { s.hidden = s.getAttribute("data-untuk") !== p; });
     var C = window.LAMAN || {}, H = C.hubungi || {};
     var url = H.jenis === "instagram" && H.pautan ? H.pautan : (C.whatsapp ? "https://wa.me/" + C.whatsapp : "");

@@ -231,3 +231,15 @@ img,video{max-width:100%;display:block}
 .produk.utama>ul li:before{border-color:#A5B4FC}
 .produk.utama .label{background:linear-gradient(90deg,#FBBF24,#F59E0B);color:#1E1B4B;font-weight:700}
 .produk.utama .btn{background:linear-gradient(135deg,#38BDF8,#818CF8)!important;color:#fff!important;border:0!important;box-shadow:0 10px 30px rgba(129,140,248,.5)}
+/* Jalur Setup Siap (bawah grid produk) */
+.jalur-setup{display:flex;align-items:center;justify-content:space-between;gap:28px;margin-top:28px;padding:26px 30px;border-radius:28px;background:var(--lembut);border:1px solid var(--garis);color:var(--teks);text-decoration:none;transition:box-shadow .2s,transform .2s}
+.jalur-setup:hover{box-shadow:0 10px 30px -12px rgba(31,31,31,.25);transform:translateY(-1px)}
+.jalur-setup .js-teks{display:flex;flex-direction:column;gap:6px;max-width:720px}
+.jalur-setup .js-kicker{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--biru);font-weight:600}
+.jalur-setup b{font-size:22px;font-weight:500;letter-spacing:-.02em}
+.jalur-setup small{font-size:15px;color:var(--teks2);line-height:1.5}
+.jalur-setup .js-harga{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;text-align:right}
+.jalur-setup .js-harga b{font-size:30px}
+.jalur-setup .js-harga s{color:var(--pudar);font-size:15px}
+.jalur-setup .js-cta{margin-top:8px;display:inline-flex;padding:11px 22px;border-radius:99px;background:var(--butang);color:#fff;font-size:15px;font-weight:500;white-space:nowrap}
+@media(max-width:720px){.jalur-setup{flex-direction:column;align-items:flex-start;padding:22px}.jalur-setup .js-harga{align-items:flex-start;text-align:left}}

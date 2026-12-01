@@ -82,7 +82,7 @@
   if (sah) $("#sah").innerHTML = sah; else $("#sah").remove();
 
   // ---------- 4. Produk ----------
-  var PRODUK = (C.produk || []).filter(function (p) { return p.aktif !== false; });
+  var PRODUK = (C.produk || []).filter(function (p) { return p.aktif !== false && p.paparan_grid !== false; });
   var cariProduk = function (id) { return PRODUK.filter(function (p) { return p.id === id; })[0]; };
 
   var belum = function (p) { return p.status === "akan_datang"; };
@@ -158,6 +158,17 @@
       $("[data-beli]", kad).href = pautanBeli(p, cb.checked);
     });
   });
+
+  // Jalur Setup Siap: harga ikut config (selepas promosi, harga biasa sahaja)
+  (function () {
+    var ps = (C.produk || []).filter(function (p) { return p.id === "setup" && p.aktif !== false; })[0];
+    var jalur = $("#jalur-setup");
+    if (!jalur) return;
+    if (!ps) { jalur.remove(); return; }
+    var h = $("[data-setup-harga]", jalur), a = $("[data-setup-asal]", jalur);
+    h.textContent = rm(hargaKini(ps));
+    if (adaPromo(ps)) a.textContent = rm(ps.harga_biasa); else a.remove();
+  })();
 
   // ---------- 4b. Kiraan masa promosi ----------
   (function () {

@@ -6,7 +6,8 @@ window.LAMAN = {
   nama: "Adiel Zainal",
   peranan: "Automasi AI untuk perniagaan · Pengasas SASS ONE",
   domain: "https://adielzainal.com", // dibeli 21 Nov 2026, DNS di Cloudflare
-  emel: "",                         // isi "hello@adielzainal.com" SELEPAS Email Routing dipasang (Cloudflare Email Routing, percuma). Kosong = tak dipapar
+  emel: "sassoneworldwide@gmail.com", // e-mel rasmi (KYC Bayarcash 2 Dis 2026). Dipapar dalam "Hubungi Kami" di footer semua halaman (alat/bina.sh)
+  alamat: "A-13A-15, D'Quince, Petaling Jaya, Selangor", // alamat perniagaan (KYC Bayarcash). Dipapar dalam "Hubungi Kami"
   syarikat: "SASS ONE WORLDWIDE",     // nama berdaftar (Akta Pendaftaran Perniagaan 1956), ikut company profile v3
   ssm: "202603017072 (JR0186691-K)",                          // nombor pendaftaran SSM (Adiel isi sendiri, salin dari company profile hlm 2). Kosong = tak dipapar. Isi = nampak sah macam laman Zakwan
   foto_bio: "aset/pantai-muka.webp",   // avatar (potret profesional dari rakaman ep007)

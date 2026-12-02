@@ -153,7 +153,7 @@
 <footer class="kaki">
   <div class="bekas kaki-dalam">
     <div class="kaki-bawah">
-      <p class="kecil" id="sah"></p>
+      <!--KAKI-SAH-->
       <p class="kecil">© <span id="tahun"></span> Adiel Zainal · <a href="privasi.html">Privasi</a> · <a href="terma">Terma</a></p>
     </div>
   </div>
@@ -169,7 +169,6 @@
   var wa = function (t) { return "https://wa.me/" + no + "?text=" + encodeURIComponent(t + "\n\n(dari laman setup siap)"); };
   document.querySelectorAll("[data-wa]").forEach(function (a) { a.href = wa(a.getAttribute("data-wa")); a.target = "_blank"; a.rel = "noopener"; });
   $("#tahun").textContent = new Date().getFullYear();
-  if (C.syarikat && C.ssm) $("#sah").textContent = C.syarikat + " · No. Pendaftaran SSM: " + C.ssm; else $("#sah").remove();
 
   var p = (C.produk || []).filter(function (x) { return x.id === "setup"; })[0];
   if (!p) return;

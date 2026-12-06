@@ -117,12 +117,12 @@ window.LAMAN = {
       nota: "sekali bayar",
       ringkas: "Pasang Hermes dengan Claude sebagai otaknya: kerja berjadual, laporan ke Telegram dan AI yang membalas WhatsApp 24 jam. Anda bina sendiri, langkah demi langkah.",
       isi: [
-        "Pasang Hermes di VPS, Claude sebagai otak",
-        "Beri arahan dan terima laporan melalui Telegram",
-        "Peta kerja + otak syarikat: 5 fail memori supaya AI tak meneka",
-        "Kerja berjadual, dengan Notion sebagai jambatan Claude ⇄ Hermes",
-        "AI balas WhatsApp 24 jam cara rasmi, dengan serahan kepada anda",
-        "Pelan 30 hari dan 10 silap yang saya dah buat"
+        "Claude Code pasang Hermes di VPS untuk anda, Claude sebagai otak",
+        "Beri arahan dan terima laporan pagi melalui Telegram",
+        "Gmail dan Google Sheet: resit masuk sendiri, laporan jualan 9 malam",
+        "Bot jaga group komuniti anda, diam kecuali dipanggil",
+        "AI balas WhatsApp 24 jam cara rasmi, mod draf 7 hari dan suis henti",
+        "8 shortcut mahal dan 12 kerja sebenar dari 5 bulan kami"
       ],
       tambahan: { nama: "Sesi Pasang Bersama 1 jam", harga: 150 },
       bcl: "",

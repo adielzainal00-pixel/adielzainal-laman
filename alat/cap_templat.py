@@ -42,8 +42,8 @@ PRODUK = {
     "hermes": {
         "nama": "Hermes: Pekerja AI 24 Jam",
         "fail": [
-            {"id": "pdf", "label": "Ebook Hermes: Pekerja AI 24 Jam (PDF)", "src": DP / "ebook" / "hermes.pdf",
-             "simpan": "hermes.pdf", "nama_muat": "Hermes-Pekerja-AI-24-Jam-Adiel-Zainal.pdf"},
+            {"id": "pdf", "label": "Ebook Hermes: Pekerja AI 24 Jam (PDF)", "src": SUMBER / "hermes-3.pdf",
+             "simpan": "hermes-3.pdf", "nama_muat": "Hermes-Pekerja-AI-24-Jam-Adiel-Zainal.pdf"},
         ],
     },
     # 3 pakej baru (26 Nov 2026). Sumber PDF dalam .produk-sumber/ (gitignore), salinan dari VPS company/coaching/ebook_update/.
@@ -61,8 +61,8 @@ PRODUK = {
         "fail": [
             {"id": "pdf", "label": "Ebook Claude Untuk Pemula (PDF)", "src": SUMBER / "claude-untuk-pemula.pdf",
              "simpan": "claude-untuk-pemula.pdf", "nama_muat": "Claude-Untuk-Pemula-Adiel-Zainal.pdf"},
-            {"id": "pdf2", "label": "Ebook Hermes: Pekerja AI 24 Jam v2 (PDF)", "src": SUMBER / "hermes-v2.pdf",
-             "simpan": "hermes-v2.pdf", "nama_muat": "Hermes-Pekerja-AI-24-Jam-v2-Adiel-Zainal.pdf"},
+            {"id": "pdf2", "label": "Ebook Hermes: Pekerja AI 24 Jam (PDF)", "src": SUMBER / "hermes-3.pdf",
+             "simpan": "hermes-3.pdf", "nama_muat": "Hermes-Pekerja-AI-24-Jam-Adiel-Zainal.pdf"},
             {"id": "skill", "label": "Bonus: Skill SOP edit video untuk Claude Code (ZIP)", "src": SUMBER / "sop-edit-video.zip",
              "simpan": "sop-edit-video.zip", "nama_muat": "sop-edit-video.zip"},
         ],

@@ -36,6 +36,7 @@ window.LAMAN = {
   // Produk. "bcl" = pautan borang BCL.my. Kosong = butang beli buka WhatsApp dengan mesej pesanan siap ditaip.
   // PROMOSI. "harga" = harga promo sekarang, "harga_biasa" = harga selepas promo tamat.
   // Selepas "tamat", laman terus tunjuk harga_biasa sahaja (kiraan masa dan harga potong hilang sendiri).
+  // Produk boleh ada "promo_tamat" sendiri (contoh Setup Siap); ia mengatasi tarikh umum ini untuk produk itu.
   promo: {
     tajuk: "Promosi hujung tahun",
     tamat: "2026-12-31T23:59:00+08:00"   // 31 Dis 2026, 11:59 malam waktu Malaysia
@@ -159,6 +160,7 @@ window.LAMAN = {
       nama: "Setup Siap Meta Ads + AI",
       harga: 297,                     // satu harga: Google Meet atau bersemuka (The Curve)
       harga_biasa: 497,
+      promo_tamat: "2027-02-28T23:59:00+08:00",  // Adiel 7 Dis: promosi Setup Siap dilanjut sampai sebelum Raya (28 Feb 2027, 11:59 malam)
       nota: "sesi 30 hingga 45 minit · Google Meet atau bersemuka (The Curve, Mutiara Damansara)",
       // Keputusan Adiel 1 Dis 2026: RM497 asal, RM297 promosi hingga 31 Dis. Bayar + pilih slot dalam borang tempahan BCL setup-siap.
       ringkas: "Saya setupkan Claude bersama connector rasmi Meta Ads dalam akaun anda. Selepas siap, anda tidak perlu membuka Ads Manager lagi: tanya sahaja kepada Claude tentang prestasi iklan anda.",

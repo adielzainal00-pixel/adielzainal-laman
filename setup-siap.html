@@ -136,7 +136,7 @@
         <details><summary>Online atau bersemuka, dan bila slotnya?</summary><p>Kedua-duanya pada harga yang sama. Google Meet setiap hari pada 12:30 tengah hari, 2:00 petang atau 5:30 petang. Bersemuka di The Curve, Mutiara Damansara, setiap hari pada 9:00 pagi atau 2:00 petang. Tempahan sekurang-kurangnya 24 jam lebih awal.</p></details>
         <details><summary>Bagaimana jika saya belum ada Claude Pro?</summary><p>Langgan Claude Pro atas nama anda sebelum sesi. Jika sesi tidak dapat disiapkan kerana langganan atau akses admin belum sedia, anda boleh menukar slot sekali secara percuma.</p></details>
         <details><summary>Bagaimana cara membuat tempahan?</summary><p>Tekan butang pada kad harga di atas. Pilih Google Meet atau bersemuka, pilih tarikh dan masa, kemudian bayar di halaman BCL.my yang selamat (FPX, atau DuitNow QR dengan e-wallet seperti Touch 'n Go, Grab dan Boost). E-mel pengesahan (termasuk pautan Google Meet) terus dihantar kepada anda, diikuti peringatan sehari dan sejam sebelum sesi.</p></details>
-        <details><summary>Bilakah promosi berakhir?</summary><p>Pada 31 Disember 2026, 11:59 malam. Selepas itu, harga biasa RM497 dikenakan.</p></details>
+        <details><summary>Bilakah promosi berakhir?</summary><p>Pada 28 Februari 2027, 11:59 malam (sebelum Raya). Selepas itu, harga biasa RM497 dikenakan.</p></details>
       </div>
     </div>
   </section>
@@ -172,7 +172,8 @@
 
   var p = (C.produk || []).filter(function (x) { return x.id === "setup"; })[0];
   if (!p) return;
-  var tamat = Date.parse((C.promo || {}).tamat || "");
+  var tamat = Date.parse(p.promo_tamat || (C.promo || {}).tamat || "");
+  var tarikhTamat = isNaN(tamat) ? "" : new Date(tamat).toLocaleDateString("ms-MY", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kuala_Lumpur" });
   var promo = !isNaN(tamat) && Date.now() < tamat && p.harga_biasa > p.harga;
   var harga = promo || !p.harga_biasa ? p.harga : p.harga_biasa;
   var lencana = $("#lencana");
@@ -183,7 +184,7 @@
     '<p class="jenis">' + esc(p.jenis) + "</p><h3>" + esc(p.nama) + "</h3>" +
     '<p class="harga"><span class="nilai">' + rm(harga) + "</span>" +
     (promo ? ' <s class="asal">' + rm(p.harga_biasa) + '</s><span class="jimat">Jimat ' + rm(p.harga_biasa - p.harga) + "</span>" : "") +
-    "<small>" + esc(p.nota) + (promo ? " · harga promosi sehingga 31 Dis 2026" : "") + "</small></p>" +
+    "<small>" + esc(p.nota) + (promo ? " · harga promosi sehingga " + tarikhTamat : "") + "</small></p>" +
     '<p class="ringkas">' + esc(p.ringkas) + "</p>" +
     "<ul>" + (p.isi || []).map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</ul>" +
     '<p class="tambahan-nota">Pilih Google Meet atau bersemuka, pilih slot, kemudian bayar (FPX, DuitNow QR atau e-wallet).</p>' +

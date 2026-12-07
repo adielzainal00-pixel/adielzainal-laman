@@ -87,7 +87,8 @@
   var PROMO = C.promo || {};
   var promoTamat = Date.parse(PROMO.tamat || "");
   var promoAktif = function () { return !isNaN(promoTamat) && Date.now() < promoTamat; };
-  var adaPromo = function (p) { return promoAktif() && p.harga_biasa && p.harga_biasa > p.harga; };
+  var promoProduk = function (p) { var t = Date.parse(p.promo_tamat || ""); return isNaN(t) ? promoAktif() : Date.now() < t; };
+  var adaPromo = function (p) { return promoProduk(p) && p.harga_biasa && p.harga_biasa > p.harga; };
   var hargaKini = function (p) { return adaPromo(p) || !p.harga_biasa ? p.harga : p.harga_biasa; };
   var hargaTeks = function (p) { return belum(p) && !p.harga ? "Akan datang" : rm(hargaKini(p)); };
   var notaHarga = function (p) { return belum(p) ? "Dibuka semula tak lama lagi" : esc(p.nota); };

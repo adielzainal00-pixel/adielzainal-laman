@@ -61,27 +61,61 @@ window.LAMAN = {
       ],
       bcl: "https://sassoneworldwide.bcl.my/form/meta-ads-automation",
       bcl_tambahan: "",
-      label: "Mula di sini"
+      label: "Mula di sini",
+      paparan_grid: false             // 12.12 (Adiel 11 Dis): tangga 3 kad; ebook Claude jadi jalur "Baru nak mula?" bawah kad
     },
     {
       id: "autopilot",
       jenis: "2 ebook + video",
+      untuk: "Nak belajar sendiri",   // tangga "Pilih cara anda" (Adiel 11 Dis)
       nama: "Pakej Bisnes Autopilot",
       harga: 177,
       harga_biasa: 338,
       nota: "sekali bayar · 2 ebook",
-      ringkas: "Claude menjadi otak, Hermes menjadi pekerja 24 jam. Claude menulis dan berfikir untuk perniagaan anda; Hermes menjalankan kerja itu secara automatik, walaupun anda sedang tidur.",
+      ringkas: "Dua ebook untuk anda bina sendiri, langkah demi langkah.",
       isi: [
-        "Ebook Claude Untuk Pemula, lengkap dengan video",
-        "Ebook Hermes: Pekerja AI 24 Jam, edisi baharu yang bersambung terus dengan ebook Claude",
-        "Pelan 7 hari merentas dua ebook, dengan automasi pertama anda sebagai matlamat hari ke-7",
-        "AI membalas WhatsApp 24 jam cara rasmi, serta laporan dan kerja berjadual ke Telegram",
-        "Harga pakej (RM177) ditolak penuh jika anda naik taraf ke coaching dalam 14 hari",
-        "Kemas kini percuma"
+        "Ebook Claude Untuk Pemula",
+        "Ebook Hermes: Pekerja AI 24 Jam",
+        "Semua 20 kit keyword",
+        "Video setiap bab"
       ],
       bcl: "https://sassoneworldwide.bcl.my/form/hermes",
-      bcl_tambahan: "",
-      label: "Paling berbaloi",
+      bcl_tambahan: ""
+    },
+    {
+      // Flash sale 12.12 (keputusan Adiel 11 Dis 2026): RM199 dibuka sekarang hingga 12 Dis 11:59 malam, kemudian RM299. Tiada kupon.
+      // Penghantaran: worker/produk.json "terusjalan" (2 ebook + 3 template; template Urus Iklan untuk 50 pembeli terawal).
+      id: "terusjalan",
+      jenis: "2 ebook + 3 template",
+      untuk: "Nak terus jalan",
+      nama: "Pakej Terus Jalan",
+      harga: 199,
+      harga_biasa: 299,
+      promo_tamat: "2026-12-12T23:59:00+08:00",
+      kilat: true,                    // kiraan masa atas grid ikut tarikh produk ini semasa promo
+      kilat_tajuk: "Malas setup AI? Ni untuk anda.",
+      label_promo: "12.12 sahaja",    // ganti harga potong semasa promo
+      nota: "sekali bayar",
+      nota_promo: "Selepas 12.12: RM299",
+      nilai_senarai: [
+        ["Ebook Claude Untuk Pemula", "RM169"],
+        ["Ebook Hermes: Pekerja AI 24 Jam", "RM169"],
+        ["3 template siap pasang", "RM141"],
+        ["Semua 20 kit keyword", "RM60"],
+        ["Nilai", "RM539"]
+      ],
+      ringkas: "Semua dalam Autopilot, ditambah 3 template. Beri template kepada Claude, dan Claude pasangkan untuk anda.",
+      isi_tebal: true,                // "Nama: teks" -> nama ditebalkan
+      isi: [
+        "Edit Video: hantar footage, Claude potong dan letak sari kata",
+        "Cari Leads: senarai bakal pelanggan, siap gred A/B/C",
+        "Admin AI: WhatsApp balas sendiri, buat sebut harga dan invois"
+      ],
+      bonus: { tajuk: "50 pembeli terawal:", teks: "+ template Urus Iklan. Sambung Claude ke Meta Ads, kemudian tanya tentang iklan anda." },
+      terus: "Ebook dan template terus dihantar ke e-mel selepas bayar",
+      butang_promo: "Ambil harga 12.12 →",
+      bcl: "https://sassoneworldwide.bcl.my/form/terus-jalan",
+      label: "⭐ Paling popular",
       utama: true
     },
     {
@@ -133,25 +167,20 @@ window.LAMAN = {
     {
       id: "coaching",
       jenis: "1-to-1",
+      untuk: "Nak orang pasangkan",
       nama: "Coaching Automasi 1-to-1",
       harga: 977,                     // satu harga: Google Meet atau bersemuka
       harga_biasa: 1499,
       nota: "sesi sehingga 3 jam · Google Meet atau bersemuka (KL dan Selangor)",
       // Satu coaching (keputusan Adiel 28 Nov 2026): edit video dengan Claude ialah salah satu automasi yang boleh dipilih.
       // Bayar di borang BCL coaching-automasi, kemudian pilih slot di /tempah-sesi (Calendly).
-      ringkas: "Kita pasang pekerja AI dalam perniagaan anda, bersama-sama. Pilih kerja yang paling banyak makan masa: balas WhatsApp, susulan lead, laporan iklan, rekod resit, atau edit video content dengan Claude.",
+      ringkas: "Kita pasang pekerja AI dalam perniagaan anda bersama-sama.",
       isi: [
-        "30 minit audit: pilih kerja pertama untuk diautomasikan",
-        "Sehingga 2 jam 30 minit memasang bersama sehingga ia berjalan",
-        "Pilihan automasi termasuk edit video dengan Claude (kapsyen, motion graphic, muzik, ikut style video rujukan)",
-        "Belajar asas Hermes, Meta Ads dan Claude semasa membina",
-        "Bayar dulu, kemudian pilih tarikh dan masa sesi terus selepas bayar",
-        "Ringkasan dan tugasan susulan dalam masa 24 jam",
-        "Bonus: Pakej Bisnes Autopilot (ebook + video bab) dan semua kit keyword, percuma",
-        "Harga yang sama untuk Google Meet atau bersemuka di KL dan Selangor (lokasi disahkan selepas tempahan)"
+        "Sesi sehingga 3 jam, Google Meet atau bersemuka (KL & Selangor)",
+        "Pekerja AI anda berjalan sebelum sesi tamat",
+        "Percuma: Pakej Autopilot + semua kit"
       ],
-      bcl: "https://sassoneworldwide.bcl.my/form/coaching-automasi",
-      label: "Dibimbing 1-to-1"
+      bcl: "https://sassoneworldwide.bcl.my/form/coaching-automasi"
     },
     {
       id: "setup",

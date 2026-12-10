@@ -41,7 +41,7 @@
   .harga-kecil s{font-weight:400;opacity:.55;font-size:.8em;margin-right:2px}
 </style>
 <link rel="stylesheet" href="hero-a.css?v=28">
-<script src="config.js?v=32"></script>
+<script src="config.js?v=33"></script>
 </head>
 <body>
 <header class="hero-a">
@@ -81,12 +81,15 @@
   document.getElementById("ke-utama").href = "index.html" + qs;
 
   var promoAktif = (function () { var x = Date.parse((C.promo || {}).tamat || ""); return !isNaN(x) && Date.now() < x; })();
-  var IKON = { claude: "🧠", autopilot: "🚀", hermes: "🤖", meta: "📊", coaching: "🤝", setup: "🛠️", laju: "⚡" };
+  var IKON = { claude: "🧠", autopilot: "🚀", terusjalan: "🎁", hermes: "🤖", meta: "📊", coaching: "🤝", setup: "🛠️", laju: "⚡" };
+  // promo ikut produk (promo_tamat sendiri, cth. 12.12 Pakej Terus Jalan) atau tarikh umum
+  var promoP = function (p) { var t = Date.parse(p.promo_tamat || ""); return isNaN(t) ? promoAktif : Date.now() < t; };
   var item = [{ href: "index.html" + qs + "#kuiz", ikon: "🧭", t: "Tak pasti mula mana? Kuiz 30 saat", s: "3 soalan, saya cadangkan satu jalan", utama: true }];
   item.unshift({ href: "/kelas", ikon: "🎓", t: "Sertai komuniti Telegram (kelas percuma 31 hari)", s: "Kelas live setiap malam 9:00, 30 minit, bersama Adiel", utama: true, luar: true });
   item.push({ href: "index.html" + qs + "#portfolio", ikon: "🎬", t: "Tonton portfolio, 40 saat", s: "Kerja saya, hasil dan maklum balas pelanggan" });
   (C.produk || []).filter(function (p) { return p.aktif !== false; }).forEach(function (p) {
-    item.push({ href: p.id === "coaching" ? "coaching" + qs : p.id === "setup" ? "setup-siap" + qs : "index.html" + qs + "#p-" + p.id, ikon: IKON[p.id] || "•", t: p.nama, s: p.jenis + " · " + p.nota, harga: p.status === "akan_datang" ? "Akan datang" : "RM" + (promoAktif && p.harga_biasa ? p.harga : (p.harga_biasa || p.harga)), asal: promoAktif && p.harga_biasa ? "RM" + p.harga_biasa : "" });
+    var pr = promoP(p);
+    item.push({ href: p.id === "coaching" ? "coaching" + qs : p.id === "setup" ? "setup-siap" + qs : "index.html" + qs + (p.paparan_grid === false ? "#produk" : "#p-" + p.id), ikon: IKON[p.id] || "•", t: p.nama, s: p.jenis + " · " + p.nota, harga: p.status === "akan_datang" ? "Akan datang" : "RM" + (pr && p.harga_biasa ? p.harga : (p.harga_biasa || p.harga)), asal: pr && p.harga_biasa ? "RM" + p.harga_biasa : "" });
   });
   if ((C.bukti || {}).angka && C.bukti.angka.length) item.push({ href: "index.html" + qs + "#bukti", ikon: "📈", t: "Data sebenar: 708 perbualan iklan", s: "Kos setiap perbualan ikut industri" });
   item.push({ href: wa("Hi Adiel, saya nak tanya pasal automasi AI untuk bisnes saya."), ikon: "💬", t: viaIG ? (H.label || "DM Instagram") : "WhatsApp saya", s: "Tanya dulu, saya cadangkan satu", luar: true });

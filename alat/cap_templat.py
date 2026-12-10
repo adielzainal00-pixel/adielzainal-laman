@@ -67,6 +67,24 @@ PRODUK = {
              "simpan": "sop-edit-video.zip", "nama_muat": "sop-edit-video.zip"},
         ],
     },
+    # Flash sale 12.12 (Adiel 11 Dis 2026). Template ZIP dalam .produk-sumber/ (sumber: digital-products/bonus/, lead-gen-master, ai-admin-template/dist).
+    "terusjalan": {
+        "nama": "Pakej Terus Jalan",
+        "fail": [
+            {"id": "pdf", "label": "Ebook Claude Untuk Pemula (PDF)", "src": SUMBER / "claude-untuk-pemula.pdf",
+             "simpan": "claude-untuk-pemula.pdf", "nama_muat": "Claude-Untuk-Pemula-Adiel-Zainal.pdf"},
+            {"id": "pdf2", "label": "Ebook Hermes: Pekerja AI 24 Jam (PDF)", "src": SUMBER / "hermes-3.pdf",
+             "simpan": "hermes-3.pdf", "nama_muat": "Hermes-Pekerja-AI-24-Jam-Adiel-Zainal.pdf"},
+            {"id": "video", "label": "Template Edit Video (ZIP)", "src": SUMBER / "sop-edit-video.zip",
+             "simpan": "sop-edit-video.zip", "nama_muat": "Template-Edit-Video.zip"},
+            {"id": "leads", "label": "Template Cari Leads (ZIP)", "src": SUMBER / "cari-leads.zip",
+             "simpan": "cari-leads.zip", "nama_muat": "Template-Cari-Leads.zip"},
+            {"id": "admin", "label": "Template Admin AI (ZIP)", "src": SUMBER / "admin-ai.zip",
+             "simpan": "admin-ai.zip", "nama_muat": "Template-Admin-AI.zip"},
+            {"id": "iklan", "label": "Bonus 50 pembeli terawal: Template Urus Iklan (ZIP)", "src": SUMBER / "urus-iklan.zip",
+             "simpan": "urus-iklan.zip", "nama_muat": "Template-Urus-Iklan.zip", "bonus50": True},
+        ],
+    },
 }
 
 
@@ -116,6 +134,8 @@ def main():
             src = kit_terbaru() if f["src"] == "KIT" else f["src"]
             tmp = DIST / f"tmp-{pid}-{f['simpan']}"
             masuk = {"id": f["id"], "label": f["label"], "nama_muat": f["nama_muat"]}
+            if f.get("bonus50"):
+                masuk["bonus50"] = True
             if tmp.suffix == ".pdf":
                 masuk["offset"] = templat_pdf(src, tmp)
             else:

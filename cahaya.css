@@ -243,3 +243,19 @@ img,video{max-width:100%;display:block}
 .jalur-setup .js-harga s{color:var(--pudar);font-size:15px}
 .jalur-setup .js-cta{margin-top:8px;display:inline-flex;padding:11px 22px;border-radius:99px;background:var(--butang);color:#fff;font-size:15px;font-weight:500;white-space:nowrap}
 @media(max-width:720px){.jalur-setup{flex-direction:column;align-items:flex-start;padding:22px}.jalur-setup .js-harga{align-items:flex-start;text-align:left}}
+
+/* 12.12 tangga 3 kad (Adiel 11 Dis 2026): senarai nilai, bonus 50 terawal, kotak kiraan kilat, jalur ebook Claude */
+.produk .nilai-senarai{margin:14px 0 2px;border-radius:16px;background:var(--lembut);padding:12px 14px}
+.produk .nilai-senarai p{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:#444746;padding:3px 0}
+.produk .nilai-senarai p.jumlah{border-top:1px solid var(--garis);margin-top:6px;padding-top:8px;color:#1F1F1F;font-weight:600}
+.produk > ul li b{color:inherit;font-weight:600}
+.produk.utama .terus{color:#81C995}
+.produk .bonus{border-radius:16px;padding:12px 14px;margin:0 0 14px;background:#FEF7E0;border:1px dashed #F9AB00;font-size:14px;color:#5F4B00;line-height:1.5}
+.produk .bonus b{color:#3C2F00}
+.produk .terus{font-size:13px;color:#137333;font-weight:500;margin:0 0 14px}
+.promo-kira.kilat{background:linear-gradient(135deg,#FCE8E6,#E9DDFF 60%,#D3E3FD)}
+.promo-kira.kilat .kicker{display:inline-block;font-size:13px;font-weight:600;padding:5px 12px;border-radius:99px;background:#B3261E;color:#fff}
+.promo-kira.kilat .kilat-h{display:block;font-size:clamp(24px,5.5vw,34px);font-weight:500;letter-spacing:-.03em;line-height:1.15;margin:12px 0 4px;color:#1F1F1F}
+.promo-kira.kilat .promo-kira-nota{color:#44474E;font-size:15px}
+.jalur-setup + .jalur-setup{margin-top:12px}
+@media(max-width:860px){.grid-produk .produk.utama{order:-1}}

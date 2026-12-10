@@ -67,7 +67,7 @@
           hasil.appendChild(k);
         });
       }
-      if (produk === "claude" || produk === "autopilot") {
+      if (produk === "claude" || produk === "autopilot" || produk === "terusjalan") {
         // Bonus pembeli ebook: semua kit keyword (RM3 sekit) percuma, guna no. pesanan + e-mel yang sama.
         hasil.appendChild(el("h2", "", "Bonus: semua kit keyword"));
         hasil.appendChild(el("p", "nota", "Sebagai pembeli ebook, semua kit dari content saya (biasanya RM3 sekit) percuma untuk anda."));

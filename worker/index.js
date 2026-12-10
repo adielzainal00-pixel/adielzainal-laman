@@ -18,13 +18,16 @@ const BELUM_BAYAR = { belum: true }; // cariPesanan: pesanan wujud tetapi bayara
 
 const VIDEO_SAAT = 3 * 3600;      // pautan video sah (pembeli tonton dalam laman)
 // Siri video bab mengikut produk: C = Claude Untuk Pemula, H = Hermes v2. Pakej Autopilot = kedua-duanya.
-const SIRI_VIDEO = { claude: ["C"], autopilot: ["C", "H"], hermes: ["H"] };
+const SIRI_VIDEO = { claude: ["C"], autopilot: ["C", "H"], terusjalan: ["C", "H"], hermes: ["H"] };
 // Produk yang belum ada fail dalam produk.json (PDF akhir belum siap) tetap boleh buka halaman akses untuk video.
 const PRODUK_LAIN = { claude: { nama: "Claude Untuk Pemula", fail: [] }, autopilot: { nama: "Pakej Bisnes Autopilot", fail: [] } };
 
 // Kit RM3 (borang BCL 23113): pembeli ebook dapat semua kit ini percuma. Kit baru: tambah id di sini juga.
 const KIT_SEMUA = ["setup", "agent", "belajar", "creator", "repo", "motion", "loop", "cheat", "edit", "mula", "percuma", "bot", "mcp", "video", "cari", "iklan", "mahal", "animasi", "phone", "studio"];
-const PRODUK_EBOOK = ["claude", "autopilot"];
+const PRODUK_EBOOK = ["claude", "autopilot", "terusjalan"];
+// Bonus 50 pembeli terawal Pakej Terus Jalan (12.12, Adiel 11 Dis 2026): fail dengan "bonus50" dalam produk.json.
+// Slot dikira ikut pesanan pertama yang membuka halaman akses; pesanan yang sudah dapat slot kekal dapat.
+const BONUS_HAD = 50;
 
 const KEPALA = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer" };
 
@@ -72,7 +75,9 @@ async function akses(req, env) {
 
   const exp = Math.floor(Date.now() / 1000) + SAH_SAAT;
   const fail = [];
+  const dapatBonus = produk.fail.some((f) => f.bonus50) ? await ambilBonus(pesanan, pid, env) : false;
   for (const f of produk.fail) {
+    if (f.bonus50 && !dapatBonus) continue;
     const n = parseInt(await env.MUAT_TURUN.get(`n:${pesanan}:${pid}:${f.id}`) || "0", 10);
     const s = await tandatangan(env.KUNCI, `${pesanan}|${pid}|${f.id}|${exp}`);
     fail.push({
@@ -189,6 +194,7 @@ function kenalProduk(d, m, env) {
   if (hermes.length ? hermes.includes(fid) : teks.includes("hermes")) out.push("hermes");
   if (teks.includes("claude untuk pemula")) out.push("claude");
   if (teks.includes("autopilot")) out.push("autopilot");
+  if (teks.includes("terus jalan")) out.push("terusjalan");
   // Coaching 1-to-1 (tempahan BCL 990): bonus Pakej Bisnes Autopilot percuma (keputusan Adiel 27 Nov 2026).
   // Ikut tajuk borang sahaja, supaya item Autopilot yang menyebut "naik taraf ke coaching" tidak tersalah kenal.
   if (String(d.form_title || "").toLowerCase().includes("coaching")) {
@@ -203,6 +209,17 @@ function kenalProduk(d, m, env) {
   return out;
 }
 
+// Slot bonus 50 terawal: pesanan yang pernah dapat kekal dapat; pesanan baru dapat selagi kiraan < BONUS_HAD.
+async function ambilBonus(pesanan, pid, env) {
+  const k = `bonus:${pid}:${pesanan}`;
+  if (await env.MUAT_TURUN.get(k)) return true;
+  const n = parseInt(await env.MUAT_TURUN.get(`bonus-n:${pid}`) || "0", 10);
+  if (n >= BONUS_HAD) return false;
+  await env.MUAT_TURUN.put(k, new Date().toISOString());
+  await env.MUAT_TURUN.put(`bonus-n:${pid}`, String(n + 1));
+  return true;
+}
+
 // ---------- GET /api/fail ----------
 async function muatTurun(url, req, env) {
   const q = (k) => url.searchParams.get(k) || "";
@@ -214,6 +231,7 @@ async function muatTurun(url, req, env) {
     return halaman("Pautan muat turun sudah tamat. Kembali ke halaman akses dan masukkan semula no. pesanan anda.", 410);
   }
   if (!(await sahkan(env.KUNCI, `${o}|${pid}|${fid}|${e}`, s))) return halaman("Pautan muat turun tidak sah.", 403);
+  if (fail.bonus50 && !(await env.MUAT_TURUN.get(`bonus:${pid}:${o}`))) return halaman("Bonus ini untuk 50 pembeli terawal sahaja.", 403);
   if (await env.MUAT_TURUN.get("sekat:" + o)) return halaman("Akses untuk pesanan ini telah ditutup. Mesej saya jika ini satu kesilapan.", 403);
   const rek = await env.MUAT_TURUN.get("p:" + o, "json");
   if (!rek) return halaman("Sesi tamat. Kembali ke halaman akses dan masukkan semula no. pesanan anda.", 410);

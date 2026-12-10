@@ -81,7 +81,8 @@
 
   // ---------- 4. Produk ----------
   var PRODUK = (C.produk || []).filter(function (p) { return p.aktif !== false && p.paparan_grid !== false; });
-  var cariProduk = function (id) { return PRODUK.filter(function (p) { return p.id === id; })[0]; };
+  // cari dalam semua produk aktif (termasuk yang tiada dalam grid, cth. ebook Claude jadi jalur sejak 12.12), untuk kuiz dan jalur
+  var cariProduk = function (id) { return (C.produk || []).filter(function (p) { return p.id === id && p.aktif !== false; })[0]; };
 
   var belum = function (p) { return p.status === "akan_datang"; };
   var PROMO = C.promo || {};
@@ -91,8 +92,9 @@
   var adaPromo = function (p) { return promoProduk(p) && p.harga_biasa && p.harga_biasa > p.harga; };
   var hargaKini = function (p) { return adaPromo(p) || !p.harga_biasa ? p.harga : p.harga_biasa; };
   var hargaTeks = function (p) { return belum(p) && !p.harga ? "Akan datang" : rm(hargaKini(p)); };
-  var notaHarga = function (p) { return belum(p) ? "Dibuka semula tak lama lagi" : esc(p.nota); };
+  var notaHarga = function (p) { return belum(p) ? "Dibuka semula tak lama lagi" : esc(adaPromo(p) && p.nota_promo ? p.nota_promo : p.nota); };
   var hargaPotong = function (p) {
+    if (adaPromo(p) && p.label_promo) return ' <span class="jimat">' + esc(p.label_promo) + "</span>";
     return adaPromo(p) ? ' <s class="asal">' + rm(p.harga_biasa) + '</s><span class="jimat">Jimat ' + rm(p.harga_biasa - p.harga) + "</span>" : "";
   };
   // Ebook (produk digital) TIDAK BOLEH dijual atau dipautkan melalui WhatsApp (Commerce Policy Meta).
@@ -117,17 +119,25 @@
         (promo ? ' <s class="asal">' + rm(m.harga_biasa) + "</s>" : "") + "</li>";
     }).join("") + "</ul>";
   }
-  function labelBeli(p) { if (ebookTanpaBcl(p)) return "Dibuka tak lama lagi"; if (belum(p)) return "Maklumkan saya bila dibuka →"; if (p.id === "coaching" && p.bcl) return "Bayar " + rm(hargaKini(p)) + " & Tempah Sesi →"; return p.bcl ? "Beli sekarang →" : (viaIG ? "DM untuk beli →" : "Beli melalui WhatsApp →"); }
+  function labelBeli(p) { if (adaPromo(p) && p.butang_promo && p.bcl) return p.butang_promo; if (ebookTanpaBcl(p)) return "Dibuka tak lama lagi"; if (belum(p)) return "Maklumkan saya bila dibuka →"; if (p.id === "coaching" && p.bcl) return "Bayar " + rm(hargaKini(p)) + " & Tempah Sesi →"; return p.bcl ? "Beli sekarang →" : (viaIG ? "DM untuk beli →" : "Beli melalui WhatsApp →"); }
 
   $("#senarai-produk").innerHTML = PRODUK.map(function (p) {
     return '<article class="kad produk' + (p.utama ? " utama" : "") + '" id="p-' + esc(p.id) + '">' +
       (p.label ? '<span class="label">' + esc(p.label) + "</span>" : "") +
-      '<p class="jenis">' + esc(p.jenis) + "</p>" +
+      '<p class="jenis">' + esc(p.untuk || p.jenis) + "</p>" +
       "<h3>" + esc(p.nama) + "</h3>" +
       '<p class="harga"><span class="nilai">' + hargaTeks(p) + "</span>" + hargaPotong(p) + "<small>" + notaHarga(p) + "</small></p>" +
       modHarga(p) +
+      (p.nilai_senarai ? '<div class="nilai-senarai">' + p.nilai_senarai.map(function (r, n) {
+        return '<p' + (n === p.nilai_senarai.length - 1 ? ' class="jumlah"' : "") + "><span>" + esc(r[0]) + "</span><span>" + esc(r[1]) + "</span></p>";
+      }).join("") + "</div>" : "") +
       '<p class="ringkas">' + esc(p.ringkas) + "</p>" +
-      "<ul>" + (p.isi || []).map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</ul>" +
+      "<ul>" + (p.isi || []).map(function (i) {
+        var k = p.isi_tebal ? i.indexOf(": ") : -1;
+        return "<li>" + (k > 0 ? "<b>" + esc(i.slice(0, k)) + "</b>" + esc(i.slice(k)) : esc(i)) + "</li>";
+      }).join("") + "</ul>" +
+      (p.bonus && adaPromo(p) ? '<div class="bonus">🎁 <b>' + esc(p.bonus.tajuk) + "</b> " + esc(p.bonus.teks) + "</div>" : "") +
+      (p.terus ? '<p class="terus">✓ ' + esc(p.terus) + "</p>" : "") +
       '<div class="bawah">' +
       (p.tambahan && !belum(p) && !ebookTanpaBcl(p) ? (p.bcl
         ? '<p class="tambahan-nota">+ ' + esc(p.tambahan.nama) + " (" + rm(p.tambahan.harga) + ") boleh ditambah di halaman bayaran.</p>"
@@ -169,18 +179,39 @@
     if (adaPromo(ps)) a.textContent = rm(ps.harga_biasa); else a.remove();
   })();
 
+  // Jalur ebook Claude (bawah tangga 3 kad, sejak 12.12)
+  (function () {
+    var pc = cariProduk("claude"), jalur = $("#jalur-claude");
+    if (!jalur) return;
+    if (!pc || pc.paparan_grid !== false || !pc.bcl) { jalur.remove(); return; }
+    jalur.href = pc.bcl;
+    $("[data-claude-harga]", jalur).textContent = rm(hargaKini(pc));
+    var a = $("[data-claude-asal]", jalur);
+    if (adaPromo(pc)) a.textContent = rm(pc.harga_biasa); else a.remove();
+  })();
+
   // ---------- 4b. Kiraan masa promosi ----------
   (function () {
     var bar = $("#promo-bar"), kotak = $("#promo-kira");
-    if (!promoAktif()) { if (bar) bar.remove(); if (kotak) kotak.remove(); return; }
-    var tarikh = new Date(promoTamat).toLocaleDateString("ms-MY", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kuala_Lumpur" });
-    $$("[data-promo-tajuk]").forEach(function (el) { el.textContent = PROMO.tajuk || "Promosi"; });
+    var kilat = PRODUK.filter(function (p) { return p.kilat && adaPromo(p); })[0];
+    var sasaran = kilat ? Date.parse(kilat.promo_tamat) : promoTamat;
+    if (!kilat && !promoAktif()) { if (bar) bar.remove(); if (kotak) kotak.remove(); return; }
+    var tarikh = new Date(sasaran).toLocaleDateString("ms-MY", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kuala_Lumpur" });
+    $$("[data-promo-tajuk]").forEach(function (el) { el.textContent = kilat ? "12.12 Flash Sale: " + kilat.nama + " " + rm(kilat.harga) : (PROMO.tajuk || "Promosi"); });
     $$("[data-promo-tarikh]").forEach(function (el) { el.textContent = tarikh; });
+    if (kilat && kotak) {
+      kotak.classList.add("kilat");
+      var tj = $(".promo-kira-tajuk", kotak);
+      if (tj) tj.innerHTML = '<span class="kicker">12.12 FLASH SALE</span><span class="kilat-h">' + esc(kilat.kilat_tajuk || kilat.nama) + "</span>";
+      bar && (bar.href = "#p-" + kilat.id);
+      var nota = $(".promo-kira-nota", kotak);
+      if (nota) nota.textContent = "Harga 12.12 tamat " + tarikh + ", 11:59 malam. Selepas itu " + rm(kilat.harga_biasa) + ".";
+    }
     if (bar) bar.hidden = false;
     if (kotak) kotak.hidden = false;
     var dua = function (n) { return (n < 10 ? "0" : "") + n; };
     var detik = function () {
-      var baki = Math.max(0, promoTamat - Date.now());
+      var baki = Math.max(0, sasaran - Date.now());
       if (!baki) { location.reload(); return; }
       var h = Math.floor(baki / 864e5), j = Math.floor(baki / 36e5) % 24, m = Math.floor(baki / 6e4) % 60, d = Math.floor(baki / 1e3) % 60;
       $$("[data-kira=h]").forEach(function (el) { el.textContent = h; });

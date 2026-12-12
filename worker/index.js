@@ -23,7 +23,7 @@ const SIRI_VIDEO = { claude: ["C"], autopilot: ["C", "H"], terusjalan: ["C", "H"
 const PRODUK_LAIN = { claude: { nama: "Claude Untuk Pemula", fail: [] }, autopilot: { nama: "Pakej Bisnes Autopilot", fail: [] } };
 
 // Kit RM3 (borang BCL 23113): pembeli ebook dapat semua kit ini percuma. Kit baru: tambah id di sini juga.
-const KIT_SEMUA = ["setup", "agent", "belajar", "creator", "repo", "motion", "loop", "cheat", "edit", "mula", "percuma", "bot", "mcp", "video", "cari", "iklan", "mahal", "animasi", "phone", "studio"];
+const KIT_SEMUA = ["setup", "agent", "belajar", "creator", "repo", "motion", "loop", "cheat", "edit", "mula", "percuma", "bot", "mcp", "video", "cari", "iklan", "mahal", "animasi", "phone", "studio", "website"];
 const PRODUK_EBOOK = ["claude", "autopilot", "terusjalan"];
 // Bonus 50 pembeli terawal Pakej Terus Jalan (12.12, Adiel 11 Dis 2026): fail dengan "bonus50" dalam produk.json.
 // Slot dikira ikut pesanan pertama yang membuka halaman akses; pesanan yang sudah dapat slot kekal dapat.

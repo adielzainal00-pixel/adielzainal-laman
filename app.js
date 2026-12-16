@@ -121,52 +121,19 @@
   }
   function labelBeli(p) { if (adaPromo(p) && p.butang_promo && p.bcl) return p.butang_promo; if (ebookTanpaBcl(p)) return "Dibuka tak lama lagi"; if (belum(p)) return "Maklumkan saya bila dibuka →"; if (p.id === "coaching" && p.bcl) return "Bayar " + rm(hargaKini(p)) + " & Tempah Sesi →"; return p.bcl ? "Beli sekarang →" : (viaIG ? "DM untuk beli →" : "Beli melalui WhatsApp →"); }
 
-  $("#senarai-produk").innerHTML = PRODUK.map(function (p) {
-    return '<article class="kad produk' + (p.utama ? " utama" : "") + '" id="p-' + esc(p.id) + '">' +
+  // Kad = 4 pakej servis (Adiel 17 Dis 2026, ganti kad Autopilot, Terus Jalan dan Coaching). Isi dan harga: pakej4 dalam config.js, sama seperti /pakej.
+  var P4 = C.pakej4 || { senarai: [] };
+  $("#senarai-produk").innerHTML = P4.senarai.map(function (p) {
+    return '<article class="produk' + (p.utama ? " utama" : "") + '" id="p-' + esc(p.id) + '">' +
       (p.label ? '<span class="label">' + esc(p.label) + "</span>" : "") +
-      '<p class="jenis">' + esc(p.untuk || p.jenis) + "</p>" +
-      "<h3>" + esc(p.nama) + "</h3>" +
-      '<p class="harga"><span class="nilai">' + hargaTeks(p) + "</span>" + hargaPotong(p) + "<small>" + notaHarga(p) + "</small></p>" +
-      modHarga(p) +
-      (p.nilai_senarai ? '<div class="nilai-senarai">' + p.nilai_senarai.map(function (r, n) {
-        return '<p' + (n === p.nilai_senarai.length - 1 ? ' class="jumlah"' : "") + "><span>" + esc(r[0]) + "</span><span>" + esc(r[1]) + "</span></p>";
-      }).join("") + "</div>" : "") +
-      '<p class="ringkas">' + esc(p.ringkas) + "</p>" +
-      "<ul>" + (p.isi || []).map(function (i) {
-        var k = p.isi_tebal ? i.indexOf(": ") : -1;
-        return "<li>" + (k > 0 ? "<b>" + esc(i.slice(0, k)) + "</b>" + esc(i.slice(k)) : esc(i)) + "</li>";
-      }).join("") + "</ul>" +
-      (p.bonus && adaPromo(p) ? '<div class="bonus">🎁 <b>' + esc(p.bonus.tajuk) + "</b> " + esc(p.bonus.teks) + "</div>" : "") +
-      (p.terus ? '<p class="terus">✓ ' + esc(p.terus) + "</p>" : "") +
-      '<div class="bawah">' +
-      (p.tambahan && !belum(p) && !ebookTanpaBcl(p) ? (p.bcl
-        ? '<p class="tambahan-nota">+ ' + esc(p.tambahan.nama) + " (" + rm(p.tambahan.harga) + ") boleh ditambah di halaman bayaran.</p>"
-        : '<label class="tambahan"><input type="checkbox" data-tambahan="' + esc(p.id) + '"> + ' +
-          esc(p.tambahan.nama) + " (" + rm(p.tambahan.harga) + ")</label>") : "") +
-      (ebookTanpaBcl(p)
-        ? '<span class="btn btn-penuh" aria-disabled="true" style="opacity:.55;cursor:default">' + labelBeli(p) + "</span>"
-        : (p.pilihan && p.pilihan.length && !belum(p))
-          // Coaching: satu butang setiap pilihan (bayar dulu di BCL, pilih slot selepas bayar)
-          ? p.pilihan.map(function (x, n) {
-              return '<a class="btn btn-penuh' + (n ? " btn-garis" : "") + '" data-beli="' + esc(p.id) + '" href="' + esc(x.bcl) +
-                '" target="_blank" rel="noopener">Tempah: ' + esc(x.nama.replace(/^Coaching /, "")) + " →</a>";
-            }).join("") + '<p class="tambahan-nota">Bayar terus (FPX, DuitNow QR atau e-wallet), kemudian pilih slot.</p>'
-          : '<a class="btn btn-penuh" data-beli="' + esc(p.id) + '" href="' + esc(pautanBeli(p, false)) +
-          '" target="_blank" rel="noopener">' + labelBeli(p) + "</a>") +
-      "</div></article>";
+      '<p class="jenis">' + esc(p.nama) + "</p><h3>" + esc(p.tajuk) + "</h3>" +
+      '<p class="hasil4">' + esc(p.hasil) + "</p>" +
+      '<p class="harga"><span class="nilai">' + rm(p.harga) + "</span><small>bulan pertama, kemudian " + rm(p.sambung) + "</small></p>" +
+      (p.asas ? '<p class="asas">' + esc(p.asas) + "</p>" : "") +
+      "<ul>" + p.isi.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</ul>" +
+      '<div class="bawah"><p class="hadiah"><b>Bonus:</b> ' + esc(p.bonus) + "</p>" +
+      '<a class="btn btn-penuh" href="' + esc(waLink("Hi Adiel, saya berminat Pakej " + p.nama + " (" + rm(p.harga) + "). Perniagaan saya: ")) + '" target="_blank" rel="noopener">Tempah ' + esc(p.nama) + "</a></div></article>";
   }).join("");
-
-  $$("[data-tambahan]").forEach(function (cb) {
-    cb.addEventListener("change", function () {
-      var p = cariProduk(cb.getAttribute("data-tambahan"));
-      var kad = $("#p-" + p.id);
-      var tambah = cb.checked ? p.tambahan.harga : 0;
-      $(".nilai", kad).textContent = rm(hargaKini(p) + tambah);
-      var asal = $("s.asal", kad);
-      if (asal) asal.textContent = rm(p.harga_biasa + tambah);
-      $("[data-beli]", kad).href = pautanBeli(p, cb.checked);
-    });
-  });
 
   // Jalur Setup Siap: harga ikut config (selepas promosi, harga biasa sahaja)
   (function () {
@@ -179,7 +146,7 @@
     if (adaPromo(ps)) a.textContent = rm(ps.harga_biasa); else a.remove();
   })();
 
-  // Jalur ebook Claude (bawah tangga 3 kad, sejak 12.12)
+  // Jalur ebook Claude (bawah kad pakej)
   (function () {
     var pc = cariProduk("claude"), jalur = $("#jalur-claude");
     if (!jalur) return;
@@ -203,7 +170,7 @@
       kotak.classList.add("kilat");
       var tj = $(".promo-kira-tajuk", kotak);
       if (tj) tj.innerHTML = '<span class="kicker">12.12 FLASH SALE</span><span class="kilat-h">' + esc(kilat.kilat_tajuk || kilat.nama) + "</span>";
-      bar && (bar.href = "#p-" + kilat.id);
+      bar && (bar.href = "#promo-kira");
       var nota = $(".promo-kira-nota", kotak);
       if (nota) nota.textContent = "Harga 12.12 tamat " + tarikh + ", 11:59 malam. Selepas itu " + rm(kilat.harga_biasa) + ".";
     }

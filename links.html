@@ -47,7 +47,7 @@
 <header class="hero-a">
   <img class="foto" src="aset/pantai-penuh-1600.webp" srcset="aset/pantai-penuh-1600.webp 1600w, aset/pantai-penuh-hd.webp 2360w" sizes="(min-aspect-ratio: 1/1) 100vw, 190vh" alt="Adiel Zainal di pantai" width="1180" height="1405" fetchpriority="high">
   <div class="kabus" aria-hidden="true"></div>
-  <nav aria-label="Utama"><a class="jenama" href="index.html">Adiel Zainal</a><div class="menu"><a href="index.html#sistem">Automasi</a><a href="index.html#produk">Program</a></div></nav>
+  <nav aria-label="Utama"><a class="jenama" href="index.html">Adiel Zainal</a><div class="menu"><a href="/pakej">Pakej</a><a href="index.html#sistem">Automasi</a><a href="index.html#produk">Program</a></div></nav>
   <a class="lencana" href="#senarai">Semua pautan saya, skrol ↓</a>
   <div class="pil"><p><span id="dari">Salam Kejayaan 😊</span><br>Pekerja AI sedang bertugas</p><span class="tanda" aria-hidden="true"><i></i></span></div>
   <div class="peranan"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 8v10H8"/></svg>Coaching &amp; ebook<br>Automasi AI</div>
@@ -86,6 +86,7 @@
   var promoP = function (p) { var t = Date.parse(p.promo_tamat || ""); return isNaN(t) ? promoAktif : Date.now() < t; };
   var item = [{ href: "index.html" + qs + "#kuiz", ikon: "🧭", t: "Tak pasti mula mana? Kuiz 30 saat", s: "3 soalan, saya cadangkan satu jalan", utama: true }];
   item.unshift({ href: "/kelas", ikon: "🎓", t: "Sertai komuniti Telegram (kelas percuma 31 hari)", s: "Kelas live setiap malam 9:00, 30 minit, bersama Adiel", utama: true, luar: true });
+  item.push({ href: "/pakej", ikon: "📦", t: "4 pakej servis", s: "Saya siapkan halaman web, iklan dan video. Online dalam 72 jam", harga: "Dari RM497" });
   item.push({ href: "index.html" + qs + "#portfolio", ikon: "🎬", t: "Tonton portfolio, 40 saat", s: "Kerja saya, hasil dan maklum balas pelanggan" });
   (C.produk || []).filter(function (p) { return p.aktif !== false; }).forEach(function (p) {
     var pr = promoP(p);

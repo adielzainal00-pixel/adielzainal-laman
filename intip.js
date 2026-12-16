@@ -31,7 +31,7 @@
     PERCUMA.map(function (n) { return '<figure><img src="' + A + n + '.webp" alt="Halaman contoh ebook" loading="lazy"></figure>'; }).join("") +
     SEPARA.map(function (n) { return '<figure class="separa"><div class="sp-bingkai"><img src="' + A + "s-" + n + '.webp" alt="" loading="lazy"><span class="sp-label">🔒 Sambungan dalam buku penuh</span></div></figure>'; }).join("") +
     '<figure class="bd-akhir"><div><p class="bd-k">Itu baru sedikit.</p><h3>12 hack, 25 prompt, 29 video bab. Semua dalam buku.</h3>' +
-    '<a class="bd-cta" href="#produk" data-tutup>Lihat pakej ebook</a></div></figure>' +
+    '<a class="bd-cta" href="#jalur-claude" data-tutup>Lihat pakej ebook</a></div></figure>' +
     "</div>" +
     '<div class="bd-bawah"><button class="bd-sebelum" type="button" aria-label="Halaman sebelum">‹</button><span>Leret atau tekan anak panah</span><button class="bd-seterus" type="button" aria-label="Halaman seterusnya">›</button></div>';
   document.body.appendChild(dlg);

@@ -85,7 +85,7 @@
     <h2>Ingin memasang automasi AI dalam perniagaan anda?</h2>
     <p>Kit ini hanyalah permulaan. Untuk sistem yang lengkap (Meta Ads, laporan, CRM dan AI customer service), mulakan di sini.</p>
     <div class="baris">
-      <a class="utama" id="ke-produk" href="index.html#produk">Lihat ebook &amp; coaching</a>
+      <a class="utama" id="ke-produk" href="/links#senarai">Lihat ebook &amp; coaching</a>
       <a id="ke-wa" href="#" target="_blank" rel="noopener">WhatsApp saya</a>
     </div>
   </section>
@@ -208,7 +208,7 @@ var KIT = [
     document.title = "Kit " + utama.kunci + " · RM3 | Adiel Zainal";
     window.scrollTo(0, 0);
   }
-  document.getElementById("ke-produk").href = "index.html?dari=threads#produk";
+  document.getElementById("ke-produk").href = "/links?dari=threads#senarai";
   var wa = String(C.whatsapp || "").replace(/\D/g, "");
   document.getElementById("ke-wa").href = "https://wa.me/" + wa + "?text=" + encodeURIComponent("Hi Adiel, saya datang dari kit Threads" + (k ? " (" + k.toUpperCase() + ")" : "") + ". Nak tanya pasal automasi AI.");
   if (C.analitik_cloudflare) { var sc = document.createElement("script"); sc.defer = true; sc.src = "https://static.cloudflareinsights.com/beacon.min.js"; sc.setAttribute("data-cf-beacon", JSON.stringify({ token: C.analitik_cloudflare })); document.body.appendChild(sc); }

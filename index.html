@@ -19,8 +19,25 @@
 <link rel="preload" as="image" href="aset/pantai-penuh-1600.webp">
 <link rel="stylesheet" href="cahaya.css?v=7">
 <link rel="stylesheet" href="pratonton.css?v=1">
-<script src="config.js?v=34"></script>
+<script src="config.js?v=36"></script>
 <style>/* telefon: menu disorok, kecuali Pakej */@media(max-width:900px){.nav .m{display:flex;margin-left:auto}.nav .m a:not(.ke-pakej){display:none}.nav .m a.ke-pakej{color:var(--biru);font-weight:500;padding:8px 10px}}</style>
+<style>/* kad 4 pakej, sama seperti /pakej */
+  .kad4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:56px;align-items:stretch}
+  .kad4 .produk{padding:28px 22px 24px;opacity:1;transform:none;scroll-margin-top:100px}
+  .kad4 .produk .label{left:22px}
+  .kad4 .produk h3{font-size:25px;margin:4px 0 8px}
+  .kad4 .hasil4{font-size:16px;line-height:1.45;min-height:70px;margin-bottom:14px}
+  .kad4 .harga .nilai{font-size:42px;line-height:1.1}
+  .kad4 .asas{font-size:14px;font-weight:600;margin-top:18px}
+  .kad4 .produk ul{margin:10px 0 18px}
+  .kad4 .hadiah{font-size:14px;line-height:1.45;border-radius:16px;background:rgba(255,255,255,.6);padding:12px 14px;margin-bottom:18px}
+  .kad4 .hadiah b{font-weight:600}
+  .kad4 .utama .hadiah{background:rgba(255,255,255,.12)}
+  .kad4 .produk:not(.utama) .harga small,.kad4 .produk:not(.utama) .jenis{color:#4A4A55}
+  @media(max-width:1080px){.kad4{grid-template-columns:1fr 1fr;gap:28px 14px}}
+  @media(max-width:720px){.kad4{grid-template-columns:1fr;gap:26px}.kad4 .hasil4{min-height:0}}
+  #produk .nota4{text-align:center;font-size:15px;color:var(--teks2);margin:26px auto 0;max-width:640px}#produk .nota4 a{color:var(--biru);font-weight:500}
+  #promo-kira,#jalur-claude{scroll-margin-top:96px}</style>
 </head>
 <body>
 <a class="langkau" href="#utama">Langkau ke kandungan</a>
@@ -129,7 +146,7 @@
     <p class="pt-lbl">Intip dalam buku</p>
     <h2>Setiap langkah ada gambar. <span>Setiap bab ada video.</span></h2>
     <p class="pt-lead">Bukan buku teks. Tengok skrin, tekan butang bernombor, siap. Intip tools, hack dan prompt di dalamnya sekarang, tanpa daftar.</p>
-    <div class="pt-cta"><button type="button" class="pt-btn" data-buka-bab>👀 Intip isi buku percuma</button><a class="pt-lnk" href="#produk">Lihat harga ›</a></div>
+    <div class="pt-cta"><button type="button" class="pt-btn" data-buka-bab>👀 Intip isi buku percuma</button><a class="pt-lnk" href="#jalur-claude">Lihat harga ›</a></div>
     <div class="buku-3d"><img src="aset/intip/kulit-claude.webp" alt="Kulit ebook Claude Untuk Pemula" width="300" height="532"><img src="aset/intip/kulit-hermes.webp" alt="Kulit ebook Hermes: Pekerja AI 24 Jam" width="300" height="532"></div>
     <p class="pt-lbl">Tools yang anda guna dalam buku</p>
     <div class="pt-tools"><span>Claude</span><span>Claude Code</span><span>Claude in Chrome</span><span>Hermes Agent</span><span>Telegram</span><span>Notion</span><span>Zernio · WhatsApp rasmi</span><span>Meta Ads</span><span>Google Sheets + Apps Script</span><span>Docker</span><span>GitHub</span><span>HyperFrames</span><span>ffmpeg</span><span>yt-dlp</span><span>ElevenLabs</span><span>Mixkit</span></div>
@@ -142,7 +159,9 @@
 
   <section class="sek" id="produk">
     <h2 class="muncul">Pilih cara anda.</h2>
-    <div class="produk-sub muncul"><p class="p" data-bila-bcl="Pakej servis: saya siapkan semuanya untuk anda. Coaching: pekerja AI dipasang bersama dalam perniagaan anda. Ebook: panduan lengkap untuk anda bina sendiri. Bayar terus di sini melalui FPX atau DuitNow QR (termasuk e-wallet seperti Touch 'n Go, Grab dan Boost); ebook akan sampai ke e-mel anda dalam beberapa minit." data-ikut-saluran="Pakej servis: saya siapkan semuanya untuk anda. Coaching: pekerja AI dipasang bersama dalam perniagaan anda. Ebook: panduan lengkap untuk anda bina sendiri. Tekan butang beli dan hantar nama produk kepada saya melalui DM Instagram.">Pakej servis: saya siapkan semuanya untuk anda. Coaching: pekerja AI dipasang bersama dalam perniagaan anda. Ebook: panduan lengkap untuk anda bina sendiri. Ebook dijual di laman ini sahaja dan dihantar ke e-mel; coaching boleh ditempah melalui WhatsApp.</p></div>
+    <div class="produk-sub muncul"><p class="p">Saya siapkan semuanya untuk anda. Bayar untuk satu bulan, tidak wajib menyambung.</p></div>
+    <div class="kad4" id="senarai-produk"></div>
+    <p class="nota4">Bajet iklan tidak termasuk. <a href="/pakej">Banding 4 pakej dan lihat cara mula →</a></p>
     <div class="promo-kira" id="promo-kira" hidden>
           <p class="promo-kira-tajuk" data-promo-tajuk>Promosi hujung tahun</p>
           <p class="promo-kira-nota">Harga promosi sehingga <span data-promo-tarikh>31 Disember 2026</span>, 11:59 malam. Selepas tarikh itu, harga biasa dikenakan.</p>
@@ -153,11 +172,6 @@
             <div><b data-kira="d">00</b><span>saat</span></div>
           </div>
         </div>
-    <div class="grid-produk" id="senarai-produk"></div>
-    <a class="jalur-setup muncul" href="/pakej" id="jalur-pakej" style="position:relative;z-index:3">
-      <span class="js-teks"><span class="js-kicker">Mahu saya siapkan semuanya?</span><b>4 pakej servis</b><small>Halaman web, iklan dan video disiapkan untuk perniagaan anda. Online dalam 72 jam, dan AI boleh ditambah apabila anda bersedia.</small></span>
-      <span class="js-harga"><small>mula dari</small><b>RM497</b><span class="js-cta">Lihat 4 pakej →</span></span>
-    </a>
     <a class="jalur-setup muncul" href="#produk" id="jalur-claude" target="_blank" rel="noopener">
       <span class="js-teks"><span class="js-kicker">Baru nak mula?</span><b>Ebook Claude Untuk Pemula</b><small>Satu ebook, mula dari kosong. Claude menulis iklan, membalas pelanggan dan menyunting video, langkah demi langkah dengan video setiap bab.</small></span>
       <span class="js-harga"><b data-claude-harga>RM97</b><s data-claude-asal>RM169</s><span class="js-cta">Beli sekarang →</span></span>
@@ -217,8 +231,8 @@
   <a class="sb" href="#kuiz">Kuiz</a>
 </div>
 
-<script src="app.js?v=28"></script>
+<script src="app.js?v=29"></script>
 <script src="cahaya.js?v=24"></script>
-<script src="intip.js?v=24"></script>
+<script src="intip.js?v=25"></script>
 </body>
 </html>

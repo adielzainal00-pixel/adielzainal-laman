@@ -90,7 +90,7 @@
   item.push({ href: "index.html" + qs + "#portfolio", ikon: "🎬", t: "Tonton portfolio, 40 saat", s: "Kerja saya, hasil dan maklum balas pelanggan" });
   (C.produk || []).filter(function (p) { return p.aktif !== false; }).forEach(function (p) {
     var pr = promoP(p);
-    item.push({ href: p.id === "coaching" ? "coaching" + qs : p.id === "setup" ? "setup-siap" + qs : "index.html" + qs + (p.paparan_grid === false ? "#produk" : "#p-" + p.id), ikon: IKON[p.id] || "•", t: p.nama, s: p.jenis + " · " + p.nota, harga: p.status === "akan_datang" ? "Akan datang" : "RM" + (pr && p.harga_biasa ? p.harga : (p.harga_biasa || p.harga)), asal: pr && p.harga_biasa ? "RM" + p.harga_biasa : "" });
+    item.push({ href: p.id === "coaching" ? "coaching" + qs : p.id === "setup" ? "setup-siap" + qs : (p.paparan_grid !== false && p.bcl) ? p.bcl : "index.html" + qs + "#jalur-claude", ikon: IKON[p.id] || "•", t: p.nama, s: p.jenis + " · " + p.nota, harga: p.status === "akan_datang" ? "Akan datang" : "RM" + (pr && p.harga_biasa ? p.harga : (p.harga_biasa || p.harga)), asal: pr && p.harga_biasa ? "RM" + p.harga_biasa : "" });
   });
   if ((C.bukti || {}).angka && C.bukti.angka.length) item.push({ href: "index.html" + qs + "#bukti", ikon: "📈", t: "Data sebenar: 708 perbualan iklan", s: "Kos setiap perbualan ikut industri" });
   item.push({ href: wa("Hi Adiel, saya nak tanya pasal automasi AI untuk bisnes saya."), ikon: "💬", t: viaIG ? (H.label || "DM Instagram") : "WhatsApp saya", s: "Tanya dulu, saya cadangkan satu", luar: true });

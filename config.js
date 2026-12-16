@@ -18,7 +18,7 @@ window.LAMAN = {
   // jenis "whatsapp" = guna nombor di bawah.
   // Untuk DM Instagram: { jenis: "instagram", pautan: "https://ig.me/m/adielzainal._", label: "DM Instagram" }
   hubungi: { jenis: "whatsapp", label: "WhatsApp" },
-  whatsapp: "601127560377",          // nombor jualan WhatsApp
+  whatsapp: "601128209209",          // nombor jualan WhatsApp
 
   // Coaching: pembeli bayar dulu di BCL, kemudian pilih slot di /tempah-sesi (Calendly).
   // Isi pautan acara Calendly Adiel di sini, contoh "https://calendly.com/adielzainal/coaching".

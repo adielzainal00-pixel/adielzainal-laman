@@ -223,6 +223,86 @@ window.LAMAN = {
     }
   ],
 
+  // 4 PAKEJ SERVIS (halaman /pakej). Harga diluluskan Adiel 16 Dis 2026. Satu tempat untuk harga.
+  pakej4: {
+    whatsapp: "601128209209",          // tempahan melalui WhatsApp
+    slot: 5,                           // klien baharu sebulan
+    senarai: [
+      {
+        id: "silver", nama: "Silver", tajuk: "Online Dalam 72 Jam", tangga: "Dijumpai",
+        harga: 497, sambung: 397,
+        hasil: "Pelanggan boleh jumpa dan mesej anda.",
+        isi: [
+          "Halaman web dengan butang WhatsApp",
+          "1 iklan Facebook dan Instagram, dipantau sebulan",
+          "4 video iklan sebulan",
+          "Laporan setiap minggu"
+        ],
+        bonus: "Ebook Claude"
+      },
+      {
+        id: "gold", nama: "Gold", tajuk: "Kedai Tak Tidur", tangga: "Dibalas", utama: true, label: "Paling Popular",
+        harga: 997, sambung: 697,
+        hasil: "Yang komen terus menerima mesej anda, walaupun malam.",
+        asas: "Semua dalam Silver, ditambah:",
+        isi: [
+          "Mesej automatik kepada yang komen",
+          "8 pos sebulan, siap diterbitkan",
+          "Iklan kedua untuk diuji",
+          "Laporan setiap pagi"
+        ],
+        bonus: "Pakej Bisnes Autopilot"
+      },
+      {
+        id: "platinum", nama: "Platinum", tajuk: "Pekerja AI Pertama", tangga: "Dijawab AI",
+        harga: 1697, sambung: 997,
+        hasil: "Soalan pelanggan di WhatsApp dijawab 24 jam.",
+        asas: "Semua dalam Gold, ditambah:",
+        isi: [
+          "AI menjawab soalan biasa, 24 jam",
+          "Sebut harga PDF, anda luluskan dahulu",
+          "Senarai pelanggan dalam Google Sheet"
+        ],
+        bonus: "Semua bonus Gold"
+      },
+      {
+        id: "super", nama: "Super Platinum", tajuk: "Autopilot Penuh", tangga: "Autopilot",
+        harga: 2997, sambung: 1697,
+        hasil: "AI mengambil tempahan dan mengingatkan yang senyap.",
+        asas: "Semua dalam Platinum, ditambah:",
+        isi: [
+          "AI mengambil pesanan atau temujanji",
+          "Peringatan kepada pelanggan yang senyap",
+          "Bayaran online di halaman anda",
+          "1 video animasi",
+          "1 jam bersama Adiel setiap bulan"
+        ],
+        bonus: "Setup Siap Meta Ads + AI"
+      }
+    ],
+    // Jadual banding: [perkara, silver, gold, platinum, super]. true = tanda semak, "" = tiada, teks = dipaparkan.
+    banding: [
+      ["Dijumpai"],
+      ["Halaman web dan butang WhatsApp", true, true, true, true],
+      ["Iklan Facebook dan Instagram", "1", "2", "2", "2"],
+      ["Video iklan sebulan", "4", "4", "4", "4"],
+      ["Video animasi", "", "", "", "1"],
+      ["Dibalas"],
+      ["Mesej automatik kepada yang komen", "", true, true, true],
+      ["Pos dijadualkan sebulan", "", "8", "8", "8"],
+      ["Laporan iklan", "Mingguan", "Harian", "Harian", "Harian"],
+      ["Dijawab AI"],
+      ["AI menjawab WhatsApp 24 jam", "", "", true, true],
+      ["Sebut harga PDF", "", "", true, true],
+      ["Senarai pelanggan", "", "", true, true],
+      ["Autopilot"],
+      ["AI ambil pesanan atau temujanji", "", "", "", true],
+      ["Peringatan automatik", "", "", "", true],
+      ["Bayaran online", "", "", "", true],
+      ["1 jam bersama Adiel", "", "", "", true]
+    ]
+  },
+
   // Bukti sebenar sahaja (90 hari, disamarkan). Kosong = bahagian bukti tak dipaparkan.
   // testimoni: { teks: "...", nama: "Nama", peranan: "Owner X", sumber: "https://..." } (dengan izin client)
   bukti: {

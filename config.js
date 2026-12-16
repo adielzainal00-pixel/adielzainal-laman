@@ -224,6 +224,7 @@ window.LAMAN = {
   ],
 
   // 4 PAKEJ SERVIS (halaman /pakej). Harga diluluskan Adiel 16 Dis 2026. Satu tempat untuk harga.
+  // bonus.nilai = harga biasa produk itu: ebook RM169, 2 ebook RM338, Setup Siap RM497 (338 + 497 = 835).
   pakej4: {
     whatsapp: "601128209209",          // tempahan melalui WhatsApp
     slot: 5,                           // klien baharu sebulan
@@ -238,7 +239,7 @@ window.LAMAN = {
           "4 video iklan sebulan",
           "Laporan setiap minggu"
         ],
-        bonus: "Ebook Claude"
+        bonus: { tajuk: "Ebook panduan AI", teks: "Cara guna AI untuk tulis iklan dan balas pelanggan, langkah demi langkah.", nilai: 169 }
       },
       {
         id: "gold", nama: "Gold", tajuk: "Kedai Tak Tidur", tangga: "Dibalas", utama: true, label: "Paling Popular",
@@ -251,7 +252,7 @@ window.LAMAN = {
           "Iklan kedua untuk diuji",
           "Laporan setiap pagi"
         ],
-        bonus: "Pakej Bisnes Autopilot"
+        bonus: { tajuk: "2 ebook panduan AI + video", teks: "Belajar guna AI untuk iklan, balas pelanggan dan kerja harian.", nilai: 338 }
       },
       {
         id: "platinum", nama: "Platinum", tajuk: "Pekerja AI Pertama", tangga: "Dijawab AI",
@@ -263,7 +264,7 @@ window.LAMAN = {
           "Sebut harga PDF, anda luluskan dahulu",
           "Senarai pelanggan dalam Google Sheet"
         ],
-        bonus: "Semua bonus Gold"
+        bonus: { tajuk: "2 ebook panduan AI + video", teks: "Belajar guna AI untuk iklan, balas pelanggan dan kerja harian.", nilai: 338 }
       },
       {
         id: "super", nama: "Super Platinum", tajuk: "Autopilot Penuh", tangga: "Autopilot",
@@ -277,7 +278,7 @@ window.LAMAN = {
           "1 video animasi",
           "1 jam bersama Adiel setiap bulan"
         ],
-        bonus: "Setup Siap Meta Ads + AI"
+        bonus: { tajuk: "2 ebook + AI untuk iklan anda", teks: "Saya sambungkan AI ke akaun iklan anda. Tanya sahaja, AI beritahu prestasi iklan.", nilai: 835 }
       }
     ],
     // Jadual banding: [perkara, silver, gold, platinum, super]. true = tanda semak, "" = tiada, teks = dipaparkan.

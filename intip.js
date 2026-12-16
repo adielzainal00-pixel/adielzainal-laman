@@ -31,7 +31,7 @@
     PERCUMA.map(function (n) { return '<figure><img src="' + A + n + '.webp" alt="Halaman contoh ebook" loading="lazy"></figure>'; }).join("") +
     SEPARA.map(function (n) { return '<figure class="separa"><div class="sp-bingkai"><img src="' + A + "s-" + n + '.webp" alt="" loading="lazy"><span class="sp-label">🔒 Sambungan dalam buku penuh</span></div></figure>'; }).join("") +
     '<figure class="bd-akhir"><div><p class="bd-k">Itu baru sedikit.</p><h3>12 hack, 25 prompt, 29 video bab. Semua dalam buku.</h3>' +
-    '<a class="bd-cta" href="#jalur-claude" data-tutup>Lihat pakej ebook</a></div></figure>' +
+    '<a class="bd-cta" href="/links#senarai">Lihat pakej ebook</a></div></figure>' +
     "</div>" +
     '<div class="bd-bawah"><button class="bd-sebelum" type="button" aria-label="Halaman sebelum">‹</button><span>Leret atau tekan anak panah</span><button class="bd-seterus" type="button" aria-label="Halaman seterusnya">›</button></div>';
   document.body.appendChild(dlg);
@@ -44,7 +44,6 @@
   dlg.querySelector(".bd-sebelum").onclick = function () { pergi(semasa() - 1); };
   dlg.querySelector(".bd-seterus").onclick = function () { pergi(semasa() + 1); };
   dlg.querySelector(".bd-tutup").onclick = function () { dlg.close(); };
-  dlg.querySelector("[data-tutup]").onclick = function () { dlg.close(); };
   dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
   dlg.addEventListener("keydown", function (e) { if (e.key === "ArrowRight") pergi(semasa() + 1); if (e.key === "ArrowLeft") pergi(semasa() - 1); });
   $$("[data-buka-bab]").forEach(function (b) {

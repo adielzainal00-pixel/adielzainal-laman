@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@8..144,400;8..144,500;8..144,600;8..144,800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="cahaya.css?v=7">
-<script src="config.js?v=35"></script>
+<script src="config.js?v=37"></script>
 <!-- Halaman servis (dipautkan dari WhatsApp dan iklan): jangan tambah pautan ke jualan ebook atau senarai produk digital. -->
 <style>
   body{overflow-x:clip} /* hidden dalam cahaya.css mematikan position:sticky */
@@ -44,6 +44,7 @@
   .kad4 .produk ul{margin:10px 0 18px}
   .kad4 .hadiah{font-size:14px;line-height:1.45;border-radius:16px;background:rgba(255,255,255,.6);padding:12px 14px;margin-bottom:18px}
   .kad4 .hadiah b{font-weight:600}
+  .kad4 .hadiah-h{display:block;font-size:13px;font-weight:600;color:#137333;margin-bottom:3px}.kad4 .utama .hadiah-h{color:#81C995}
   .kad4 .utama .hadiah{background:rgba(255,255,255,.12)}
   .kad4 .produk:not(.utama) .harga small,.kad4 .produk:not(.utama) .jenis{color:#4A4A55}
   .luar{max-width:820px;margin:26px auto 0;text-align:center;font-size:15px;color:var(--teks2)}
@@ -214,7 +215,7 @@
       '<p class="harga"><span class="nilai">' + rm(p.harga) + "</span><small>bulan pertama, kemudian " + rm(p.sambung)+"</small></p>" +
       (p.asas ? '<p class="asas">' + esc(p.asas) + "</p>" : "") +
       "<ul>" + p.isi.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</ul>" +
-      '<div class="bawah"><p class="hadiah"><b>Bonus:</b> ' + esc(p.bonus) + "</p>" +
+      '<div class="bawah"><p class="hadiah"><span class="hadiah-h">🎁 Percuma (harga biasa ' + rm(p.bonus.nilai) + ")</span><b>" + esc(p.bonus.tajuk) + "</b><br>" + esc(p.bonus.teks) + "</p>" +
       '<a class="btn btn-penuh" href="' + esc(wa(teks)) + '" target="_blank" rel="noopener">Tempah ' + esc(p.nama) + "</a></div></article>";
   }).join("");
 

@@ -223,6 +223,88 @@ window.LAMAN = {
     }
   ],
 
+  // 4 PAKEJ SERVIS (halaman /pakej). DRAF 16 Dis 2026: harga dan isi belum diluluskan.
+  // Satu tempat untuk harga. "draf: true" = jalur DRAF dan tanda "Belum disahkan" dipaparkan; tukar kepada false selepas lulus.
+  pakej4: {
+    draf: true,
+    whatsapp: "601128209209",          // tempahan sementara melalui WhatsApp
+    slot: 5,                           // klien baharu sebulan
+    senarai: [
+      {
+        id: "silver", nama: "Silver", tajuk: "Online Dalam 48 Jam", tangga: "Dijumpai",
+        harga: 497, sambung: 397,
+        hasil: "Pelanggan boleh jumpa dan mesej anda.",
+        isi: [
+          "Landing page 1 halaman dengan butang WhatsApp",
+          "1 iklan Meta, dipasang dan dipantau selama sebulan",
+          "4 video iklan daripada gambar atau video anda",
+          "Laporan setiap minggu"
+        ],
+        bonus: "Ebook Claude Untuk Pemula"
+      },
+      {
+        id: "gold", nama: "Gold", tajuk: "Kedai Tak Tidur", tangga: "Dibalas", utama: true, label: "Paling Popular",
+        harga: 997, sambung: 697,
+        hasil: "Setiap komen dibalas, media sosial sentiasa aktif.",
+        asas: "Semua dalam Silver, ditambah:",
+        isi: [
+          "Komen dibalas dengan DM automatik di Instagram dan Facebook",
+          "8 pos sebulan, dijadualkan untuk anda",
+          "2 iklan diuji serentak, yang lebih baik diteruskan",
+          "Laporan iklan setiap pagi ke telefon anda"
+        ],
+        bonus: "Pakej Bisnes Autopilot (2 ebook)"
+      },
+      {
+        id: "platinum", nama: "Platinum", tajuk: "Pekerja AI Pertama", tangga: "Dijawab AI",
+        harga: 1697, sambung: 997,
+        hasil: "Soalan pelanggan di WhatsApp dijawab 24 jam.",
+        asas: "Semua dalam Gold, ditambah:",
+        isi: [
+          "AI menjawab soalan lazim di WhatsApp, 24 jam",
+          "Sebut harga PDF disediakan AI, anda luluskan dari telefon",
+          "Setiap lead direkod terus dalam Google Sheet"
+        ],
+        bonus: "Pakej Bisnes Autopilot dan semua kit"
+      },
+      {
+        id: "super", nama: "Super Platinum", tajuk: "Autopilot Penuh", tangga: "Autopilot",
+        harga: 2997, sambung: 1697,
+        hasil: "Dari iklan hingga susulan, sistem yang menjalankannya.",
+        asas: "Semua dalam Platinum, ditambah:",
+        isi: [
+          "AI mengambil pesanan atau temujanji",
+          "Susulan automatik kepada pelanggan yang belum membalas",
+          "Bayaran online di website, selepas akaun merchant anda lulus",
+          "1 video animasi",
+          "Sesi strategi 1 jam setiap bulan"
+        ],
+        bonus: "Semua bonus Platinum dan Setup Siap Meta Ads + AI"
+      }
+    ],
+    // Jadual banding: [perkara, silver, gold, platinum, super]. true = tanda semak, "" = tiada, teks = dipaparkan.
+    banding: [
+      ["Dijumpai"],
+      ["Landing page dan butang WhatsApp", true, true, true, true],
+      ["Iklan Meta dipantau", "1", "2", "2", "2"],
+      ["Video iklan sebulan", "4", "4", "4", "4"],
+      ["Video animasi", "", "", "", "1"],
+      ["Dibalas"],
+      ["Komen dibalas dengan DM", "", true, true, true],
+      ["Pos dijadualkan sebulan", "", "8", "8", "8"],
+      ["Laporan iklan", "Mingguan", "Harian", "Harian", "Harian"],
+      ["Dijawab AI"],
+      ["AI menjawab WhatsApp 24 jam", "", "", true, true],
+      ["Sebut harga PDF", "", "", true, true],
+      ["Lead ke Google Sheet", "", "", true, true],
+      ["Autopilot"],
+      ["AI ambil pesanan atau temujanji", "", "", "", true],
+      ["Susulan automatik", "", "", "", true],
+      ["Bayaran online di website", "", "", "", true],
+      ["Sesi strategi bulanan", "", "", "", true]
+    ]
+  },
+
   // Bukti sebenar sahaja (90 hari, disamarkan). Kosong = bahagian bukti tak dipaparkan.
   // testimoni: { teks: "...", nama: "Nama", peranan: "Owner X", sumber: "https://..." } (dengan izin client)
   bukti: {

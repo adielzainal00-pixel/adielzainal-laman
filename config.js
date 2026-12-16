@@ -225,76 +225,35 @@ window.LAMAN = {
 
   // 4 PAKEJ SERVIS (halaman /pakej). DRAF 16 Dis 2026: harga dan isi belum diluluskan.
   // Satu tempat untuk harga dan isi. "draf: true" = jalur DRAF dan tanda "Belum disahkan" dipaparkan; tukar kepada false selepas lulus.
-  // dapat: [apa yang klien terima, penerangan ringkas, harga pasaran paling rendah yang ada sumber (pilihan)]
   pakej4: {
     draf: true,
     whatsapp: "601128209209",          // tempahan sementara melalui WhatsApp
     slot: 5,                           // klien baharu sebulan
     senarai: [
       {
-        id: "silver", nama: "Silver", hasil: "Pelanggan jumpa anda",
-        harga: 497, sambung: 397,
-        cerita: "Anda ada halaman sendiri dan iklan yang membawa orang terus ke WhatsApp anda. Tidak perlu lagi mencari gambar dalam galeri setiap kali pelanggan bertanya.",
-        dapat: [
-          ["Satu halaman web perniagaan anda", "Gambar, servis, harga dan butang terus ke WhatsApp. Satu pautan untuk semua pelanggan.", "Di pasaran: dari RM800"],
-          ["Satu iklan di Facebook dan Instagram", "Saya tulis, pasang dan semak sepanjang bulan.", "Di pasaran: dari RM500 sebulan"],
-          ["4 video pendek sebulan untuk iklan", "Dibuat daripada gambar atau video dalam telefon anda."],
-          ["Laporan setiap minggu dan dua panggilan", "Berapa yang dibelanjakan dan berapa orang yang mesej anda. Panggilan mula 30 minit, semakan 15 minit pada Hari 7."]
-        ],
-        sesuai: "Anda belum ada halaman web, atau belum pernah menjalankan iklan dengan betul.",
-        pasang: "Bina halaman web dan sediakan akaun iklan",
-        bonus: "Ebook Claude Untuk Pemula"
+        id: "silver", nama: "Silver", hasil: "Pelanggan jumpa anda", harga: 497, sambung: 397,
+        tanya: "Ada gambar kerja?", jawab: "Anda hantar satu pautan sahaja.",
+        isi: ["Halaman web dengan butang WhatsApp", "1 iklan Facebook dan Instagram", "4 video sebulan", "Laporan setiap minggu"],
+        bonus: "Ebook Claude"
       },
       {
-        id: "gold", nama: "Gold", hasil: "Yang komen terus dihubungi", utama: true, label: "Paling Popular",
-        harga: 997, sambung: 697,
-        beza: "Orang yang komen pada iklan atau pos anda terus menerima mesej, walaupun anda sedang tidur.",
-        cerita: "Iklan membawa orang. Ramai yang hanya menulis komen \u201cberapa?\u201d, kemudian pergi. Dengan Gold, mereka terus menerima maklumat anda.",
-        dapat: [
-          ["Mesej automatik kepada yang komen", "Mereka menerima maklumat yang anda tetapkan melalui DM Instagram atau Facebook, tertakluk pada tetapan Meta."],
-          ["8 pos siap diterbitkan sebulan", "4 video iklan anda dan 4 poster baharu. Saya sediakan ayat dan jadualnya, anda luluskan.", "Di pasaran: dari RM300 sebulan"],
-          ["Iklan kedua untuk dibandingkan", "Dua versi dicuba. Yang lebih baik diteruskan, supaya bajet tidak dibazirkan."],
-          ["Laporan setiap pagi", "Belanja dan jumlah mesej semalam, terus ke telefon anda."]
-        ],
-        sesuai: "Anda tidak sempat membalas komen atau mengemas kini media sosial.",
-        belum: "Anda jarang menerima komen, atau sudah ada orang yang menguruskan media sosial.",
-        pasang: "Termasuk pemasangan Silver, sambungan mesej automatik dan jadual pos",
-        bonus: "Pakej Bisnes Autopilot (2 ebook)"
+        id: "gold", nama: "Gold", hasil: "Yang komen terus dihubungi", harga: 997, sambung: 697, utama: true, label: "Paling Popular",
+        tanya: "Berapa harga?", bila: "Komen, 11 malam", jawab: "Mesej anda dihantar terus.",
+        isi: ["Mesej automatik kepada yang komen", "8 pos sebulan, siap diterbitkan", "Iklan kedua untuk diuji", "Laporan setiap pagi"],
+        bonus: "Pakej Bisnes Autopilot"
       },
       {
-        id: "platinum", nama: "Platinum", hasil: "WhatsApp dijawab AI",
-        harga: 1697, sambung: 997,
-        beza: "Soalan yang sama tidak perlu ditaip lagi. AI menjawabnya di WhatsApp dan menyediakan draf sebut harga.",
-        cerita: "Anda sedang bekerja, dan pelanggan bertanya harga. AI menjawab soalan biasa, dan anda hanya perlu meluluskan sebut harga.",
-        dapat: [
-          ["AI yang menjawab WhatsApp 24 jam", "Harga asas yang anda tetapkan, lokasi, waktu buka dan soalan biasa lain. Soalan yang sukar diserahkan kepada anda."],
-          ["Sebut harga PDF siap dalam chat", "AI menyediakan draf. Sebut harga hanya dihantar selepas anda luluskan."],
-          ["Senarai pelanggan yang kemas", "Nama, nombor dan permintaan setiap orang disimpan dalam satu Google Sheet."]
-        ],
-        sesuai: "Anda menjawab soalan yang sama setiap hari, atau terlepas mesej semasa bekerja.",
-        belum: "Anda hanya menerima beberapa mesej sehari dan sempat membalas semuanya.",
-        pasang: "Termasuk pemasangan Gold, sambungan WhatsApp, latihan dan ujian AI dengan maklumat anda",
-        bonus: "Semua bonus Gold"
+        id: "platinum", nama: "Platinum", hasil: "WhatsApp dijawab AI", harga: 1697, sambung: 997,
+        tanya: "Boleh buat di Shah Alam?", jawab: "AI jawab dan sediakan sebut harga.",
+        isi: ["AI jawab soalan biasa, 24 jam", "Sebut harga PDF, anda luluskan dahulu", "Senarai pelanggan dalam Google Sheet"]
       },
       {
-        id: "super", nama: "Super Platinum", hasil: "AI uruskan tempahan",
-        harga: 2997, sambung: 1697,
-        beza: "AI bukan sahaja menjawab. Ia mengambil tempahan, dan mengingatkan pelanggan yang senyap.",
-        cerita: "Daripada soalan pertama hingga tarikh ditetapkan, sistem menguruskannya. Anda melihat senarai tempahan dan datang membuat kerja.",
-        dapat: [
-          ["AI yang mengambil tempahan", "Pesanan atau temujanji dicatat ikut slot dan harga yang anda tetapkan."],
-          ["Peringatan kepada pelanggan yang senyap", "Anda tetapkan ayat dan kekerapan. Mereka boleh minta berhenti pada bila-bila masa."],
-          ["Bayaran online di halaman anda", "Saya pasang selepas permohonan akaun bayaran anda diluluskan."],
-          ["1 video animasi pada bulan pertama", "Untuk menerangkan servis atau tawaran utama anda."],
-          ["1 jam bersama Adiel setiap bulan", "Kita semak angka dan tetapkan apa yang perlu dibuat bulan depan."]
-        ],
-        sesuai: "Perniagaan anda ada harga atau slot yang tetap, dan tempahan sudah banyak.",
-        belum: "Setiap kerja perlu dilihat dahulu sebelum harga diberi, atau perniagaan anda baru bermula.",
-        pasang: "Termasuk pemasangan Platinum, sistem tempahan, peringatan, bayaran online dan video animasi",
-        bonus: "Semua bonus Platinum, dan satu sesi Setup Siap untuk menyambung AI Claude ke akaun iklan anda (perlu langganan Claude Pro)"
+        id: "super", nama: "Super Platinum", hasil: "AI uruskan tempahan", harga: 2997, sambung: 1697,
+        tanya: "Selasa ada slot?", jawab: "AI catat tempahan untuk anda.",
+        isi: ["AI ambil pesanan atau temujanji", "Pelanggan yang senyap diingatkan", "Bayaran online", "1 jam bersama Adiel setiap bulan"],
+        bonus: "Setup Siap Meta Ads + AI"
       }
     ],
-    nota: "Harga pasaran ialah harga permulaan yang disiarkan, disemak Disember 2026: Jumix Design (halaman web) dan Aliq Studio (iklan dan media sosial, harga freelancer).",
     // Jadual banding: [perkara, silver, gold, platinum, super]. true = tanda semak, "" = tiada, teks = dipaparkan.
     banding: [
       ["Pelanggan jumpa anda"],

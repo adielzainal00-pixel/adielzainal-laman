@@ -44,7 +44,6 @@
   dlg.querySelector(".bd-sebelum").onclick = function () { pergi(semasa() - 1); };
   dlg.querySelector(".bd-seterus").onclick = function () { pergi(semasa() + 1); };
   dlg.querySelector(".bd-tutup").onclick = function () { dlg.close(); };
-  dlg.querySelector("[data-tutup]").onclick = function () { dlg.close(); };
   dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
   dlg.addEventListener("keydown", function (e) { if (e.key === "ArrowRight") pergi(semasa() + 1); if (e.key === "ArrowLeft") pergi(semasa() - 1); });
   $$("[data-buka-bab]").forEach(function (b) {

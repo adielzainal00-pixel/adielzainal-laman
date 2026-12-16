@@ -123,16 +123,17 @@
 
   // Kad = 4 pakej servis (Adiel 17 Dis 2026, ganti kad Autopilot, Terus Jalan dan Coaching). Isi dan harga: pakej4 dalam config.js, sama seperti /pakej.
   var P4 = C.pakej4 || { senarai: [] };
+  P4.senarai.forEach(function (p) { p.promo_tamat = P4.promo_tamat; });
   $("#senarai-produk").innerHTML = P4.senarai.map(function (p) {
     return '<article class="produk' + (p.utama ? " utama" : "") + '" id="p-' + esc(p.id) + '">' +
       (p.label ? '<span class="label">' + esc(p.label) + "</span>" : "") +
       '<p class="jenis">' + esc(p.nama) + "</p><h3>" + esc(p.tajuk) + "</h3>" +
       '<p class="hasil4">' + esc(p.hasil) + "</p>" +
-      '<p class="harga"><span class="nilai">' + rm(p.harga) + "</span><small>bulan pertama, kemudian " + rm(p.sambung) + "</small></p>" +
+      '<p class="harga"><span class="nilai">' + rm(hargaKini(p)) + "</span>" + (adaPromo(p) ? ' <s class="asal">' + rm(p.harga_biasa) + "</s>" : "") + "<small>bulan pertama, kemudian " + rm(p.sambung) + "</small></p>" +
       (p.asas ? '<p class="asas">' + esc(p.asas) + "</p>" : "") +
       "<ul>" + p.isi.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</ul>" +
       '<div class="bawah"><p class="hadiah"><span class="hadiah-h">🎁 Percuma (harga biasa ' + rm(p.bonus.nilai) + ")</span><b>" + esc(p.bonus.tajuk) + "</b><br>" + esc(p.bonus.teks) + "</p>" +
-      '<a class="btn btn-penuh" href="' + esc(waLink("Hi Adiel, saya berminat Pakej " + p.nama + " (" + rm(p.harga) + "). Perniagaan saya: ")) + '" target="_blank" rel="noopener">Tempah ' + esc(p.nama) + "</a></div></article>";
+      '<a class="btn btn-penuh" href="' + esc(waLink("Hi Adiel, saya berminat Pakej " + p.nama + " (" + rm(hargaKini(p)) + "). Perniagaan saya: ")) + '" target="_blank" rel="noopener">Tempah ' + esc(p.nama) + "</a></div></article>";
   }).join("");
 
   // Jalur Setup Siap: harga ikut config (selepas promosi, harga biasa sahaja)
@@ -163,10 +164,12 @@
     var kilat = PRODUK.filter(function (p) { return p.kilat && adaPromo(p); })[0];
     var sasaran = kilat ? Date.parse(kilat.promo_tamat) : promoTamat;
     // kotak kiraan hanya untuk harga promosi pada kad 4 pakej; tanpa harga_biasa dalam pakej4, kotak tidak dipaparkan
-    if (!kilat && !P4.senarai.some(adaPromo)) { if (kotak) kotak.remove(); kotak = null; if (bar) bar.href = "/links"; }
-    if (!kilat && !promoAktif()) { if (bar) bar.remove(); if (kotak) kotak.remove(); return; }
+    var adaKad = P4.senarai.some(adaPromo);
+    if (!kilat && adaKad) sasaran = Date.parse(P4.promo_tamat);
+    if (!kilat && !adaKad) { if (kotak) kotak.remove(); kotak = null; if (bar) bar.href = "/links"; }
+    if (!kilat && !adaKad && !promoAktif()) { if (bar) bar.remove(); if (kotak) kotak.remove(); return; }
     var tarikh = new Date(sasaran).toLocaleDateString("ms-MY", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kuala_Lumpur" });
-    $$("[data-promo-tajuk]").forEach(function (el) { el.textContent = kilat ? "12.12 Flash Sale: " + kilat.nama + " " + rm(kilat.harga) : (PROMO.tajuk || "Promosi"); });
+    $$("[data-promo-tajuk]").forEach(function (el) { el.textContent = kilat ? "12.12 Flash Sale: " + kilat.nama + " " + rm(kilat.harga) : ((adaKad && P4.promo_tajuk) || PROMO.tajuk || "Promosi"); });
     $$("[data-promo-tarikh]").forEach(function (el) { el.textContent = tarikh; });
     if (kilat && kotak) {
       kotak.classList.add("kilat");

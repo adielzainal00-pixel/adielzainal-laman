@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@8..144,400;8..144,500;8..144,600;8..144,800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="cahaya.css?v=7">
-<script src="config.js?v=37"></script>
+<script src="config.js?v=38"></script>
 <!-- Halaman servis (dipautkan dari WhatsApp dan iklan): jangan tambah pautan ke jualan ebook atau senarai produk digital. -->
 <style>
   body{overflow-x:clip} /* hidden dalam cahaya.css mematikan position:sticky */
@@ -202,17 +202,22 @@
   var rm = function (n) { return "RM" + Number(n).toLocaleString("en-MY"); };
   var wa = function (t) { return "https://wa.me/" + P.whatsapp + "?text=" + encodeURIComponent(t); };
 
+  // harga promosi sehingga pakej4.promo_tamat; selepas itu harga_biasa sahaja
+  var promo = Date.now() < Date.parse(P.promo_tamat || "");
+  var kini = function (p) { return promo || !p.harga_biasa ? p.harga : p.harga_biasa; };
+  var potong = function (p) { return promo && p.harga_biasa > p.harga ? ' <s class="asal">' + rm(p.harga_biasa) + "</s>" : ""; };
+
   $("#tangga").innerHTML = P.senarai.map(function (p) {
     return '<a href="#p-' + p.id + '"' + (p.utama ? ' class="utama"' : "") + "><b>" + esc(p.tangga) + "</b><span>" + esc(p.nama) + "</span></a>";
   }).join("");
 
   $("#kad4").innerHTML = P.senarai.map(function (p) {
-    var teks = "Hi Adiel, saya berminat Pakej " + p.nama + " (" + rm(p.harga) + "). Perniagaan saya: ";
+    var teks = "Hi Adiel, saya berminat Pakej " + p.nama + " (" + rm(kini(p)) + "). Perniagaan saya: ";
     return '<article class="produk' + (p.utama ? " utama" : "") + '" id="p-' + p.id + '">' +
       (p.label ? '<span class="label">' + esc(p.label) + "</span>" : "") +
       '<p class="jenis">' + esc(p.nama) + "</p><h3>" + esc(p.tajuk) + "</h3>" +
       '<p class="hasil4">' + esc(p.hasil) + "</p>" +
-      '<p class="harga"><span class="nilai">' + rm(p.harga) + "</span><small>bulan pertama, kemudian " + rm(p.sambung)+"</small></p>" +
+      '<p class="harga"><span class="nilai">' + rm(kini(p)) + "</span>" + potong(p) + "<small>bulan pertama, kemudian " + rm(p.sambung)+"</small></p>" +
       (p.asas ? '<p class="asas">' + esc(p.asas) + "</p>" : "") +
       "<ul>" + p.isi.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</ul>" +
       '<div class="bawah"><p class="hadiah"><span class="hadiah-h">🎁 Percuma (harga biasa ' + rm(p.bonus.nilai) + ")</span><b>" + esc(p.bonus.tajuk) + "</b><br>" + esc(p.bonus.teks) + "</p>" +
@@ -225,7 +230,7 @@
     return esc(v);
   };
   $("#jadual").innerHTML = "<thead><tr><th><span class=\"tak-nampak\">Perkara</span></th>" + P.senarai.map(function (p) {
-    return '<th scope="col"' + (p.utama ? ' class="g"' : "") + ">" + esc(p.nama.replace("Super Platinum", "Super")) + "<small>" + rm(p.harga) + "</small></th>";
+    return '<th scope="col"' + (p.utama ? ' class="g"' : "") + ">" + esc(p.nama.replace("Super Platinum", "Super")) + "<small>" + rm(kini(p)) + "</small></th>";
   }).join("") + "</tr></thead><tbody>" + P.banding.map(function (b) {
     if (b.length === 1) return '<tr class="kump"><th colspan="5" scope="colgroup">' + esc(b[0]) + "</th></tr>";
     return '<tr><th scope="row">' + esc(b[0]) + "</th>" + b.slice(1).map(function (v, i) {

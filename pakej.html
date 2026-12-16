@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- DRAF: buang baris robots ini selepas pakej diluluskan -->
 <meta name="robots" content="noindex">
-<title>4 Pakej: online dalam 48 jam | Adiel Zainal</title>
+<title>4 Pakej: online dalam 72 jam | Adiel Zainal</title>
 <meta name="description" content="Halaman web, iklan, video dan AI WhatsApp disiapkan untuk perniagaan anda. Empat pakej, mula dari RM497.">
 <meta name="theme-color" content="#FFFFFF">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Perniagaan anda, online dalam 48 jam">
+<meta property="og:title" content="Perniagaan anda, online dalam 72 jam">
 <meta property="og:description" content="Halaman web, iklan, video dan AI WhatsApp disiapkan untuk perniagaan anda.">
 <meta property="og:image" content="https://adielzainal.com/aset/og.png">
 <meta property="og:url" content="https://adielzainal.com/pakej">
@@ -23,65 +23,91 @@
 <style>
   body{overflow-x:clip} /* hidden dalam cahaya.css mematikan position:sticky */
   .jalur-draf{background:#1F1F1F;color:#fff;text-align:center;font-size:14px;padding:9px 16px}
-  .cip-draf{display:inline-block;flex:none;font-size:12px;font-weight:600;line-height:1.5;color:#7A4B00;background:#FFE9B8;border-radius:99px;padding:2px 10px;white-space:nowrap}
-  .hero{padding-bottom:8px}
-  .sek{padding-top:56px;padding-bottom:56px}
-  .kecil4{text-align:center;font-size:15px;color:var(--teks2);max-width:640px;margin:22px auto 0}
+  .hero{padding-bottom:20px}
+  .siapa{display:inline-flex;align-items:center;gap:10px;font-size:15px;color:var(--teks2);text-align:left}
+  .siapa img{width:40px;height:40px;border-radius:50%;object-fit:cover}
 
-  .kad4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-  .k4{position:relative;border-radius:28px;background:var(--seragam);padding:26px 22px 22px;display:flex;flex-direction:column;scroll-margin-top:96px}
-  .k4 .label{position:absolute;top:-13px;left:22px;background:linear-gradient(90deg,#FBBF24,#F59E0B);color:#1E1B4B;font-weight:700;font-size:13px;border-radius:99px;padding:4px 12px}
-  .k4 .nama{font-size:15px;font-weight:500;color:#4A4A55}
-  .k4 h2{font-size:25px;font-weight:500;letter-spacing:-.025em;line-height:1.15;text-align:left;margin:2px 0 12px}
-  .k4 .rm{font-size:42px;letter-spacing:-.04em;line-height:1}
-  .k4 .rm small{display:block;font-size:14px;letter-spacing:0;color:#4A4A55;margin-top:8px;line-height:1.3}
-  .k4 .sembang{margin:18px 0 4px;font-size:15px;line-height:1.35}
-  .k4 .sembang p{width:fit-content;border-radius:16px 16px 16px 4px;background:#fff;color:#1F1F1F;padding:8px 13px}
-  .k4 .sembang p small{display:block;font-size:12px;color:#6B6F76}
-  .k4 .sembang p+p{margin:6px 0 0 auto;border-radius:16px 16px 4px 16px;background:#4F46E5;color:#fff}
-  .k4 ul{list-style:none;margin:14px 0 18px}
-  .k4 li{position:relative;padding:5px 0 5px 24px;font-size:16px;line-height:1.35}
-  .k4 li:before{content:'';position:absolute;left:3px;top:11px;width:11px;height:6px;border-left:2px solid var(--biru);border-bottom:2px solid var(--biru);transform:rotate(-45deg)}
-  .k4 li.semua{font-weight:600}.k4 li.bonus{color:#4A4A55}.k4 li.semua:before,.k4 li.bonus:before{content:'+';border:0;transform:none;top:4px;left:4px;color:var(--biru);font-weight:600}
-  .k4 .btn{margin-top:auto}
-  .k4.utama{background:linear-gradient(160deg,#1E1B4B,#312E81 55%,#4C1D95);color:#fff;box-shadow:0 24px 54px rgba(49,46,129,.35)}
-  .k4.utama .nama,.k4.utama .rm small,.k4.utama li.bonus{color:#C7D2FE}
-  .k4.utama li:before{border-color:#A5B4FC;color:#A5B4FC!important}
-  .k4.utama .sembang p+p{background:#6366F1}
+  /* tangga: empat anak tangga, setiap satu membawa ke kad pakej */
+  .tangga{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:end;max-width:860px;margin:52px auto 0;text-align:left}
+  .tangga a{display:flex;flex-direction:column;justify-content:space-between;border-radius:22px 22px 8px 8px;padding:16px 18px;background:var(--seragam);transition:transform .25s}
+  .tangga a:hover{transform:translateY(-4px)}
+  .tangga a:nth-child(1){height:108px}.tangga a:nth-child(2){height:158px}.tangga a:nth-child(3){height:208px}.tangga a:nth-child(4){height:258px}
+  .tangga b{font-size:22px;font-weight:500;letter-spacing:-.02em;line-height:1.15}
+  .tangga span{font-size:14px;color:var(--teks2)}
+  .tangga a.utama{background:linear-gradient(160deg,#1E1B4B,#312E81 55%,#4C1D95);color:#fff}
+  .tangga a.utama span{color:#C7D2FE}
 
-  .buka{margin-top:26px}
-  .buka summary{list-style:none;cursor:pointer;width:max-content;margin:0 auto;border:1px solid #C4C7C5;border-radius:99px;padding:11px 24px;font-weight:500;font-size:15px;color:var(--biru)}
-  .buka summary::-webkit-details-marker{display:none}
-  .banding{margin-top:20px;width:100%;border-collapse:collapse;font-size:15px}
-  .banding th,.banding td{padding:11px 4px;text-align:center;border-bottom:1px solid var(--garis);font-weight:400}
-  .banding th[scope=row]{text-align:left;width:40%;line-height:1.3}
-  .banding thead th{font-weight:600}
-  .banding .g{background:#EEF0FF}.banding .tiada{color:#9AA0A6}
-  .semak{display:inline-block;width:13px;height:8px;border-left:2.5px solid var(--biru);border-bottom:2.5px solid var(--biru);transform:rotate(-45deg) translate(2px,-2px)}
+  .kad4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:56px;align-items:stretch}
+  .kad4 .produk{padding:28px 22px 24px;opacity:1;transform:none;scroll-margin-top:100px}
+  .kad4 .produk .label{left:22px}
+  .kad4 .produk h3{font-size:25px;margin:4px 0 8px}
+  .kad4 .hasil4{font-size:16px;line-height:1.45;min-height:70px;margin-bottom:14px}
+  .kad4 .harga .nilai{font-size:42px;line-height:1.1}
+  .kad4 .asas{font-size:14px;font-weight:600;margin-top:18px}
+  .kad4 .produk ul{margin:10px 0 18px}
+  .kad4 .hadiah{font-size:14px;line-height:1.45;border-radius:16px;background:rgba(255,255,255,.6);padding:12px 14px;margin-bottom:18px}
+  .kad4 .hadiah b{font-weight:600}
+  .kad4 .utama .hadiah{background:rgba(255,255,255,.12)}
+  .kad4 .produk:not(.utama) .harga small,.kad4 .produk:not(.utama) .jenis{color:#4A4A55}
+  .luar{max-width:820px;margin:26px auto 0;text-align:center;font-size:15px;color:var(--teks2)}
+
+  /* jadual banding */
+  .buka{margin-top:24px;text-align:center}.buka summary{display:inline-flex;list-style:none;cursor:pointer;border:1px solid #C4C7C5;border-radius:99px;padding:12px 26px;font-weight:500;font-size:15px;color:var(--biru)}.buka summary::-webkit-details-marker{display:none}
+  @media(min-width:721px){.buka summary{display:none}}
+  .banding{margin-top:28px;width:100%;border-collapse:collapse;font-size:16px}
+  .banding th,.banding td{padding:14px 10px;text-align:center;border-bottom:1px solid var(--garis);font-weight:400}
+  .banding th[scope=row]{text-align:left;width:40%}
+  .banding thead th{font-weight:600;border-bottom:1px solid #C4C7C5}
+  .banding thead small{display:block;font-weight:400;font-size:14px;color:var(--teks2)}
+  .banding .kump th{text-align:left;font-weight:600;font-size:20px;letter-spacing:-.01em;padding-top:34px}
+  .banding .g{background:#EEF0FF}
+  .banding .tiada{color:#9AA0A6}
+  .semak{display:inline-block;width:15px;height:9px;border-left:2.5px solid var(--biru);border-bottom:2.5px solid var(--biru);transform:rotate(-45deg) translate(2px,-2px)}
   .tak-nampak{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-  .tiga4{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin:34px auto 0;max-width:980px}
-  .tiga4 span{font-size:24px;font-weight:500;letter-spacing:-.02em;color:var(--biru)}
-  .tiga4 p{font-size:17px;margin-top:2px;max-width:30ch}
-  .jamin{border-radius:28px;background:linear-gradient(160deg,#1E1B4B,#312E81 55%,#4C1D95);color:#fff;padding:34px 40px;max-width:980px;margin:44px auto 0}
-  .jamin h3{font-size:30px;font-weight:500;letter-spacing:-.025em;line-height:1.15}
-  .jamin p{font-size:17px;margin-top:8px;color:#E0E5FF;max-width:62ch}
-  .faq{margin-top:28px}.faq summary>span:first-child{flex:1}.faq summary{align-items:center}
+  /* 7 hari */
+  .hari{list-style:none;max-width:820px;margin:44px auto 0}
+  .hari li{display:grid;grid-template-columns:112px 1fr;gap:20px;padding:20px 0;border-bottom:1px solid var(--garis)}
+  .hari li>span{font-size:20px;font-weight:500;letter-spacing:-.02em;color:var(--biru)}
+  .hari b{font-weight:600;font-size:18px}
+  .hari p{color:var(--teks2);margin-top:3px;font-size:16px}
+  .hari i{font-style:normal;font-size:14px;color:var(--biru);font-weight:500}
 
-  @media(max-width:1080px){.kad4{grid-template-columns:1fr 1fr;gap:26px 14px}}
+  .jamin{border-radius:32px;background:linear-gradient(160deg,#1E1B4B,#312E81 55%,#4C1D95);color:#fff;padding:56px 48px;display:grid;grid-template-columns:auto 1fr;gap:20px 48px;align-items:center}
+  .jamin .jam{font-size:clamp(96px,14vw,170px);line-height:.86;letter-spacing:-.06em;font-weight:500}
+  .jamin .jam small{display:block;font-size:26px;letter-spacing:-.01em;margin-top:14px;color:#C7D2FE;font-weight:400}
+  .jamin h2{text-align:left;font-size:clamp(30px,3.6vw,44px)}
+  .jamin p{font-size:18px;margin-top:14px;max-width:620px}
+  .jamin p.kecil{font-size:15px;color:#C7D2FE}
+
+  .faq summary>span:first-child{flex:1}
+  .faq summary{align-items:center}
+  .penutup{padding-bottom:100px}
+
+  @media(max-width:1080px){.kad4{grid-template-columns:1fr 1fr;gap:28px 14px}}
   @media(max-width:720px){
-    .hero{padding-top:34px}.hero>p{font-size:18px}
-    .sek{padding:34px 16px}.sek h2{font-size:32px}
-    .kad4{grid-template-columns:1fr;gap:22px}
-    .k4{padding:22px 20px 20px}.k4 h2{font-size:25px}
-    .k4 ul{margin:12px 0 16px}
-    .banding{font-size:14px}.banding th[scope=row]{width:38%}
-    .ada-bar .nav .pb{visibility:hidden}
-    .tiga4{grid-template-columns:1fr;gap:16px;margin-top:22px}
-    .tiga4 li{display:grid;grid-template-columns:86px 1fr;align-items:baseline}.tiga4 span{font-size:20px}
-    .jamin{padding:26px 22px;margin-top:30px}.jamin h3{font-size:25px}
-    .faq details{padding:15px 18px}.faq summary{font-size:16px;gap:10px}
-    .faq .cip-draf{font-size:11px;white-space:normal;text-align:center;max-width:78px;border-radius:12px;line-height:1.2;padding:3px 8px}
+    .hero{padding-top:36px}
+    .hero > p{font-size:18px}
+    .tangga{gap:6px;margin-top:40px}
+    .tangga a{padding:12px 10px;border-radius:16px 16px 6px 6px}
+    .tangga b{font-size:15px;letter-spacing:-.01em}.tangga span{font-size:12px;line-height:1.25}
+    .tangga a:nth-child(1){height:88px}.tangga a:nth-child(2){height:122px}.tangga a:nth-child(3){height:156px}.tangga a:nth-child(4){height:190px}
+    .kad4{grid-template-columns:1fr;gap:26px}
+    .kad4 .hasil4{min-height:0}
+    /* telefon: nama perkara di atas, empat jawapan di bawahnya */
+    .banding,.banding tbody{display:block}
+    .banding thead{display:block;position:sticky;top:68px;background:#fff;z-index:5}
+    .banding tr{display:grid;grid-template-columns:repeat(4,1fr)}
+    .banding thead tr{border-bottom:1px solid #C4C7C5}
+    .banding thead th{border:0;padding:10px 2px;font-size:14px}.banding thead small{font-size:12px}
+    .banding thead th:first-child{display:none}
+    .banding th[scope=row],.banding .kump th{grid-column:1/-1;width:auto;border:0}
+    .banding th[scope=row]{padding:14px 0 4px;font-size:15px;color:var(--teks2)}
+    .banding td{padding:8px 2px 12px;font-size:14px}
+    .banding .kump th{padding:28px 0 2px}
+    .hari li{grid-template-columns:1fr;gap:4px;padding:18px 0}
+    .jamin{grid-template-columns:1fr;padding:38px 24px}
+    .faq details{padding:18px 18px}.faq summary{font-size:17px;flex-wrap:nowrap;gap:10px}
   }
 </style>
 </head>
@@ -91,44 +117,72 @@
 
 <nav class="nav" aria-label="Utama"><div class="d">
   <a class="logo" href="#atas">Adiel <i>Zainal</i></a>
-  <div class="m"><a href="#pakej">Pakej</a><a href="#hari">Cara mula</a><a href="#soalan">Soalan</a></div>
+  <div class="m"><a href="#pakej">Pakej</a><a href="#banding">Banding</a><a href="#hari">7 hari</a><a href="#jaminan">Jaminan</a><a href="#soalan">Soalan</a></div>
   <a class="pb" href="#" data-wa="Hi Adiel, saya nak tanya tentang pakej. Perniagaan saya: ">WhatsApp</a>
 </div></nav>
 
 <header class="hero" id="atas">
-  <h1>Perniagaan anda, <span>online dalam 48&nbsp;jam.</span></h1>
-  <p>Saya siapkan halaman web, iklan dan video. Anda pilih sejauh mana AI membantu.</p>
+  <span class="siapa"><img src="aset/pantai-muka.webp" alt="" width="40" height="40"><span>Adiel Zainal, SASS ONE.<br>Pernah mengurus iklan untuk 171 pelanggan.</span></span>
+  <h1>Perniagaan anda, <span>online dalam 72&nbsp;jam.</span></h1>
+  <p>Halaman web, iklan dan video disiapkan untuk anda. Tambah AI apabila anda bersedia.</p>
+  <div class="cta"><a class="pb" href="#pakej">Lihat 4 pakej</a><a class="sb" href="#" data-wa="Hi Adiel, saya nak tanya pakej mana yang sesuai. Perniagaan saya: ">Tanya di WhatsApp</a></div>
+  <div class="tangga" id="tangga" aria-label="Empat pakej, setiap satu membina atas yang sebelumnya"></div>
 </header>
 
 <main id="utama">
   <section class="sek" id="pakej">
+    <h2>Pilih hasil yang anda mahu dahulu.</h2>
+    <p class="p">Bayar untuk satu bulan. Tidak wajib menyambung.</p>
     <div class="kad4" id="kad4"></div>
-    <p class="kecil4">Bajet iklan dibayar terus kepada Meta, mula RM20 sehari. Platinum ke atas: langganan AI dan caj WhatsApp berasingan. <span class="cip-draf" data-draf hidden>Belum disahkan</span></p>
-    <details class="buka"><summary>Banding semua pakej</summary><table class="banding" id="jadual"></table></details>
+    <p class="luar">Bajet iklan dibayar terus kepada Meta, mula RM20 sehari. Untuk Platinum ke atas, langganan AI dan caj WhatsApp juga berasingan.</p>
+    <p class="luar" id="slot"></p>
   </section>
 
-  <section class="sek" id="hari">
-    <h2>Siap dalam 3 langkah.</h2>
-    <ol class="tiga4">
-      <li><span>Hari 1</span><p>Kita berbual. Anda hantar gambar, servis dan harga.</p></li>
-      <li><span>Hari 3</span><p>Halaman web live, iklan pertama dihantar.</p></li>
-      <li><span>Hari 7</span><p>Semua video siap. Anda terima laporan pertama.</p></li>
+  <section class="sek" id="banding" style="padding-top:0">
+    <h2>Banding 4 pakej.</h2>
+    <details class="buka" id="buka"><summary>Lihat jadual</summary><table class="banding" id="jadual"></table></details>
+  </section>
+
+  <section class="sek" id="hari" style="padding-top:0">
+    <h2>Tujuh hari pertama anda.</h2>
+        <ol class="hari">
+      <li><span>Hari 1</span><div><b>Panggilan 30 minit</b><p>Anda hantar gambar, servis dan harga. Tiada kata laluan diperlukan.</p></div></li>
+      <li><span>Hari 2 dan 3</span><div><b>Draf halaman web dan video pertama</b><p>Anda semak, saya betulkan.</p></div></li>
+      <li><span>Hari 4</span><div><b>Halaman web live, iklan dihantar</b><p>Iklan berjalan sebaik sahaja Meta meluluskannya.</p></div></li>
+      <li><span>Hari 5 dan 6</span><div><b>Tiga video lagi siap</b><p><i>Gold:</i> mesej automatik diaktifkan. <i>Platinum:</i> AI diuji bersama anda.</p></div></li>
+      <li><span>Hari 7</span><div><b>Laporan pertama</b><p>Panggilan 15 minit: apa yang berjalan, apa yang perlu diubah.</p></div></li>
     </ol>
-    <div class="jamin" id="jaminan">
-      <h3>Jaminan Live 48 Jam</h3>
-      <p>Lambat? Saya tambah 7 hari servis percuma. Kiraan bermula selepas bahan dan akses lengkap, tidak termasuk masa anda menyemak dan masa Meta meluluskan iklan.</p>
+  </section>
+
+  <section class="sek" id="jaminan" style="padding-top:0">
+    <div class="jamin">
+      <p class="jam" aria-hidden="true">72<small>jam</small></p>
+      <div>
+        <h2>Jaminan Live 72 Jam</h2>
+        <p>Lambat? Saya tambah 7 hari servis secara percuma.</p>
+        <p class="kecil">Kiraan bermula selepas bahan dan akses lengkap. Masa anda menyemak draf dan masa Meta meluluskan iklan tidak dikira.</p>
+      </div>
     </div>
   </section>
 
-  <section class="sek" id="soalan">
+  <section class="sek" id="soalan" style="padding-top:0">
     <h2>Soalan lazim</h2>
     <div class="faq">
+      <details><summary><span>Adakah bajet iklan termasuk?</span></summary><p>Tidak. Anda membayarnya terus kepada Meta, mula RM20 hingga RM50 sehari.</p></details>
       <details><summary><span>Perlukah saya menyambung setiap bulan?</span></summary><p>Tidak. Jika berhenti, halaman web, video dan senarai pelanggan kekal milik anda. Iklan, pos dan AI akan berhenti.</p></details>
       <details><summary><span>Perlukah saya memberi kata laluan Facebook?</span></summary><p>Tidak. Anda hanya memberi kebenaran, dan boleh membuangnya pada bila-bila masa.</p></details>
-      <details><summary><span>Adakah jualan dijamin?</span></summary><p>Tidak. Jualan bergantung pada produk, harga dan cara anda melayan pelanggan. Yang saya jamin ialah kelajuan kerja dan laporan yang telus.</p></details>
-      <details><summary><span>Bolehkah guna nombor WhatsApp sekarang?</span><span class="cip-draf" data-draf hidden>Belum disahkan</span></summary><p>Boleh, jika anda menggunakan aplikasi WhatsApp Business. Saya semak nombor anda sebelum anda membayar.</p></details>
-      <details><summary><span>Bolehkah wang dipulangkan?</span><span class="cip-draf" data-draf hidden>Belum disahkan</span></summary><p>Ya, sepenuhnya jika anda membatalkan sebelum kerja bermula. Selepas itu, tiada pulangan, tetapi satu pusingan pembetulan video disediakan.</p></details>
+      <details><summary><span>Bolehkah anda menjamin jualan?</span></summary><p>Tidak, kerana jualan bergantung pada produk, harga dan cara pelanggan dilayan. Yang saya jamin ialah kelajuan kerja dan laporan yang telus.</p></details>
+      <details><summary><span>Bolehkah saya guna nombor WhatsApp sekarang?</span></summary><p>Boleh, jika anda menggunakan aplikasi WhatsApp Business. Saya semak nombor anda sebelum anda membayar.</p></details>
+      <details><summary><span>Bolehkah video dibetulkan?</span></summary><p>Boleh. Setiap video sehingga 30 saat, dengan satu pusingan pembetulan.</p></details>
+      <details><summary><span>Bolehkah wang dipulangkan?</span></summary><p>Ya, sepenuhnya jika anda membatalkan sebelum kerja bermula. Selepas itu, tiada pulangan.</p></details>
+      <details><summary><span>Bolehkah saya naik taraf?</span></summary><p>Boleh. Dalam 14 hari pertama, anda hanya membayar beza harga.</p></details>
     </div>
+  </section>
+
+  <section class="sek penutup">
+    <h2>Tidak pasti <span>pakej yang mana?</span></h2>
+    <p class="p">Beritahu saya jenis perniagaan anda. Saya cadangkan satu.</p>
+    <a class="pb" href="#" data-wa="Hi Adiel, saya nak cadangan pakej. Perniagaan saya: ">Tanya Adiel di WhatsApp</a>
   </section>
 </main>
 
@@ -153,19 +207,21 @@
   var rm = function (n) { return "RM" + Number(n).toLocaleString("en-MY"); };
   var wa = function (t) { return "https://wa.me/" + P.whatsapp + "?text=" + encodeURIComponent(t); };
 
-  var lepas = null;
+  $("#tangga").innerHTML = P.senarai.map(function (p) {
+    return '<a href="#p-' + p.id + '"' + (p.utama ? ' class="utama"' : "") + "><b>" + esc(p.tangga) + "</b><span>" + esc(p.nama) + "</span></a>";
+  }).join("");
+
   $("#kad4").innerHTML = P.senarai.map(function (p) {
     var teks = "Hi Adiel, saya berminat Pakej " + p.nama + " (" + rm(p.harga) + "). Perniagaan saya: ";
-    var kad = '<article class="k4' + (p.utama ? " utama" : "") + '" id="p-' + p.id + '">' +
+    return '<article class="produk' + (p.utama ? " utama" : "") + '" id="p-' + p.id + '">' +
       (p.label ? '<span class="label">' + esc(p.label) + "</span>" : "") +
-      '<p class="nama">' + esc(p.nama) + "</p><h2>" + esc(p.hasil) + "</h2>" +
-      '<p class="rm">' + rm(p.harga) + "<small>kemudian " + rm(p.sambung) + " sebulan, jika mahu</small></p>" +
-      '<div class="sembang"><p>' + (p.bila ? "<small>" + esc(p.bila) + "</small>" : "") + esc(p.tanya) + "</p><p>" + esc(p.jawab) + "</p></div><ul>" +
-      (lepas ? '<li class="semua">Semua dalam ' + esc(lepas.nama) + "</li>" : "") +
-      p.isi.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") +
-      (p.bonus ? '<li class="bonus">Bonus: ' + esc(p.bonus) + "</li>" : "") + "</ul>" +
-      '<a class="btn btn-penuh" href="' + esc(wa(teks)) + '" target="_blank" rel="noopener">Tempah ' + esc(p.nama) + "</a></article>";
-    lepas = p; return kad;
+      '<p class="jenis">' + esc(p.nama) + "</p><h3>" + esc(p.tajuk) + "</h3>" +
+      '<p class="hasil4">' + esc(p.hasil) + "</p>" +
+      '<p class="harga"><span class="nilai">' + rm(p.harga) + "</span><small>bulan pertama, kemudian " + rm(p.sambung)+"</small></p>" +
+      (p.asas ? '<p class="asas">' + esc(p.asas) + "</p>" : "") +
+      "<ul>" + p.isi.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</ul>" +
+      '<div class="bawah"><p class="hadiah"><b>Bonus:</b> ' + esc(p.bonus) + "</p>" +
+      '<a class="btn btn-penuh" href="' + esc(wa(teks)) + '" target="_blank" rel="noopener">Tempah ' + esc(p.nama) + "</a></div></article>";
   }).join("");
 
   var sel = function (v) {
@@ -173,24 +229,24 @@
     if (v === "") return '<span class="tiada" aria-hidden="true">–</span><span class="tak-nampak">Tiada</span>';
     return esc(v);
   };
-  var baris = P.banding.filter(function (b) { return b.length > 1; });
   $("#jadual").innerHTML = "<thead><tr><th><span class=\"tak-nampak\">Perkara</span></th>" + P.senarai.map(function (p) {
-    return '<th scope="col"' + (p.utama ? ' class="g"' : "") + ">" + esc(p.nama.replace("Super Platinum", "Super")) + "</th>";
-  }).join("") + "</tr></thead><tbody>" + baris.map(function (b) {
+    return '<th scope="col"' + (p.utama ? ' class="g"' : "") + ">" + esc(p.nama.replace("Super Platinum", "Super")) + "<small>" + rm(p.harga) + "</small></th>";
+  }).join("") + "</tr></thead><tbody>" + P.banding.map(function (b) {
+    if (b.length === 1) return '<tr class="kump"><th colspan="5" scope="colgroup">' + esc(b[0]) + "</th></tr>";
     return '<tr><th scope="row">' + esc(b[0]) + "</th>" + b.slice(1).map(function (v, i) {
       return "<td" + (P.senarai[i].utama ? ' class="g"' : "") + ">" + sel(v) + "</td>";
     }).join("") + "</tr>";
-  }).join("") + "</tbody>";
+  }).join("") + '<tr class="kump"><th colspan="5" scope="colgroup">Selepas bulan pertama</th></tr><tr><th scope="row">Harga sambung sebulan (pilihan)</th>' +
+    P.senarai.map(function (p) { return "<td" + (p.utama ? ' class="g"' : "") + ">" + rm(p.sambung) + "</td>"; }).join("") + "</tr></tbody>";
 
+  if (matchMedia("(min-width:721px)").matches) $("#buka").open = true;
+  $("#slot").textContent = "Saya menerima " + P.slot + " klien baharu sebulan, supaya setiap satu siap mengikut jadual.";
   document.querySelectorAll("[data-wa]").forEach(function (a) { a.href = wa(a.getAttribute("data-wa")); a.target = "_blank"; a.rel = "noopener"; });
   if (P.draf) document.querySelectorAll("[data-draf]").forEach(function (e) { e.hidden = false; });
   $("#tahun").textContent = new Date().getFullYear();
 
-  var bar = $("#bar-bawah");
-  if ("IntersectionObserver" in window) new IntersectionObserver(function (e) {
-    var lalu = !e[0].isIntersecting && e[0].boundingClientRect.top < 0;
-    bar.classList.toggle("nampak", lalu); document.body.classList.toggle("ada-bar", lalu);
-  }).observe($("#pakej"));
+  var bar = $("#bar-bawah"), hero = $(".hero");
+  if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { bar.classList.toggle("nampak", !e[0].isIntersecting); }).observe(hero);
 })();
 </script>
 </body>

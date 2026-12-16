@@ -224,56 +224,84 @@ window.LAMAN = {
   ],
 
   // 4 PAKEJ SERVIS (halaman /pakej). DRAF 16 Dis 2026: harga dan isi belum diluluskan.
-  // Satu tempat untuk harga dan isi. "draf: true" = jalur DRAF dan tanda "Belum disahkan" dipaparkan; tukar kepada false selepas lulus.
+  // Satu tempat untuk harga. "draf: true" = jalur DRAF dipaparkan; tukar kepada false selepas lulus.
   pakej4: {
     draf: true,
     whatsapp: "601128209209",          // tempahan sementara melalui WhatsApp
     slot: 5,                           // klien baharu sebulan
     senarai: [
       {
-        id: "silver", nama: "Silver", hasil: "Pelanggan jumpa anda", harga: 497, sambung: 397,
-        tanya: "Ada gambar kerja?", jawab: "Anda hantar satu pautan sahaja.",
-        isi: ["Halaman web dengan butang WhatsApp", "1 iklan Facebook dan Instagram", "4 video sebulan", "Laporan setiap minggu"],
+        id: "silver", nama: "Silver", tajuk: "Online Dalam 72 Jam", tangga: "Dijumpai",
+        harga: 497, sambung: 397,
+        hasil: "Pelanggan boleh jumpa dan mesej anda.",
+        isi: [
+          "Halaman web dengan butang WhatsApp",
+          "1 iklan Facebook dan Instagram, dipantau sebulan",
+          "4 video iklan sebulan",
+          "Laporan setiap minggu"
+        ],
         bonus: "Ebook Claude"
       },
       {
-        id: "gold", nama: "Gold", hasil: "Yang komen terus dihubungi", harga: 997, sambung: 697, utama: true, label: "Paling Popular",
-        tanya: "Berapa harga?", bila: "Komen, 11 malam", jawab: "Mesej anda dihantar terus.",
-        isi: ["Mesej automatik kepada yang komen", "8 pos sebulan, siap diterbitkan", "Iklan kedua untuk diuji", "Laporan setiap pagi"],
+        id: "gold", nama: "Gold", tajuk: "Kedai Tak Tidur", tangga: "Dibalas", utama: true, label: "Paling Popular",
+        harga: 997, sambung: 697,
+        hasil: "Yang komen terus menerima mesej anda, walaupun malam.",
+        asas: "Semua dalam Silver, ditambah:",
+        isi: [
+          "Mesej automatik kepada yang komen",
+          "8 pos sebulan, siap diterbitkan",
+          "Iklan kedua untuk diuji",
+          "Laporan setiap pagi"
+        ],
         bonus: "Pakej Bisnes Autopilot"
       },
       {
-        id: "platinum", nama: "Platinum", hasil: "WhatsApp dijawab AI", harga: 1697, sambung: 997,
-        tanya: "Boleh buat di Shah Alam?", jawab: "AI jawab dan sediakan sebut harga.",
-        isi: ["AI jawab soalan biasa, 24 jam", "Sebut harga PDF, anda luluskan dahulu", "Senarai pelanggan dalam Google Sheet"]
+        id: "platinum", nama: "Platinum", tajuk: "Pekerja AI Pertama", tangga: "Dijawab AI",
+        harga: 1697, sambung: 997,
+        hasil: "Soalan pelanggan di WhatsApp dijawab 24 jam.",
+        asas: "Semua dalam Gold, ditambah:",
+        isi: [
+          "AI menjawab soalan biasa, 24 jam",
+          "Sebut harga PDF, anda luluskan dahulu",
+          "Senarai pelanggan dalam Google Sheet"
+        ],
+        bonus: "Semua bonus Gold"
       },
       {
-        id: "super", nama: "Super Platinum", hasil: "AI uruskan tempahan", harga: 2997, sambung: 1697,
-        tanya: "Selasa ada slot?", jawab: "AI catat tempahan untuk anda.",
-        isi: ["AI ambil pesanan atau temujanji", "Pelanggan yang senyap diingatkan", "Bayaran online", "1 jam bersama Adiel setiap bulan"],
+        id: "super", nama: "Super Platinum", tajuk: "Autopilot Penuh", tangga: "Autopilot",
+        harga: 2997, sambung: 1697,
+        hasil: "AI mengambil tempahan dan mengingatkan yang senyap.",
+        asas: "Semua dalam Platinum, ditambah:",
+        isi: [
+          "AI mengambil pesanan atau temujanji",
+          "Peringatan kepada pelanggan yang senyap",
+          "Bayaran online di halaman anda",
+          "1 video animasi",
+          "1 jam bersama Adiel setiap bulan"
+        ],
         bonus: "Setup Siap Meta Ads + AI"
       }
     ],
     // Jadual banding: [perkara, silver, gold, platinum, super]. true = tanda semak, "" = tiada, teks = dipaparkan.
     banding: [
-      ["Pelanggan jumpa anda"],
-      ["Halaman web dengan butang WhatsApp", true, true, true, true],
+      ["Dijumpai"],
+      ["Halaman web dan butang WhatsApp", true, true, true, true],
       ["Iklan Facebook dan Instagram", "1", "2", "2", "2"],
       ["Video iklan sebulan", "4", "4", "4", "4"],
-      ["Laporan iklan", "Mingguan", "Harian", "Harian", "Harian"],
-      ["Yang komen terus dihubungi"],
-      ["Mesej automatik kepada yang komen", "", true, true, true],
-      ["Pos siap diterbitkan sebulan", "", "8", "8", "8"],
-      ["WhatsApp dijawab AI"],
-      ["AI menjawab soalan biasa 24 jam", "", "", true, true],
-      ["Draf sebut harga PDF", "", "", true, true],
-      ["Senarai pelanggan dalam Google Sheet", "", "", true, true],
-      ["AI uruskan tempahan"],
-      ["AI mengambil pesanan atau temujanji", "", "", "", true],
-      ["Peringatan kepada yang senyap", "", "", "", true],
-      ["Bayaran online", "", "", "", true],
       ["Video animasi", "", "", "", "1"],
-      ["1 jam bersama Adiel setiap bulan", "", "", "", true]
+      ["Dibalas"],
+      ["Mesej automatik kepada yang komen", "", true, true, true],
+      ["Pos dijadualkan sebulan", "", "8", "8", "8"],
+      ["Laporan iklan", "Mingguan", "Harian", "Harian", "Harian"],
+      ["Dijawab AI"],
+      ["AI menjawab WhatsApp 24 jam", "", "", true, true],
+      ["Sebut harga PDF", "", "", true, true],
+      ["Senarai pelanggan", "", "", true, true],
+      ["Autopilot"],
+      ["AI ambil pesanan atau temujanji", "", "", "", true],
+      ["Peringatan automatik", "", "", "", true],
+      ["Bayaran online", "", "", "", true],
+      ["1 jam bersama Adiel", "", "", "", true]
     ]
   },
 

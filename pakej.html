@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- DRAF: buang baris robots ini selepas pakej diluluskan -->
-<meta name="robots" content="noindex">
 <title>4 Pakej: online dalam 72 jam | Adiel Zainal</title>
 <meta name="description" content="Halaman web, iklan, video dan AI WhatsApp disiapkan untuk perniagaan anda. Empat pakej, mula dari RM497.">
 <meta name="theme-color" content="#FFFFFF">
@@ -18,11 +17,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@8..144,400;8..144,500;8..144,600;8..144,800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="cahaya.css?v=7">
-<script src="config.js?v=34"></script>
+<script src="config.js?v=35"></script>
 <!-- Halaman servis (dipautkan dari WhatsApp dan iklan): jangan tambah pautan ke jualan ebook atau senarai produk digital. -->
 <style>
   body{overflow-x:clip} /* hidden dalam cahaya.css mematikan position:sticky */
-  .jalur-draf{background:#1F1F1F;color:#fff;text-align:center;font-size:14px;padding:9px 16px}
   .hero{padding-bottom:20px}
   .siapa{display:inline-flex;align-items:center;gap:10px;font-size:15px;color:var(--teks2);text-align:left}
   .siapa img{width:40px;height:40px;border-radius:50%;object-fit:cover}
@@ -113,7 +111,6 @@
 </head>
 <body>
 <a class="langkau" href="#utama">Langkau ke kandungan</a>
-<p class="jalur-draf" data-draf hidden>Draf untuk semakan. Pakej ini belum dibuka.</p>
 
 <nav class="nav" aria-label="Utama"><div class="d">
   <a class="logo" href="#atas">Adiel <i>Zainal</i></a>
@@ -134,7 +131,7 @@
     <h2>Pilih hasil yang anda mahu dahulu.</h2>
     <p class="p">Bayar untuk satu bulan. Tidak wajib menyambung.</p>
     <div class="kad4" id="kad4"></div>
-    <p class="luar">Bajet iklan dibayar terus kepada Meta, mula RM20 sehari. Untuk Platinum ke atas, langganan AI dan caj WhatsApp juga berasingan.</p>
+    <p class="luar">Bajet iklan tidak termasuk dan dibayar terus kepada Meta. Untuk Platinum ke atas, langganan AI dan caj WhatsApp juga berasingan. Semua kos disahkan di WhatsApp sebelum anda membayar.</p>
     <p class="luar" id="slot"></p>
   </section>
 
@@ -168,14 +165,11 @@
   <section class="sek" id="soalan" style="padding-top:0">
     <h2>Soalan lazim</h2>
     <div class="faq">
-      <details><summary><span>Adakah bajet iklan termasuk?</span></summary><p>Tidak. Anda membayarnya terus kepada Meta, mula RM20 hingga RM50 sehari.</p></details>
+      <details><summary><span>Adakah bajet iklan termasuk?</span></summary><p>Tidak. Anda membayarnya terus kepada Meta. Kita tetapkan jumlahnya bersama sebelum iklan bermula.</p></details>
       <details><summary><span>Perlukah saya menyambung setiap bulan?</span></summary><p>Tidak. Jika berhenti, halaman web, video dan senarai pelanggan kekal milik anda. Iklan, pos dan AI akan berhenti.</p></details>
       <details><summary><span>Perlukah saya memberi kata laluan Facebook?</span></summary><p>Tidak. Anda hanya memberi kebenaran, dan boleh membuangnya pada bila-bila masa.</p></details>
       <details><summary><span>Bolehkah anda menjamin jualan?</span></summary><p>Tidak, kerana jualan bergantung pada produk, harga dan cara pelanggan dilayan. Yang saya jamin ialah kelajuan kerja dan laporan yang telus.</p></details>
-      <details><summary><span>Bolehkah saya guna nombor WhatsApp sekarang?</span></summary><p>Boleh, jika anda menggunakan aplikasi WhatsApp Business. Saya semak nombor anda sebelum anda membayar.</p></details>
-      <details><summary><span>Bolehkah video dibetulkan?</span></summary><p>Boleh. Setiap video sehingga 30 saat, dengan satu pusingan pembetulan.</p></details>
-      <details><summary><span>Bolehkah wang dipulangkan?</span></summary><p>Ya, sepenuhnya jika anda membatalkan sebelum kerja bermula. Selepas itu, tiada pulangan.</p></details>
-      <details><summary><span>Bolehkah saya naik taraf?</span></summary><p>Boleh. Dalam 14 hari pertama, anda hanya membayar beza harga.</p></details>
+      <details><summary><span>Bolehkah saya guna nombor WhatsApp sekarang?</span></summary><p>Bergantung pada nombor anda. Saya semak dahulu, sebelum anda membayar.</p></details>
     </div>
   </section>
 
@@ -242,7 +236,6 @@
   if (matchMedia("(min-width:721px)").matches) $("#buka").open = true;
   $("#slot").textContent = "Saya menerima " + P.slot + " klien baharu sebulan, supaya setiap satu siap mengikut jadual.";
   document.querySelectorAll("[data-wa]").forEach(function (a) { a.href = wa(a.getAttribute("data-wa")); a.target = "_blank"; a.rel = "noopener"; });
-  if (P.draf) document.querySelectorAll("[data-draf]").forEach(function (e) { e.hidden = false; });
   $("#tahun").textContent = new Date().getFullYear();
 
   var bar = $("#bar-bawah"), hero = $(".hero");

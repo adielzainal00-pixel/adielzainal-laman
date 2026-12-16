@@ -223,11 +223,9 @@ window.LAMAN = {
     }
   ],
 
-  // 4 PAKEJ SERVIS (halaman /pakej). DRAF 16 Dis 2026: harga dan isi belum diluluskan.
-  // Satu tempat untuk harga. "draf: true" = jalur DRAF dipaparkan; tukar kepada false selepas lulus.
+  // 4 PAKEJ SERVIS (halaman /pakej). Harga diluluskan Adiel 16 Dis 2026. Satu tempat untuk harga.
   pakej4: {
-    draf: true,
-    whatsapp: "601128209209",          // tempahan sementara melalui WhatsApp
+    whatsapp: "601128209209",          // tempahan melalui WhatsApp
     slot: 5,                           // klien baharu sebulan
     senarai: [
       {

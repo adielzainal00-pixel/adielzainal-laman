@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 rm -rf dist && mkdir -p dist
-cp index.html coaching.html setup-siap.html pakej.html links.html kit.html privasi.html terima-kasih.html terma.html kit-penuh.html tempah-sesi.html config.js app.js akses.js kit-penuh.js style.css kecil.css _redirects _headers robots.txt gaya-a.css gaya-a.js hero-a.css cahaya.css cahaya.js pratonton.css intip.js dist/
+cp index.html coaching.html setup-siap.html pakej.html links.html kit.html privasi.html terima-kasih.html terma.html kit-penuh.html tempah-sesi.html config.js app.js akses.js kit-penuh.js style.css kecil.css _redirects _headers robots.txt sitemap.xml gaya-a.css gaya-a.js hero-a.css cahaya.css cahaya.js pratonton.css intip.js dist/
 cp -r aset akses dist/
 
 # SSM + "Hubungi Kami" di footer SEMUA halaman (syarat KYC Bayarcash, 2 Dis 2026).

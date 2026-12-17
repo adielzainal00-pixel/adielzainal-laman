@@ -15,6 +15,7 @@
     produk_lain: "Pesanan ini untuk produk lain. Buka pautan dalam e-mel kit yang anda beli.",
     disekat: "Akses untuk pesanan ini telah ditutup. Mesej saya jika ini satu kesilapan.",
     belum_aktif: "Kit ini sedang disediakan. Cuba lagi sebentar, atau mesej saya dengan no. pesanan anda.",
+    terlalu_kerap: "Terlalu banyak cubaan. Tunggu 1 minit, kemudian cuba lagi.",
     sistem: "Sistem tak dapat semak pesanan sekarang. Cuba lagi dalam beberapa minit."
   };
   if (kit && !/^[a-z0-9-]{2,30}$/.test(kit)) kit = "";
@@ -65,8 +66,9 @@
     });
   }
 
-  var cubaan = 0;
+  var cubaan = 0, jadual = 0;
   function hantar() {
+    clearTimeout(jadual);   // pembeli tekan butang semasa menunggu: jangan hantar dua kali
     mesej.textContent = "";
     butang.disabled = true;
     tunggu.hidden = false;
@@ -78,7 +80,7 @@
       if (!j.ok) {
         mesej.textContent = RALAT[j.ralat] || RALAT.sistem;
         // Baru pulang dari BCL: bayaran mungkin belum direkod. Cuba semula sendiri (3 kali, 20 saat).
-        if ((j.ralat === "belum_bayar" || j.ralat === "tak_jumpa") && cubaan < 3) { cubaan++; setTimeout(hantar, 20000); }
+        if ((j.ralat === "belum_bayar" || j.ralat === "tak_jumpa") && cubaan < 3) { cubaan++; jadual = setTimeout(hantar, 20000); }
         return;
       }
       papar(j);
@@ -88,7 +90,7 @@
       .then(function () { butang.disabled = false; tunggu.hidden = true; });
   }
 
-  f.addEventListener("submit", function (ev) { ev.preventDefault(); hantar(); });
+  f.addEventListener("submit", function (ev) { ev.preventDefault(); cubaan = 0; hantar(); });
   // Datang terus dari BCL selepas bayar: buka kit tanpa taip apa-apa.
   if (f.pesanan.value && f.emel.value) hantar();
 })();

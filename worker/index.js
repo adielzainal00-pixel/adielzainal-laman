@@ -13,8 +13,12 @@ import VIDEO from "./video.json";
 const HAD = 5;                    // muat turun setiap fail, setiap pesanan
 const SAH_SAAT = 30 * 60;         // pautan muat turun sah
 const SIMPAN_SAAT = 6 * 3600;     // rekod pesanan disimpan dalam KV (kurangkan panggilan API BCL)
-const TAKJUMPA_SAAT = 60;         // no. pesanan yang TIADA dalam BCL (404): tak tanya BCL semula selama ini. Pesanan belum dibayar tidak di-cache.
-const BELUM_BAYAR = { belum: true }; // cariPesanan: pesanan wujud tetapi bayaran belum disahkan (status bukan 3)
+const TAKJUMPA_SAAT = 15;         // no. pesanan yang TIADA dalam BCL (404): tak tanya BCL semula selama ini (mesti kurang dari 20 saat: kit-penuh.js cuba semula setiap 20 saat). Pesanan belum dibayar tidak di-cache.
+const LOG_SAAT = 365 * 86400;    // log akses (masa, negara, IP) dipadam sendiri selepas 12 bulan (sama seperti privasi.html)
+const BCL_MS = 8000;              // BCL tidak menjawab dalam 8 saat: beri mesej ralat, jangan biar pembeli menunggu
+const WA = "https://wa.me/601128209209";
+// Fail media yang perlukan Range (Safari/iPhone tidak main tanpa 206). Senarai sama dalam wrangler.jsonc run_worker_first.
+const MEDIA = { "/aset/portfolio.mp4": "video/mp4", "/aset/suara-kereta-sewa.mp3": "audio/mpeg" };
 
 const VIDEO_SAAT = 3 * 3600;      // pautan video sah (pembeli tonton dalam laman)
 // Siri video bab mengikut produk: C = Claude Untuk Pemula, H = Hermes v2. Pakej Autopilot = kedua-duanya.
@@ -32,15 +36,21 @@ const BONUS_HAD = 50;
 const KEPALA = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer" };
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     try {
+      if (MEDIA[url.pathname]) return await media(url, req, env);
+      if ((url.pathname === "/api/akses" || url.pathname === "/api/kit") && req.method === "POST" && env.HAD_API) {
+        const { success } = await env.HAD_API.limit({ key: req.headers.get("CF-Connecting-IP") || "tiada" });
+        if (!success) return json({ ok: false, ralat: "terlalu_kerap" }, 429);
+      }
       if (url.pathname === "/api/akses" && req.method === "POST") return await akses(req, env);
-      if (url.pathname === "/api/fail" && req.method === "GET") return await muatTurun(url, req, env);
+      if (url.pathname === "/api/fail" && req.method === "GET") return await muatTurun(url, req, env, ctx);
       if (url.pathname === "/api/video" && req.method === "GET") return await video(url, req, env);
-      if (url.pathname === "/api/kit" && req.method === "POST") return await kitBerbayar(req, env);
+      if (url.pathname === "/api/kit" && req.method === "POST") return await kitBerbayar(req, env, ctx);
     } catch (e) {
       console.log("ralat", e && e.stack || e);
+      if (url.pathname === "/api/fail") return halaman("Fail tidak dapat dibuka sekarang. Cuba lagi sebentar.", 502);
       return json({ ok: false, ralat: "sistem" }, 502);
     }
     if (url.pathname.startsWith("/fail/") || url.pathname.startsWith("/api/")) {
@@ -48,10 +58,14 @@ export default {
     }
     const res = await env.ASSETS.fetch(req);
     // Pautan keyword ditaip dengan huruf besar atau slash di hujung (/LOOP, /Motion/): _redirects hanya padan huruf kecil tepat.
-    if (res.status === 404 && req.method === "GET") {
+    if (res.status === 404 && (req.method === "GET" || req.method === "HEAD")) {
       const kw = url.pathname.replace(/^\/+|\/+$/g, "").toLowerCase();
       const id = kw === "skill" ? "creator" : kw;
       if (KIT_SEMUA.includes(id)) return Response.redirect(url.origin + "/kit?k=" + id, 302);
+      // Halaman lain ditaip dengan huruf besar atau slash di hujung (/Pakej, /KELAS/): hantar ke bentuk huruf kecil, sekali sahaja.
+      // Destinasi sudah huruf kecil tanpa slash, jadi tiada gelung; kalau ia tiada juga, halaman 404 dipapar.
+      if (!/^\/(aset|akses)\//i.test(url.pathname) && url.pathname !== "/" + kw) return Response.redirect(url.origin + "/" + kw + url.search, 302);
+      if ((req.headers.get("Accept") || "").includes("text/html")) return tiada();
     }
     return res;
   },
@@ -78,7 +92,7 @@ async function akses(req, env) {
   const dapatBonus = produk.fail.some((f) => f.bonus50) ? await ambilBonus(pesanan, pid, env) : false;
   for (const f of produk.fail) {
     if (f.bonus50 && !dapatBonus) continue;
-    const n = parseInt(await env.MUAT_TURUN.get(`n:${pesanan}:${pid}:${f.id}`) || "0", 10);
+    const n = parseInt(await env.MUAT_TURUN.get(kunciKira(pesanan, pid, f)) || "0", 10);
     const s = await tandatangan(env.KUNCI, `${pesanan}|${pid}|${f.id}|${exp}`);
     fail.push({
       id: f.id, label: f.label, baki: Math.max(0, HAD - n), had: HAD,
@@ -108,12 +122,13 @@ async function semakPesanan(pesanan, emel, pid, env) {
     if (await cache.match(kunciCache)) return { ralat: json({ ok: false, ralat: "tak_jumpa" }, 404) };
     rek = await cariPesanan(pesanan, pid, env);
     // Bayaran belum disahkan BCL (pembeli baru pulang dari FPX/DuitNow): jangan cache, suruh cuba sebentar lagi.
-    if (rek === BELUM_BAYAR) return { ralat: json({ ok: false, ralat: "belum_bayar" }, 409) };
+    // E-mel salah tetap dijawab "tak_jumpa", supaya no. pesanan orang lain tidak boleh diteka.
+    if (rek && rek.belum) return { ralat: rek.emel === emel ? json({ ok: false, ralat: "belum_bayar" }, 409) : json({ ok: false, ralat: "tak_jumpa" }, 404) };
     if (!rek) {
       await cache.put(kunciCache, new Response("1", { headers: { "Cache-Control": "max-age=" + TAKJUMPA_SAAT } }));
       return { ralat: json({ ok: false, ralat: "tak_jumpa" }, 404) };
     }
-    await env.MUAT_TURUN.put("p:" + pesanan, JSON.stringify(rek), { expirationTtl: SIMPAN_SAAT });
+    await cubaTulis(env.MUAT_TURUN.put("p:" + pesanan, JSON.stringify(rek), { expirationTtl: SIMPAN_SAAT }));
   }
   // e-mel salah dan pesanan tiada beri jawapan yang sama (orang tak boleh teka pesanan siapa wujud)
   if (rek.emel !== emel) return { ralat: json({ ok: false, ralat: "tak_jumpa" }, 404) };
@@ -125,7 +140,7 @@ async function semakPesanan(pesanan, emel, pid, env) {
 // Kit berbayar (RM3 sekit). Borang BCL: item bernama "Kit <KATA KUNCI>" (cth. "Kit MOTION Penuh").
 // Success URL borang: https://adielzainal.com/kit-penuh?k=<id>&pesanan={order_number}&e={email}
 // Isi kit dalam KV PRODUK, kunci kit/<id>.json (alat/terbit_kit.sh), bukan dalam repo awam.
-async function kitBerbayar(req, env) {
+async function kitBerbayar(req, env, ctx) {
   if (Number(req.headers.get("content-length") || 0) > 2000) return json({ ok: false, ralat: "format" }, 400);
   let b;
   try { b = await req.json(); } catch { return json({ ok: false, ralat: "format" }, 400); }
@@ -147,9 +162,7 @@ async function kitBerbayar(req, env) {
     if (isi) kits.push({ id: k, kit: isi });
   }
   if (!kits.length) return json({ ok: false, ralat: dibeli.length ? "belum_aktif" : "produk_lain" }, dibeli.length ? 503 : 403);
-  const log = (await env.MUAT_TURUN.get("logkit:" + pesanan, "json")) || [];
-  log.push({ t: new Date().toISOString(), k: kits.map((x) => x.id).join(","), ip: req.headers.get("CF-Connecting-IP") || "" });
-  await env.MUAT_TURUN.put("logkit:" + pesanan, JSON.stringify(log.slice(-30)));
+  ctx.waitUntil(catatLog(env, "logkit:" + pesanan, { k: kits.map((x) => x.id).join(","), ip: req.headers.get("CF-Connecting-IP") || "" }));
   return json({ ok: true, nama: semak.rek.nama, bonus: ebook, kit: kits[0].kit, kits });
 }
 
@@ -164,7 +177,7 @@ async function cariPesanan(no, pid, env) {
   const laluan = ["/transactions/" + encodeURIComponent(no)];
   if (ujian) laluan.push("/transaction/" + encodeURIComponent(no));   // Test Mode: hanya endpoint ini jumpa bayaran ujian
   for (const l of laluan) {
-    const r = await fetch(asas + l, { headers: h });
+    const r = await fetch(asas + l, { headers: h, signal: AbortSignal.timeout(BCL_MS) });
     if (r.status === 404) continue;
     if (!r.ok) throw new Error("BCL " + r.status + " " + l);
     const j = await r.json();
@@ -172,12 +185,12 @@ async function cariPesanan(no, pid, env) {
     if (d && d.main_data) {                                     // GET /transactions/{no}: butiran penuh
       const m = d.main_data;
       if ((m.transaction_type || "live") !== "live" && !ujian) return null;
-      if (!(m.is_paid === true || m.is_paid === 1) || Number(m.status) !== 3) return BELUM_BAYAR;
+      if (!(m.is_paid === true || m.is_paid === 1) || Number(m.status) !== 3) return { belum: true, emel: String(m.payer_email || "").trim().toLowerCase() };
       return { nama: bersih(m.payer_name), emel: String(m.payer_email || "").trim().toLowerCase(), produk: kenalProduk(d, m, env) };
     }
     if (ujian && d && d.transaction) {                          // GET /transaction/{no}: Test Mode, tiada maklumat borang
       const t = d.transaction;
-      if (Number(t.status) !== 3) return BELUM_BAYAR;
+      if (Number(t.status) !== 3) return { belum: true, emel: String(t.payer_email || "").trim().toLowerCase() };
       return { nama: bersih(t.payer_name), emel: String(t.payer_email || "").trim().toLowerCase(), produk: [pid], ujian: true };
     }
   }
@@ -221,7 +234,7 @@ async function ambilBonus(pesanan, pid, env) {
 }
 
 // ---------- GET /api/fail ----------
-async function muatTurun(url, req, env) {
+async function muatTurun(url, req, env, ctx) {
   const q = (k) => url.searchParams.get(k) || "";
   const o = q("o").toUpperCase(), pid = q("p"), fid = q("f"), e = q("e"), s = q("s");
   const produk = DATA.produk[pid];
@@ -236,7 +249,7 @@ async function muatTurun(url, req, env) {
   const rek = await env.MUAT_TURUN.get("p:" + o, "json");
   if (!rek) return halaman("Sesi tamat. Kembali ke halaman akses dan masukkan semula no. pesanan anda.", 410);
 
-  const kunci = `n:${o}:${pid}:${fid}`;
+  const kunci = kunciKira(o, pid, fail);
   const n = parseInt(await env.MUAT_TURUN.get(kunci) || "0", 10);
   if (n >= HAD) {
     return halaman(`Had ${HAD} kali muat turun untuk fail ini sudah dicapai. Mesej saya dengan no. pesanan ${o} jika anda perlukan salinan baru.`, 429);
@@ -252,10 +265,9 @@ async function muatTurun(url, req, env) {
     badan = buf;
   }
 
-  await env.MUAT_TURUN.put(kunci, String(n + 1));
-  const log = (await env.MUAT_TURUN.get("log:" + o, "json")) || [];
-  log.push({ t: new Date().toISOString(), p: pid, f: fid, ip: req.headers.get("CF-Connecting-IP") || "", n: (req.cf && req.cf.country) || "" });
-  await env.MUAT_TURUN.put("log:" + o, JSON.stringify(log.slice(-30)));
+  // Kiraan atau log gagal ditulis (contoh: had tulis harian KV) tidak boleh menghalang pembeli yang sudah membayar.
+  await cubaTulis(env.MUAT_TURUN.put(kunci, String(n + 1)));
+  ctx.waitUntil(catatLog(env, "log:" + o, { p: pid, f: fid, ip: req.headers.get("CF-Connecting-IP") || "", n: (req.cf && req.cf.country) || "" }));
 
   return new Response(badan, {
     headers: {
@@ -281,8 +293,25 @@ async function video(url, req, env) {
   if (!data) return new Response("Video tidak dapat dibuka sekarang", { status: 502, headers: KEPALA });
   const jenis = poster ? "image/jpeg" : "video/mp4";
   const h = { ...KEPALA, "Cache-Control": "private, max-age=600", "Content-Type": jenis, "Content-Disposition": "inline", "Accept-Ranges": "bytes" };
+  return hantarJulat(data, h, poster ? "" : req.headers.get("Range"));
+}
+
+// Media awam dalam aset/ (portfolio, nota suara). Pelayan aset Cloudflare abaikan Range dan pulangkan 200 penuh.
+async function media(url, req, env) {
+  const r = await env.ASSETS.fetch(new Request(url.origin + url.pathname, { method: "GET" }));
+  if (!r.ok) return r;
+  const h = { "Content-Type": MEDIA[url.pathname], "Accept-Ranges": "bytes", "Cache-Control": "public, max-age=86400", "X-Content-Type-Options": "nosniff" };
+  const et = r.headers.get("ETag");
+  if (et) h.ETag = et;
+  const julat = req.headers.get("Range");
+  if (!julat && req.method === "GET") return new Response(r.body, { headers: h });
+  const res = hantarJulat(await r.arrayBuffer(), h, julat);
+  return req.method === "HEAD" ? new Response(null, res) : res;
+}
+
+function hantarJulat(data, h, range) {
   const n = data.byteLength;
-  const julat = !poster && /^bytes=(\d*)-(\d*)$/.exec(req.headers.get("Range") || "");
+  const julat = /^bytes=(\d*)-(\d*)$/.exec(range || "");
   if (julat && (julat[1] || julat[2])) {
     let a = julat[1] ? Number(julat[1]) : n - Number(julat[2]);
     const b = julat[1] && julat[2] ? Math.min(Number(julat[2]), n - 1) : n - 1;
@@ -294,6 +323,18 @@ async function video(url, req, env) {
 }
 
 // ---------- alat ----------
+// Had muat turun dikira ikut versi fail (kunci KV mengandungi hash): versi baharu ebook memberi 5 muat turun baharu.
+const kunciKira = (o, pid, f) => `n:${o}:${pid}:${f.id}:${f.kunci}`;
+async function cubaTulis(janji) {
+  try { await janji; } catch (e) { console.log("KV gagal ditulis", e && e.message || e); }
+}
+async function catatLog(env, kunci, baris) {
+  try {
+    const log = (await env.MUAT_TURUN.get(kunci, "json")) || [];
+    log.push({ t: new Date().toISOString(), ...baris });
+    await env.MUAT_TURUN.put(kunci, JSON.stringify(log.slice(-30)), { expirationTtl: LOG_SAAT });
+  } catch (e) { console.log("log gagal", e && e.message || e); }
+}
 function bersih(s) {
   return String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
 }
@@ -334,8 +375,13 @@ async function sahkan(rahsia, mesej, s) {
 function json(obj, status = 200) {
   return new Response(JSON.stringify(obj), { status, headers: { ...KEPALA, "Content-Type": "application/json; charset=utf-8" } });
 }
+const kepalaHtml = (tajuk) => `<!doctype html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${tajuk} | Adiel Zainal</title><link rel="stylesheet" href="/kecil.css?v=9"></head><body><main class="bingkai">`;
+function tiada() {
+  const html = kepalaHtml("Halaman tiada") + `<div class="kepala"><a href="/">Adiel Zainal</a><span>404</span></div><h1>Halaman ini tiada.</h1><p class="lead">Pautan mungkin tersalah taip atau sudah ditukar. Cari dari sini:</p><p><a class="btn" href="/pakej">Lihat 4 pakej servis</a></p><p><a class="btn garis" href="/kit">Semua kit RM3</a></p><p><a class="btn garis" href="${WA}" target="_blank" rel="noopener">Tanya di WhatsApp</a></p></main></body></html>`;
+  return new Response(html, { status: 404, headers: { "Cache-Control": "no-store", "Content-Type": "text/html; charset=utf-8" } });
+}
 function halaman(mesej, status) {
   const esc = (x) => x.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  const html = `<!doctype html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Muat turun | Adiel Zainal</title><link rel="stylesheet" href="/kecil.css?v=2"></head><body><main class="bingkai"><div class="kepala"><a href="/">Adiel Zainal</a><span>Akses pembeli</span></div><h1>Muat turun</h1><p class="lead">${esc(mesej)}</p><p><a class="btn garis" href="javascript:history.back()">← Kembali</a></p></main></body></html>`;
+  const html = kepalaHtml("Muat turun") + `<div class="kepala"><a href="/">Adiel Zainal</a><span>Akses pembeli</span></div><h1>Muat turun</h1><p class="lead">${esc(mesej)}</p><p><a class="btn garis" href="javascript:history.back()">← Kembali</a></p><p><a class="btn garis" href="${WA}" target="_blank" rel="noopener">Mesej saya di WhatsApp</a></p></main></body></html>`;
   return new Response(html, { status, headers: { ...KEPALA, "Content-Type": "text/html; charset=utf-8" } });
 }

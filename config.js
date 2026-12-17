@@ -241,7 +241,7 @@ window.LAMAN = {
           "Halaman web dengan butang WhatsApp",
           "1 iklan Facebook dan Instagram, dipantau sebulan",
           "4 video iklan sebulan",
-          "Laporan setiap minggu"
+          "Laporan iklan setiap minggu"
         ],
         bonus: { tajuk: "Ebook panduan AI", teks: "Cara guna AI untuk tulis iklan dan balas pelanggan, langkah demi langkah.", nilai: 169 }
       },
@@ -253,9 +253,9 @@ window.LAMAN = {
         isi: [
           "Domain sendiri, .com atau .my",
           "Mesej automatik kepada yang komen di Facebook dan Instagram",
-          "8 pos sebulan, gambar dan ayat disiapkan",
-          "Iklan kedua untuk diuji",
-          "Laporan setiap pagi"
+          "8 poster sebulan, dipos di Facebook dan Instagram anda",
+          "Iklan kedua",
+          "Laporan iklan setiap pagi"
         ],
         bonus: { tajuk: "2 ebook panduan AI + video", teks: "Belajar guna AI untuk iklan, balas pelanggan dan kerja harian.", nilai: 338 }
       },
@@ -296,7 +296,7 @@ window.LAMAN = {
       ["Video animasi", "", "", "", "1"],
       ["Dibalas"],
       ["Mesej automatik kepada yang komen", "", true, true, true],
-      ["Pos dijadualkan sebulan", "", "8", "8", "8"],
+      ["Poster Facebook dan Instagram sebulan", "", "8", "8", "8"],
       ["Laporan iklan", "Mingguan", "Harian", "Harian", "Harian"],
       ["Dijawab AI"],
       ["AI menjawab WhatsApp 24 jam", "", "", true, true],

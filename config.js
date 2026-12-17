@@ -241,7 +241,7 @@ window.LAMAN = {
           "Halaman web dengan butang WhatsApp",
           "1 iklan Facebook dan Instagram, dipantau sebulan",
           "4 video iklan sebulan",
-          "Laporan setiap minggu"
+          "Laporan iklan setiap minggu"
         ],
         bonus: { tajuk: "Ebook panduan AI", teks: "Cara guna AI untuk tulis iklan dan balas pelanggan, langkah demi langkah.", nilai: 169 }
       },
@@ -251,10 +251,11 @@ window.LAMAN = {
         hasil: "Yang komen terus menerima mesej anda, walaupun malam.",
         asas: "Semua dalam Silver, ditambah:",
         isi: [
-          "Mesej automatik kepada yang komen",
-          "8 pos sebulan, siap diterbitkan",
-          "Iklan kedua untuk diuji",
-          "Laporan setiap pagi"
+          "Domain sendiri, .com atau .my",
+          "Mesej automatik kepada yang komen di Facebook dan Instagram",
+          "8 poster sebulan, dipos di Facebook dan Instagram anda",
+          "Iklan kedua",
+          "Laporan iklan setiap pagi"
         ],
         bonus: { tajuk: "2 ebook panduan AI + video", teks: "Belajar guna AI untuk iklan, balas pelanggan dan kerja harian.", nilai: 338 }
       },
@@ -277,7 +278,7 @@ window.LAMAN = {
         asas: "Semua dalam Platinum, ditambah:",
         isi: [
           "AI mengambil pesanan atau temujanji",
-          "Peringatan kepada pelanggan yang senyap",
+          "Mesej susulan kepada pelanggan yang tidak membalas",
           "Bayaran online di halaman anda",
           "1 video animasi",
           "1 jam bersama Adiel setiap bulan"
@@ -289,12 +290,13 @@ window.LAMAN = {
     banding: [
       ["Dijumpai"],
       ["Halaman web dan butang WhatsApp", true, true, true, true],
+      ["Domain sendiri (.com atau .my)", "", true, true, true],
       ["Iklan Facebook dan Instagram", "1", "2", "2", "2"],
       ["Video iklan sebulan", "4", "4", "4", "4"],
       ["Video animasi", "", "", "", "1"],
       ["Dibalas"],
       ["Mesej automatik kepada yang komen", "", true, true, true],
-      ["Pos dijadualkan sebulan", "", "8", "8", "8"],
+      ["Poster Facebook dan Instagram sebulan", "", "8", "8", "8"],
       ["Laporan iklan", "Mingguan", "Harian", "Harian", "Harian"],
       ["Dijawab AI"],
       ["AI menjawab WhatsApp 24 jam", "", "", true, true],
@@ -302,7 +304,7 @@ window.LAMAN = {
       ["Senarai pelanggan", "", "", true, true],
       ["Autopilot"],
       ["AI ambil pesanan atau temujanji", "", "", "", true],
-      ["Peringatan automatik", "", "", "", true],
+      ["Mesej susulan automatik", "", "", "", true],
       ["Bayaran online", "", "", "", true],
       ["1 jam bersama Adiel", "", "", "", true]
     ]

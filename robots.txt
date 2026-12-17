@@ -2,3 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /akses/
 Disallow: /terima-kasih
+
+Sitemap: https://adielzainal.com/sitemap.xml

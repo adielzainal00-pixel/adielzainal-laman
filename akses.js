@@ -14,6 +14,7 @@
     disekat: "Akses untuk pesanan ini telah ditutup. Mesej saya jika ini satu kesilapan.",
     belum_bayar: "Bayaran anda sedang disahkan oleh bank. Tunggu 1 minit, kemudian tekan butang sekali lagi.",
     belum_aktif: "Sistem muat turun sedang disediakan. Cuba lagi sebentar, atau mesej saya dengan no. pesanan anda.",
+    terlalu_kerap: "Terlalu banyak cubaan. Tunggu 1 minit, kemudian cuba lagi.",
     sistem: "Sistem tak dapat semak pesanan sekarang. Cuba lagi dalam beberapa minit."
   };
   var q = new URLSearchParams(location.search);

@@ -91,36 +91,6 @@
   var promoProduk = function (p) { var t = Date.parse(p.promo_tamat || ""); return isNaN(t) ? promoAktif() : Date.now() < t; };
   var adaPromo = function (p) { return promoProduk(p) && p.harga_biasa && p.harga_biasa > p.harga; };
   var hargaKini = function (p) { return adaPromo(p) || !p.harga_biasa ? p.harga : p.harga_biasa; };
-  var hargaTeks = function (p) { return belum(p) && !p.harga ? "Akan datang" : rm(hargaKini(p)); };
-  var notaHarga = function (p) { return belum(p) ? "Dibuka semula tak lama lagi" : esc(adaPromo(p) && p.nota_promo ? p.nota_promo : p.nota); };
-  var hargaPotong = function (p) {
-    if (adaPromo(p) && p.label_promo) return ' <span class="jimat">' + esc(p.label_promo) + "</span>";
-    return adaPromo(p) ? ' <s class="asal">' + rm(p.harga_biasa) + '</s><span class="jimat">Jimat ' + rm(p.harga_biasa - p.harga) + "</span>" : "";
-  };
-  // Ebook (produk digital) TIDAK BOLEH dijual atau dipautkan melalui WhatsApp (Commerce Policy Meta).
-  // Tanpa pautan BCL, butang ebook jadi "Dibuka tak lama lagi" tanpa pautan, bukan WhatsApp.
-  var ebook = function (p) { return /ebook/i.test(p.jenis || ""); };
-  var ebookTanpaBcl = function (p) { return ebook(p) && (belum(p) || !p.bcl); };
-  function pautanBeli(p, denganTambahan) {
-    if (ebookTanpaBcl(p)) return "";
-    if (belum(p)) return waLink("Hi Adiel, tolong maklumkan saya bila " + p.nama + " dibuka.");
-    if (denganTambahan && p.tambahan) {
-      if (p.bcl_tambahan) return p.bcl_tambahan;
-      return waLink("Hi Adiel, saya nak beli " + p.nama + " + " + p.tambahan.nama + " (" + rm(hargaKini(p) + p.tambahan.harga) + (adaPromo(p) ? ", harga promo" : "") + ").");
-    }
-    return p.bcl || waLink("Hi Adiel, saya nak beli " + p.nama + " (" + rm(hargaKini(p)) + (adaPromo(p) ? ", harga promo" : "") + ").");
-  }
-  // produk dengan beberapa cara (coaching: Google Meet / bersemuka): senarai harga setiap cara
-  function modHarga(p) {
-    if (!p.mod || p.mod.length < 2) return "";
-    return '<ul class="mod-harga">' + p.mod.map(function (m) {
-      var promo = promoAktif() && m.harga_biasa > m.harga;
-      return "<li><span>" + esc(m.nama) + "</span><b>" + rm(promo ? m.harga : (m.harga_biasa || m.harga)) + "</b>" +
-        (promo ? ' <s class="asal">' + rm(m.harga_biasa) + "</s>" : "") + "</li>";
-    }).join("") + "</ul>";
-  }
-  function labelBeli(p) { if (adaPromo(p) && p.butang_promo && p.bcl) return p.butang_promo; if (ebookTanpaBcl(p)) return "Dibuka tak lama lagi"; if (belum(p)) return "Maklumkan saya bila dibuka →"; if (p.id === "coaching" && p.bcl) return "Bayar " + rm(hargaKini(p)) + " & Tempah Sesi →"; return p.bcl ? "Beli sekarang →" : (viaIG ? "DM untuk beli →" : "Beli melalui WhatsApp →"); }
-
   // Kad = 4 pakej servis (Adiel 17 Dis 2026, ganti kad Autopilot, Terus Jalan dan Coaching). Isi dan harga: pakej4 dalam config.js, sama seperti /pakej.
   var P4 = C.pakej4 || { senarai: [] };
   P4.senarai.forEach(function (p) { p.promo_tamat = P4.promo_tamat; });
@@ -246,19 +216,21 @@
   }
 
   // ---------- 6. Kuiz ----------
+  // Cadangan = satu daripada 4 pakej servis (pakej4 dalam config.js). Tiada jualan ebook atau coaching di sini.
   var SOALAN = [
-    { id: "masalah", tanya: "Apakah kerja yang paling banyak mengambil masa anda sekarang?", pilihan: [
-      { v: "iklan", ikon: "📊", t: "Iklan Meta & laporan", s: "Menarik data, menyediakan laporan dan menghantarnya kepada pelanggan atau pengurusan" },
-      { v: "lead", ikon: "💬", t: "Lead & follow-up WhatsApp", s: "Lead masuk, tetapi lambat dibalas atau terlepas susulan" },
-      { v: "staf", ikon: "🧑‍💼", t: "Kerja bergantung pada seorang staf", s: "Jika staf bercuti atau berhenti, semua kerja tergendala" },
-      { v: "mula", ikon: "🌱", t: "Belum pasti, ingin mula menggunakan AI", s: "Pernah mendengar tentang AI agent, tetapi tidak pasti dari mana bermula" } ] },
-    { id: "cara", tanya: "Bagaimana anda ingin melaksanakannya?", pilihan: [
-      { v: "sendiri", ikon: "📘", t: "Bina sendiri dengan panduan", s: "Saya selesa membaca dan mengikut langkah, mengikut masa saya sendiri" },
-      { v: "pimpin", ikon: "🤝", t: "Dipasang bersama pakar", s: "Sudah mencuba tetapi tersangkut, atau ingin siap dengan cepat" } ] },
-    { id: "iklan", tanya: "Adakah perniagaan anda menjalankan iklan Meta (FB/IG)?", pilihan: [
+    { id: "masalah", tanya: "Apakah masalah paling besar perniagaan anda sekarang?", pilihan: [
+      { v: "cari", ikon: "📣", t: "Tidak cukup orang bertanya", s: "Pelanggan susah menjumpai perniagaan anda di internet" },
+      { v: "komen", ikon: "💬", t: "Yang komen lambat dibalas", s: "Orang bertanya di bawah pos atau iklan, kemudian senyap" },
+      { v: "wasap", ikon: "📱", t: "Soalan WhatsApp yang sama setiap hari", s: "Harga, lokasi dan waktu, semuanya dijawab satu per satu" },
+      { v: "susul", ikon: "🗓️", t: "Tempahan atau susulan terlepas", s: "Pelanggan sudah berminat, tetapi tiada yang mengingatkan" } ] },
+    { id: "mesej", tanya: "Berapa mesej pelanggan yang anda terima sehari?", pilihan: [
+      { v: "sikit", ikon: "🌱", t: "Kurang daripada 10", s: "" },
+      { v: "sedang", ikon: "🌿", t: "10 hingga 30", s: "" },
+      { v: "banyak", ikon: "🌳", t: "Lebih daripada 30", s: "" } ] },
+    { id: "iklan", tanya: "Adakah anda menjalankan iklan Facebook atau Instagram?", pilihan: [
       { v: "ya", ikon: "✅", t: "Ya, setiap bulan", s: "" },
       { v: "kadang", ikon: "〰️", t: "Kadang-kadang", s: "" },
-      { v: "tidak", ikon: "➖", t: "Belum, organik sahaja", s: "" } ] }
+      { v: "tidak", ikon: "➖", t: "Belum pernah", s: "" } ] }
   ];
   var jawapan = {}, langkah = 0;
   var kotak = $("#kuiz-kotak");
@@ -269,18 +241,20 @@
     return p ? p.t : "";
   }
 
+  // Pakej paling kecil yang menyelesaikan masalah itu. Mesej masih sedikit = jangan cadangkan AI penuh dahulu.
   function cadangan(j) {
-    if (j.cara === "pimpin") return { id: "coaching",
-      kenapa: "Anda mahu sistem siap dengan cepat, dipasang bersama saya. Dalam satu sesi sehingga 3 jam, kita pilih satu kerja dalam perniagaan anda dan pasang pekerja AI sehingga berjalan, lengkap dengan pintu kelulusan dan butang henti. Anda juga belajar Hermes, Meta Ads dan Claude sepanjang proses." };
-    if (j.masalah === "iklan") return { id: "claude",
-      kenapa: "Banyak masa anda digunakan untuk iklan dan kandungan. Ebook ini bermula dari kosong: Claude menulis iklan, menyunting video dan menyediakan laporan Meta Ads mingguan, dan anda hanya meluluskan." };
-    if (j.iklan === "ya" && j.masalah !== "staf") return { id: "claude",
-      kenapa: "Iklan anda berjalan setiap bulan. Mulakan dengan Claude: draf iklan, laporan Meta Ads mingguan dan kandungan video, semuanya dari kosong dan langkah demi langkah." };
-    var k = { lead: "Lead dan susulan ialah kerja pertama yang saya cadangkan untuk hampir semua perniagaan. Pakej ini mengajar Claude menulis balasan yang tepat, kemudian Hermes membalas WhatsApp, merekod lead dan membuat susulan 24 jam.",
-      staf: "Apabila kerja bergantung pada seorang staf, perniagaan anda mudah terjejas. Pakej ini menunjukkan cara menyerahkan kerja berulang kepada AI: Claude sebagai otak, Hermes sebagai pekerja 24 jam.",
-      mula: "Inilah laluan lengkap dari kosong: belajar Claude dahulu, kemudian pasang Hermes supaya kerja itu berjalan sendiri. Mulakan dengan satu kerja berjadual yang berisiko rendah.",
-      iklan: "" };
-    return { id: "autopilot", kenapa: k[j.masalah] || k.mula };
+    var id = { cari: "silver", komen: "gold", wasap: "platinum", susul: "super" }[j.masalah], sebab = "";
+    if (j.mesej === "sikit" && id === "super") { id = "platinum"; sebab = "Mesej anda masih sedikit, jadi autopilot penuh belum diperlukan. AI menjawab soalan biasa, dan setiap pelanggan direkod dalam Google Sheet supaya mudah disusul."; }
+    else if (j.mesej === "sikit" && id === "platinum") { id = "gold"; sebab = "Mesej anda masih di bawah 10 sehari, jadi AI WhatsApp belum diperlukan. Tambah pelanggan dahulu, dan pastikan yang komen terus dibalas."; }
+    else if (j.mesej === "sikit" && id === "gold" && j.iklan === "tidak") { id = "silver"; sebab = "Anda belum beriklan dan mesej masih sedikit. Mulakan dengan halaman web dan satu iklan supaya lebih ramai orang menjumpai anda."; }
+    else if (j.mesej === "banyak" && (id === "silver" || id === "gold")) { id = "platinum"; sebab = "Lebih 30 mesej sehari sukar dijawab seorang diri. AI menjawab soalan biasa, dan anda fokus kepada yang hendak membeli."; }
+    if (!sebab) sebab = {
+      silver: "Langkah pertama ialah mudah dijumpai: halaman web, satu iklan dan video yang membawa orang terus ke WhatsApp anda.",
+      gold: "Orang yang komen sudah berminat. Mesej automatik sampai kepada mereka serta-merta, sebelum mereka beralih ke kedai lain.",
+      platinum: "AI menjawab soalan yang berulang, 24 jam. Anda hanya masuk apabila pelanggan memerlukan anda.",
+      "super": "AI mengambil pesanan atau temujanji, dan mengingatkan pelanggan yang senyap, supaya tiada yang tercicir."
+    }[id];
+    return { id: id, kenapa: sebab };
   }
 
   function lukisSoalan() {
@@ -307,23 +281,22 @@
   }
 
   function lukisHasil() {
-    var c = cadangan(jawapan), p = cariProduk(c.id);
+    var c = cadangan(jawapan), p = P4.senarai.filter(function (x) { return x.id === c.id; })[0];
     if (!p) { lukisSoalan(); return; }
     var ringkasan = "Hi Adiel, saya dah buat kuiz.\n" +
       "Masalah: " + teksPilihan("masalah", jawapan.masalah) + "\n" +
-      "Cara: " + teksPilihan("cara", jawapan.cara) + "\n" +
-      "Iklan Meta: " + teksPilihan("iklan", jawapan.iklan) + "\n" +
-      "Cadangan: " + p.nama + ". Boleh terangkan lagi?";
+      "Mesej sehari: " + teksPilihan("mesej", jawapan.mesej) + "\n" +
+      "Iklan: " + teksPilihan("iklan", jawapan.iklan) + "\n" +
+      "Cadangan: Pakej " + p.nama + " (" + rm(hargaKini(p)) + "). Perniagaan saya: ";
     kotak.innerHTML =
       '<div class="kuiz-bar"><span style="width:100%"></span></div>' +
       '<div class="hasil"><span class="hasil-tag">Cadangan untuk anda</span>' +
-      '<p class="kuiz-langkah">' + esc(p.jenis) + "</p><h3>" + esc(p.nama) + "</h3>" +
-      '<p class="harga">' + hargaTeks(p) + hargaPotong(p) + ' <small class="kecil">' + notaHarga(p) + "</small></p>" +
+      "<h3>Pakej " + esc(p.nama) + "</h3>" +
+      '<p class="harga"><span class="nilai">' + rm(hargaKini(p)) + "</span>" + (adaPromo(p) ? ' <s class="asal">' + rm(p.harga_biasa) + "</s>" : "") + "<small>bulan pertama, kemudian " + rm(p.sambung) + "</small></p>" +
       '<p class="kenapa">' + esc(c.kenapa) + "</p>" +
-      '<div class="hasil-cta"><a class="btn" href="' + esc(pautanBeli(p, false)) + '" target="_blank" rel="noopener">' + labelBeli(p) + "</a>" +
-      '<a class="btn btn-garis" href="' + esc(waLink(ringkasan)) + '" target="_blank" rel="noopener">' + (viaIG ? "Tanya dulu di DM Instagram" : "Tanya dulu di WhatsApp") + '</a></div>' +
-      '<p style="margin-top:16px"><a class="kecil" href="#produk">Tengok semua pilihan</a> · ' +
-      '<button type="button" class="kuiz-balik" id="ulang">Ulang kuiz</button></p></div>';
+      '<div class="hasil-cta"><a class="btn" href="' + esc(waLink(ringkasan)) + '" target="_blank" rel="noopener">' + (viaIG ? "Tanya di DM Instagram" : "Tanya di WhatsApp") + "</a>" +
+      '<a class="btn btn-garis" href="/pakej#p-' + esc(p.id) + '">Lihat isi pakej</a></div>' +
+      '<button type="button" class="kuiz-balik" id="ulang">Ulang kuiz</button></div>';
     $("#ulang").addEventListener("click", function () { jawapan = {}; langkah = 0; lukisSoalan(); });
   }
   if (kotak) lukisSoalan();   // laman tanpa kuiz: langkau
@@ -372,11 +345,12 @@
   var ld = document.createElement("script");
   ld.type = "application/ld+json";
   ld.textContent = JSON.stringify({
-    "@context": "https://schema.org", "@type": "Person", name: C.nama, jobTitle: C.peranan,
-    url: C.domain || undefined,
-    sameAs: [S.threads, S.instagram, S.tiktok].filter(Boolean),
-    makesOffer: PRODUK.map(function (p) {
-      return { "@type": "Offer", name: p.nama, price: p.harga, priceCurrency: "MYR", url: p.bcl || undefined };
+    "@context": "https://schema.org", "@type": "ProfessionalService", name: C.syarikat || C.nama, alternateName: C.nama,
+    url: C.domain || "https://adielzainal.com/", image: "https://adielzainal.com/aset/og.png",
+    telephone: C.whatsapp ? "+" + C.whatsapp : undefined, email: C.emel, address: C.alamat, areaServed: "MY",
+    founder: { "@type": "Person", name: C.nama, sameAs: [S.threads, S.instagram, S.tiktok].filter(Boolean) },
+    makesOffer: P4.senarai.map(function (p) {
+      return { "@type": "Offer", name: "Pakej " + p.nama + ": " + p.tajuk, price: hargaKini(p), priceCurrency: "MYR", url: "https://adielzainal.com/pakej#p-" + p.id };
     })
   });
   document.head.appendChild(ld);

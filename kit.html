@@ -4,16 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Adiel Zainal | Kit dari Threads · RM3</title>
+<link rel="canonical" href="https://adielzainal.com/kit">
 <meta name="description" content="Kit dari content Threads Adiel: SETUP, AGENT, MOTION, LOOP dan lain-lain. RM3 sekit.">
 <meta name="theme-color" content="#FFFFFF">
 <meta property="og:title" content="Kit Adiel Zainal · AI untuk pemilik perniagaan">
 <meta property="og:image" content="https://adielzainal.com/aset/og.png">
+<meta property="og:description" content="Prompt, cara pasang dan langkah siap salin dari content Adiel. RM3 sekit, terus dibuka selepas bayar.">
 <meta property="og:url" content="https://adielzainal.com/kit">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFD60A'/%3E%3Ctext x='32' y='44' font-family='Arial' font-weight='900' font-size='34' text-anchor='middle' fill='%23111'%3EA%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=27">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@8..144,400;8..144,500;8..144,600;8..144,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=29">
 <style>
   body{min-height:100vh;background:var(--bg)}
   .kit{width:min(560px,100% - 32px);margin:0 auto;padding:40px 0;text-align:center}
@@ -49,6 +51,11 @@
   .beli-kit .butang-kit{border:0;cursor:pointer;font:inherit;font-weight:600}
   /* Mod satu kit (/<keyword> -> kit?k=<id>): satu skrin, tajuk + RM3 + borang terus terbuka */
   .lain-kit{display:none}
+  .cari-kit{display:grid;gap:6px;text-align:left;font-size:.9rem;font-weight:500;margin:0 0 14px}
+  .cari-kit input{padding:13px 18px;font:inherit;font-size:16px;font-weight:400;border:1px solid #8E918F;border-radius:99px;background:#fff;color:inherit;width:100%;box-sizing:border-box}
+  .cari-tiada{margin:0}.cari-tiada:not(:empty){margin:0 0 14px}
+  .beli-kit .cara-bayar{margin:0;font-size:.86rem;line-height:1.5}.beli-kit .cara-bayar a{color:#4338CA}
+  .satu .cari-kit,.satu .cari-tiada{display:none}
   .satu .hero-a,.satu .tajuk-a,.satu .ringkas,.satu .seterusnya,.satu .kad-kit{display:none}
   .satu .kad-kit.sasar{display:block;box-shadow:none}
   .satu main.kit{padding-top:20px}
@@ -62,14 +69,14 @@
   .seterusnya a{padding:10px 14px;border:1px solid var(--garis);text-decoration:none;font-size:.9rem}
   .seterusnya a.utama{background:var(--aksen);color:var(--aksen-ink);border-color:var(--aksen)}
 </style>
-<link rel="stylesheet" href="hero-a.css?v=11">
-<script src="config.js?v=34"></script>
+<link rel="stylesheet" href="hero-a.css?v=29">
+<script src="config.js?v=39"></script>
 </head>
 <body>
 <header class="hero-a">
-  <img class="foto" src="aset/pantai-penuh-1600.webp" srcset="aset/pantai-penuh-1600.webp 1600w, aset/pantai-penuh-hd.webp 2360w" sizes="(min-aspect-ratio: 1/1) 100vw, 190vh" alt="Adiel Zainal di pantai" width="1180" height="1405" fetchpriority="high">
+  <img class="foto" src="aset/pantai-penuh-1600.webp" srcset="aset/pantai-potret.webp 760w, aset/pantai-penuh-1600.webp 1600w" sizes="(max-width: 488px) 86vw, 420px" alt="Adiel Zainal di pantai" width="1180" height="1405" fetchpriority="high">
   <div class="kabus" aria-hidden="true"></div>
-  <nav aria-label="Utama"><a class="jenama" href="index.html">Adiel Zainal</a><div class="menu"><a href="/pakej">Pakej</a><a href="index.html#sistem">Automasi</a><a href="index.html#produk">Program</a></div></nav>
+  <nav aria-label="Utama"><a class="jenama" href="index.html">Adiel Zainal</a><div class="menu"><a href="/pakej">Pakej</a><a href="index.html#sistem">Automasi</a></div></nav>
   <a class="lencana" href="#senarai">Kit anda ada di bawah, skrol ↓</a>
   <div class="pil"><p><span>Salam Kejayaan 😊</span><br>Kit anda, RM3 sekit</p><span class="tanda" aria-hidden="true"><i></i></span></div>
   <div class="peranan"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 8v10H8"/></svg>Kit RM3<br>dari Threads</div>
@@ -78,14 +85,17 @@
 <main class="kit isi-a">
   <h2 class="tajuk-a">Kit dari Threads</h2>
   <p class="ringkas">Semua kit dari content saya di Threads, dikumpulkan di satu tempat. RM3 sekit, bayar dengan FPX atau DuitNow QR. Selepas bayar, kit terus dibuka dan dihantar ke e-mel anda. Dah beli ebook Claude Untuk Pemula, Pakej Bisnes Autopilot atau coaching? Semua kit percuma untuk anda: buka dari halaman akses Autopilot atau ebook anda.</p>
+  <label class="cari-kit" for="cari-kit">Cari kit<input id="cari-kit" type="search" placeholder="Contoh: video, iklan, website" autocomplete="off"></label>
+  <p class="cari-tiada" id="cari-tiada" role="status"></p>
   <div class="senarai" id="senarai"></div>
   <p class="lain-kit"><a href="kit" style="color:var(--pudar)">Lihat semua kit →</a></p>
 
   <section class="seterusnya" aria-label="Langkah seterusnya">
-    <h2>Ingin memasang automasi AI dalam perniagaan anda?</h2>
-    <p>Kit ini hanyalah permulaan. Untuk sistem yang lengkap (Meta Ads, laporan, CRM dan AI customer service), mulakan di sini.</p>
+    <h2>Nak saya siapkan untuk anda?</h2>
+    <p>Halaman web, iklan, video dan AI WhatsApp, disiapkan untuk perniagaan anda. Dari RM497.</p>
     <div class="baris">
-      <a class="utama" id="ke-produk" href="/links#senarai">Lihat ebook &amp; coaching</a>
+      <a class="utama" href="/pakej">Lihat 4 pakej</a>
+      <a id="ke-produk" href="/links#senarai">Ebook &amp; coaching</a>
       <a id="ke-wa" href="#" target="_blank" rel="noopener">WhatsApp saya</a>
     </div>
   </section>
@@ -183,7 +193,9 @@ var KIT = [
           return '<label class="pilih-kit"><input type="checkbox" name="tambah" value="' + esc(x.item) + '"><span><b>' + esc(x.kunci) + '</b> ' + esc(x.tajuk) + '</span></label>';
         }).join("") +
       '</details>' +
-      '<button class="butang-kit" type="submit">Bayar RM3</button>';
+      '<button class="butang-kit" type="submit">Bayar RM3</button>' +
+      '<p class="cara-bayar">Bayar dengan FPX atau DuitNow QR di BCL.my. Kit terus dibuka selepas bayar. Bank anda tiada dalam senarai FPX? Pilih DuitNow QR.</p>' +
+      '<p class="cara-bayar">Pembeli ebook atau coaching: kit ini percuma. <a href="/kit-penuh?k=' + esc(utama.id) + '">Buka dengan no. pesanan</a></p>';
     sasar.appendChild(f);
     var bayar = f.querySelector("button[type=submit]");
     if (simpan.nama) f.nama.value = simpan.nama;
@@ -208,6 +220,17 @@ var KIT = [
     document.title = "Kit " + utama.kunci + " · RM3 | Adiel Zainal";
     window.scrollTo(0, 0);
   }
+  var cari = document.getElementById("cari-kit"), tiada = document.getElementById("cari-tiada");
+  cari.addEventListener("input", function () {
+    var kata = cari.value.toLowerCase().split(/\s+/).filter(Boolean), jumpa = 0;
+    KIT.forEach(function (x) {
+      var teks = (x.kunci + " " + x.tajuk + " " + x.terang).toLowerCase();
+      var ada = kata.every(function (w) { return teks.indexOf(w) >= 0; });
+      document.getElementById(x.id).hidden = !ada;
+      if (ada) jumpa++;
+    });
+    tiada.textContent = !kata.length ? "" : jumpa ? jumpa + " kit dijumpai" : "Tiada kit yang sepadan. Cuba perkataan lain.";
+  });
   document.getElementById("ke-produk").href = "/links?dari=threads#senarai";
   var wa = String(C.whatsapp || "").replace(/\D/g, "");
   document.getElementById("ke-wa").href = "https://wa.me/" + wa + "?text=" + encodeURIComponent("Hi Adiel, saya datang dari kit Threads" + (k ? " (" + k.toUpperCase() + ")" : "") + ". Nak tanya pasal automasi AI.");

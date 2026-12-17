@@ -1,6 +1,6 @@
 /* Pratonton ebook (gaya Istana) + ukiran nama di kaki laman. Tambahan kepada cahaya.css, semua kelas berskop. */
 .pratonton{background:#f5f5f7;border-radius:32px;margin:0 auto;font-family:Inter,"Google Sans Flex",system-ui,sans-serif;text-align:center;overflow:hidden;max-width:1200px}
-.pratonton .pt-lbl{text-transform:uppercase;letter-spacing:.18em;font-size:12px;font-weight:600;opacity:.6;margin:0 0 14px}
+.pratonton .pt-lbl{text-transform:uppercase;letter-spacing:.18em;font-size:12px;font-weight:600;opacity:.8;margin:0 0 14px}
 .pratonton h2{font-weight:600;letter-spacing:-.045em;margin:0 auto 16px;max-width:860px}
 .pratonton h2 span{color:#86868b}
 .pratonton .pt-lead{max-width:620px;margin:0 auto 26px;font-size:18px;line-height:1.55;color:#424245}

@@ -14,8 +14,8 @@
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "none",
-    // Worker dulu untuk API dan fail produk (fail templat tak boleh dibuka terus)
-    "run_worker_first": ["/api/*", "/fail/*"]
+    // Worker dulu untuk API, fail produk (fail templat tak boleh dibuka terus) dan media yang perlukan Range (iPhone)
+    "run_worker_first": ["/api/*", "/fail/*", "/aset/portfolio.mp4", "/aset/suara-kereta-sewa.mp3"]
   },
   "kv_namespaces": [
     // kiraan muat turun, rekod pesanan (6 jam), log IP, senarai sekat (sekat:<no. pesanan>)
@@ -23,6 +23,12 @@
     // templat PDF/ZIP produk (kunci fail/<produk>-<hash>-<nama>), dimuat naik oleh alat/terbit_produk.sh
     { "binding": "PRODUK", "id": "eb1468891df244848c62ed3dc99f1426" }
   ],
+  // Had cubaan no. pesanan setiap IP (kod: HAD_API dalam worker/index.js)
+  "ratelimits": [
+    { "name": "HAD_API", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } }
+  ],
+  // Log ralat Worker disimpan supaya aduan pembeli boleh disiasat
+  "observability": { "enabled": true },
   "vars": {
     // ID borang BCL (dipisah koma). Kosong = kenal produk ikut tajuk borang ("meta ads" / "hermes").
     "BORANG_META": "",

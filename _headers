@@ -1,3 +1,8 @@
+# Semua halaman: pelayar terus guna HTTPS selepas lawatan pertama; laman tidak boleh dipapar dalam bingkai laman lain.
+/*
+  Strict-Transport-Security: max-age=2592000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
 # Halaman akses pembeli: jangan diindeks, jangan bocor pautan melalui Referer, sentiasa ambil versi terbaru fail.
 /akses/*
   X-Robots-Tag: noindex, nofollow

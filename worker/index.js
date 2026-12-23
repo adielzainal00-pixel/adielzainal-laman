@@ -27,7 +27,7 @@ const SIRI_VIDEO = { claude: ["C"], autopilot: ["C", "H"], terusjalan: ["C", "H"
 const PRODUK_LAIN = { claude: { nama: "Claude Untuk Pemula", fail: [] }, autopilot: { nama: "Pakej Bisnes Autopilot", fail: [] } };
 
 // Kit RM3 (borang BCL 23113): pembeli ebook dapat semua kit ini percuma. Kit baru: tambah id di sini juga.
-const KIT_SEMUA = ["setup", "agent", "belajar", "creator", "repo", "motion", "loop", "cheat", "edit", "mula", "percuma", "bot", "mcp", "video", "cari", "iklan", "mahal", "animasi", "phone", "studio", "website", "preset", "rumah", "duet", "wan", "ads", "sijil", "widget", "build"];
+const KIT_SEMUA = ["setup", "agent", "belajar", "creator", "repo", "motion", "loop", "cheat", "edit", "mula", "percuma", "bot", "mcp", "video", "cari", "iklan", "mahal", "animasi", "phone", "studio", "website", "preset", "rumah", "duet", "wan", "ads", "sijil", "widget", "build", "2027"];
 const PRODUK_EBOOK = ["claude", "autopilot", "terusjalan"];
 // Bonus 50 pembeli terawal Pakej Terus Jalan (12.12, Adiel 11 Dis 2026): fail dengan "bonus50" dalam produk.json.
 // Slot dikira ikut pesanan pertama yang membuka halaman akses; pesanan yang sudah dapat slot kekal dapat.
@@ -48,6 +48,7 @@ export default {
       if (url.pathname === "/api/fail" && req.method === "GET") return await muatTurun(url, req, env, ctx);
       if (url.pathname === "/api/video" && req.method === "GET") return await video(url, req, env);
       if (url.pathname === "/api/kit" && req.method === "POST") return await kitBerbayar(req, env, ctx);
+      if (url.pathname.startsWith("/guna/") && (req.method === "GET" || req.method === "HEAD")) return await guna(url, env);
     } catch (e) {
       console.log("ralat", e && e.stack || e);
       if (url.pathname === "/api/fail") return halaman("Fail tidak dapat dibuka sekarang. Cuba lagi sebentar.", 502);
@@ -70,6 +71,15 @@ export default {
     return res;
   },
 };
+
+// ---------- GET /guna/<nama>-<kod rawak> ----------
+// Dashboard siap guna untuk pembeli kit. HTML dalam KV PRODUK, kunci guna/<slug>.html; slug (dengan kod rawak) hanya ada dalam isi kit, bukan dalam repo awam.
+async function guna(url, env) {
+  const slug = url.pathname.slice(6);
+  const isi = /^[a-z0-9-]+-[a-f0-9]{24}$/.test(slug) && env.PRODUK && (await env.PRODUK.get("guna/" + slug + ".html"));
+  if (!isi) return tiada();
+  return new Response(isi, { headers: { ...KEPALA, "Content-Type": "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "SAMEORIGIN" } });
+}
 
 // ---------- POST /api/akses ----------
 async function akses(req, env) {

@@ -110,6 +110,7 @@
     .faq details{padding:18px 18px}.faq summary{font-size:17px;flex-wrap:nowrap;gap:10px}
   }
 </style>
+<link rel="stylesheet" href="aset/pakej-gelap.css?v=2">
 </head>
 <body>
 <a class="langkau" href="#utama">Langkau ke kandungan</a>
@@ -129,7 +130,7 @@
 </header>
 
 <main id="utama">
-  <section class="sek" id="pakej">
+  <section class="sek pakej-gelap" id="pakej">
     <h2>Pilih hasil yang anda mahu dahulu.</h2>
     <p class="p">Bayar untuk satu bulan. Tidak wajib menyambung.</p>
     <div class="kad4" id="kad4"></div>
@@ -221,6 +222,7 @@
     var teks = "Hi Adiel, saya berminat Pakej " + p.nama + " (" + rm(kini(p)) + "). Perniagaan saya: ";
     return '<article class="produk' + (p.utama ? " utama" : "") + '" id="p-' + p.id + '">' +
       (p.label ? '<span class="label">' + esc(p.label) + "</span>" : "") +
+      '<div class="kad-logam" data-kad3d="' + esc(p.id) + '"><img src="aset/kad-' + esc(p.id) + '.webp" width="560" height="400" alt="" loading="lazy" decoding="async"></div>' +
       '<p class="jenis">' + esc(p.nama) + "</p><h3>" + esc(p.tajuk) + "</h3>" +
       '<p class="hasil4">' + esc(p.hasil) + "</p>" +
       '<p class="harga"><span class="nilai">' + rm(kini(p)) + "</span>" + potong(p) + "<small>bulan pertama, kemudian " + rm(p.sambung)+"</small></p>" +
@@ -229,6 +231,18 @@
       '<div class="bawah"><p class="hadiah"><span class="hadiah-h">🎁 Percuma (harga biasa ' + rm(p.bonus.nilai) + ")</span><b>" + esc(p.bonus.tajuk) + "</b><br>" + esc(p.bonus.teks) + "</p>" +
       '<a class="btn btn-penuh" href="' + esc(wa(teks)) + '" target="_blank" rel="noopener">Tempah ' + esc(p.nama) + "</a></div></article>";
   }).join("");
+
+  // Kad logam 3D: sama seperti laman utama (app.js). Dimuat bila hampir sampai; gambar .webp kekal jika 3D tiada.
+  (function () {
+    var bekas = $("#kad4"), jimat = navigator.connection && navigator.connection.saveData;
+    if (jimat || !("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var io = new IntersectionObserver(function (e) {
+      if (!e.some(function (x) { return x.isIntersecting; })) return;
+      io.disconnect();
+      import("/aset/kad3d.js?v=1").then(function (m) { return m.mula(bekas); }).catch(function () {});
+    }, { rootMargin: "300px" });
+    io.observe(bekas);
+  })();
 
   var sel = function (v) {
     if (v === true) return '<span class="semak" aria-hidden="true"></span><span class="tak-nampak">Ya</span>';

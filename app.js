@@ -97,6 +97,7 @@
   $("#senarai-produk").innerHTML = P4.senarai.map(function (p) {
     return '<article class="produk' + (p.utama ? " utama" : "") + '" id="p-' + esc(p.id) + '">' +
       (p.label ? '<span class="label">' + esc(p.label) + "</span>" : "") +
+      '<div class="kad-logam" data-kad3d="' + esc(p.id) + '"><img src="aset/kad-' + esc(p.id) + '.webp" width="560" height="400" alt="" loading="lazy" decoding="async"></div>' +
       '<p class="jenis">' + esc(p.nama) + "</p><h3>" + esc(p.tajuk) + "</h3>" +
       '<p class="hasil4">' + esc(p.hasil) + "</p>" +
       '<p class="harga"><span class="nilai">' + rm(hargaKini(p)) + "</span>" + (adaPromo(p) ? ' <s class="asal">' + rm(p.harga_biasa) + "</s>" : "") + "<small>bulan pertama, kemudian " + rm(p.sambung) + "</small></p>" +
@@ -105,6 +106,19 @@
       '<div class="bawah"><p class="hadiah"><span class="hadiah-h">🎁 Percuma (harga biasa ' + rm(p.bonus.nilai) + ")</span><b>" + esc(p.bonus.tajuk) + "</b><br>" + esc(p.bonus.teks) + "</p>" +
       '<a class="btn btn-penuh" href="' + esc(waLink("Hi Adiel, saya berminat Pakej " + p.nama + " (" + rm(hargaKini(p)) + "). Perniagaan saya: ")) + '" target="_blank" rel="noopener">Tempah ' + esc(p.nama) + "</a></div></article>";
   }).join("");
+
+  // Kad logam 3D: dimuat hanya bila pelawat hampir sampai ke bahagian pakej. Gambar .webp kekal jika 3D tiada,
+  // jika pelawat pilih kurang gerakan atau jimat data. Sumber: alat/kad3d/.
+  (function () {
+    var bekas = $("#senarai-produk"), jimat = navigator.connection && navigator.connection.saveData;
+    if (!bekas || jimat || !("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var io = new IntersectionObserver(function (e) {
+      if (!e.some(function (x) { return x.isIntersecting; })) return;
+      io.disconnect();
+      import("/aset/kad3d.js?v=1").then(function (m) { return m.mula(bekas); }).catch(function () {});
+    }, { rootMargin: "900px" });
+    io.observe(bekas);
+  })();
 
   // Jalur Setup Siap: harga ikut config (selepas promosi, harga biasa sahaja)
   (function () {

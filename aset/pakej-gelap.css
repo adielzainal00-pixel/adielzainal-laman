@@ -1,0 +1,47 @@
+/* Bahagian "Pilih pakej anda" di laman utama: latar gelap dan kad logam 3D (Adiel pilih 23 Dis 2026).
+   Hanya #produk.pakej-gelap. Bahagian lain dan halaman /pakej tidak disentuh. */
+#produk.pakej-gelap{max-width:none;margin-top:96px;padding:110px max(20px,calc((100% - 1200px)/2)) 96px;background:#08080A;color:#F5F5F7;border-radius:56px}
+#produk.pakej-gelap .p,#produk.pakej-gelap .nota4,.pakej-gelap .promo-kira-nota{text-wrap:balance}
+#produk.pakej-gelap .p,#produk.pakej-gelap .nota4{color:#A6A6AE}
+#produk.pakej-gelap .nota4 a{color:#A9B4FF}
+
+.pakej-gelap .kad4{margin-top:60px}
+.pakej-gelap .kad4 .produk,.pakej-gelap .kad4 .produk.utama{background:#151518!important;border-radius:32px;padding:10px 20px 20px;color:#F5F5F7;box-shadow:none!important;transition:background .25s}
+.pakej-gelap .kad4 .produk:hover,.pakej-gelap .kad4 .produk.utama:hover{background:#1C1C21!important}
+.pakej-gelap .kad4 .produk.utama{border:0;box-shadow:inset 0 0 0 1.5px #D9B25A!important}
+.pakej-gelap .kad4 .produk .label{left:50%;top:-15px;transform:translateX(-50%);white-space:nowrap;background:#D9B25A;color:#1D1706;font-weight:600}
+
+/* kad logam: gambar dahulu, kanvas 3D mengambil alih bila siap */
+.kad-logam{position:relative;margin:0 -10px 6px;aspect-ratio:560/400}
+.kad-logam img,.kad-logam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.kad-logam canvas{opacity:0;transition:opacity .35s}
+.kad3d-hidup .kad-logam canvas{opacity:1}
+.kad3d-hidup .kad-logam img{opacity:0;transition:opacity .2s .3s}
+
+.pakej-gelap .kad4 .produk .jenis,.pakej-gelap .kad4 .produk:not(.utama) .jenis{color:#A9B4FF}
+.pakej-gelap .kad4 .produk.utama .jenis{color:#E9C672}
+.pakej-gelap .kad4 .produk h3,.pakej-gelap .kad4 .harga .nilai{color:#F5F5F7}
+.pakej-gelap .kad4 .hasil4{color:#C9C9D0}
+.pakej-gelap .kad4 .produk .harga small,.pakej-gelap .kad4 .produk:not(.utama) .harga small,.pakej-gelap .kad4 .produk .harga s,.pakej-gelap .kad4 .produk.utama .harga small,.pakej-gelap .kad4 .produk.utama .harga s{color:#A6A6AE!important}
+.pakej-gelap .kad4 .asas{color:#F5F5F7}
+.pakej-gelap .kad4 .produk>ul li,.pakej-gelap .kad4 .produk.utama>ul li{color:#D6D6DC!important;border-top-color:#2A2A30}
+.pakej-gelap .kad4 .produk>ul li:before,.pakej-gelap .kad4 .produk.utama>ul li:before{border-color:#A9B4FF}
+.pakej-gelap .kad4 .produk.utama>ul li:before{border-color:#E9C672}
+.pakej-gelap .kad4 .hadiah,.pakej-gelap .kad4 .utama .hadiah{background:#212126;color:#D6D6DC}
+.pakej-gelap .kad4 .hadiah b{color:#F5F5F7}
+.pakej-gelap .kad4 .hadiah-h,.pakej-gelap .kad4 .utama .hadiah-h{color:#81C995}
+.pakej-gelap .kad4 .btn{background:#F5F5F7!important;color:#15172B!important;box-shadow:none}
+.pakej-gelap .kad4 .btn:hover{background:#fff!important}
+.pakej-gelap .kad4 .produk.utama .btn{background:#D9B25A!important;color:#1D1706!important}
+.pakej-gelap .kad4 .produk.utama .btn:hover{background:#E9C672!important}
+.pakej-gelap :focus-visible{outline-color:#A9B4FF}
+
+/* kiraan promosi: merah kekal, kotak ikut latar gelap */
+.pakej-gelap .promo-kira{background:#2A1214}
+.pakej-gelap .promo-kira-tajuk{color:#FF9C93}.pakej-gelap .promo-kira-nota{color:#F3CFCB}
+
+@media(max-width:1080px){.pakej-gelap .kad4{gap:34px 14px}}
+@media(max-width:720px){
+  #produk.pakej-gelap{margin-top:64px;padding:84px 16px 70px;border-radius:40px}
+  .pakej-gelap .kad4{gap:32px;margin-top:48px}
+}

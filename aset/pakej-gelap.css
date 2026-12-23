@@ -1,9 +1,9 @@
 /* Bahagian "Pilih pakej anda" di laman utama: latar gelap dan kad logam 3D (Adiel pilih 23 Dis 2026).
-   Hanya #produk.pakej-gelap. Bahagian lain dan halaman /pakej tidak disentuh. */
-#produk.pakej-gelap{max-width:none;margin-top:96px;padding:110px max(20px,calc((100% - 1200px)/2)) 96px;background:#08080A;color:#F5F5F7;border-radius:56px}
-#produk.pakej-gelap .p,#produk.pakej-gelap .nota4,.pakej-gelap .promo-kira-nota{text-wrap:balance}
-#produk.pakej-gelap .p,#produk.pakej-gelap .nota4{color:#A6A6AE}
-#produk.pakej-gelap .nota4 a{color:#A9B4FF}
+   Laman utama = #produk, halaman /pakej = #pakej. Bahagian lain tidak disentuh. */
+:is(#produk,#pakej).pakej-gelap{max-width:none;margin-top:96px;padding:110px max(20px,calc((100% - 1200px)/2)) 96px;background:#08080A;color:#F5F5F7;border-radius:56px}
+:is(#produk,#pakej).pakej-gelap .p,:is(#produk,#pakej).pakej-gelap .nota4,.pakej-gelap .promo-kira-nota{text-wrap:balance}
+:is(#produk,#pakej).pakej-gelap .p,:is(#produk,#pakej).pakej-gelap .nota4{color:#A6A6AE}
+:is(#produk,#pakej).pakej-gelap .nota4 a{color:#A9B4FF}
 
 .pakej-gelap .kad4{margin-top:60px}
 .pakej-gelap .kad4 .produk,.pakej-gelap .kad4 .produk.utama{background:#151518!important;border-radius:32px;padding:10px 20px 20px;color:#F5F5F7;box-shadow:none!important;transition:background .25s}
@@ -42,6 +42,11 @@
 
 @media(max-width:1080px){.pakej-gelap .kad4{gap:34px 14px}}
 @media(max-width:720px){
-  #produk.pakej-gelap{margin-top:64px;padding:84px 16px 70px;border-radius:40px}
+  :is(#produk,#pakej).pakej-gelap{margin-top:64px;padding:84px 16px 70px;border-radius:40px}
   .pakej-gelap .kad4{gap:32px;margin-top:48px}
 }
+
+/* halaman /pakej: nota di bawah kad, dan jarak ke jadual banding */
+#pakej.pakej-gelap .luar{color:#A6A6AE;text-wrap:balance}
+#pakej.pakej-gelap{margin-bottom:110px}
+@media(max-width:720px){#pakej.pakej-gelap{margin-bottom:72px}}

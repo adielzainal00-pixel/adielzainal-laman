@@ -198,8 +198,7 @@ var KIT = [
   document.getElementById("harga-kit").innerHTML =
     (COMBO.item ? baris("kit?k=combo", "pilihan", "Combo semua kit asas", "31 kit, terbuka terus selepas bayar", "RM20") : "") +
     (siap.length ? baris("#kit-siap", "", "Kit siap pakai", "Fail siap, terus guna", "RM10") : "") +
-    baris("#kit-asas", "", "Kit asas", "Pilih satu atau lebih", "RM3") +
-    baris("/links?dari=threads#senarai", "", "Ebook Claude Untuk Pemula", "Semua kit percuma. Percuma juga untuk pembeli Pakej Bisnes Autopilot dan coaching", "RM97");
+    baris("#kit-asas", "", "Kit asas", "Pilih satu atau lebih", "RM3");
   var kad = function (x) {
     return '<article class="kad-kit' + (x.id === k ? " sasar" : "") + '" id="' + esc(x.id) + '">' +
       '<span class="kunci">' + esc(x.kunci) + '</span><h2>' + esc(x.tajuk) + '</h2><p>' + esc(x.terang) + '</p>' +

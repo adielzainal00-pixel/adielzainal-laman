@@ -3,7 +3,7 @@
 // 2. Worker semak pesanan itu dengan API BCL (webhook BCL tak ditandatangani, jadi API ialah sumber benar)
 // 3. Pautan muat turun bertandatangan (sah 30 minit) -> GET /api/fail
 // 4. PDF dicap nama, e-mel dan no. pesanan pembeli di setiap halaman; had HAD muat turun setiap fail; log IP
-// Kit berbayar RM3: POST /api/kit (halaman kit-penuh.html), isi kit dari KV PRODUK kit/<id>.json
+// Kit berbayar: POST /api/kit (halaman kit-penuh.html), isi kit dari KV PRODUK kit/<id>.json
 // Fail templat disimpan dalam KV PRODUK (bukan dalam repo atau aset awam); kunci dalam produk.json. Muat naik: alat/terbit_produk.sh
 // Rahsia (wrangler secret): BCL_TOKEN (token API BCL, kebenaran API Read sahaja), KUNCI (tandatangan pautan).
 // Pemboleh ubah (wrangler.jsonc vars): BORANG_META, BORANG_HERMES (ID borang BCL, dipisah koma), BENARKAN_UJIAN ("1" semasa Test Mode).
@@ -26,8 +26,10 @@ const SIRI_VIDEO = { claude: ["C"], autopilot: ["C", "H"], terusjalan: ["C", "H"
 // Produk yang belum ada fail dalam produk.json (PDF akhir belum siap) tetap boleh buka halaman akses untuk video.
 const PRODUK_LAIN = { claude: { nama: "Claude Untuk Pemula", fail: [] }, autopilot: { nama: "Pakej Bisnes Autopilot", fail: [] } };
 
-// Kit RM3 (borang BCL 23113): pembeli ebook dapat semua kit ini percuma. Kit baru: tambah id di sini juga.
+// Kit (borang BCL 23113; lama RM3, baru siap pakai RM10): pembeli ebook dapat semua kit ini percuma. Kit baru: tambah id di sini juga.
 const KIT_SEMUA = ["setup", "agent", "belajar", "creator", "repo", "motion", "loop", "cheat", "edit", "mula", "percuma", "bot", "mcp", "video", "cari", "iklan", "mahal", "animasi", "phone", "studio", "website", "preset", "rumah", "duet", "wan", "ads", "sijil", "widget", "build", "2027", "kartun"];
+// Combo RM20 (item BCL "Kit COMBO", Adiel 26 Dis 2026) = 31 kit lama ini sahaja. Senarai ditutup: jangan tambah kit RM10 di sini.
+const KIT_COMBO = ["setup", "agent", "belajar", "creator", "repo", "motion", "loop", "cheat", "edit", "mula", "percuma", "bot", "mcp", "video", "cari", "iklan", "mahal", "animasi", "phone", "studio", "website", "preset", "rumah", "duet", "wan", "ads", "sijil", "widget", "build", "2027", "kartun"];
 const PRODUK_EBOOK = ["claude", "autopilot", "terusjalan"];
 // Bonus 50 pembeli terawal Pakej Terus Jalan (12.12, Adiel 11 Dis 2026): fail dengan "bonus50" dalam produk.json.
 // Slot dikira ikut pesanan pertama yang membuka halaman akses; pesanan yang sudah dapat slot kekal dapat.
@@ -147,7 +149,7 @@ async function semakPesanan(pesanan, emel, pid, env) {
 }
 
 // ---------- POST /api/kit ----------
-// Kit berbayar (RM3 sekit). Borang BCL: item bernama "Kit <KATA KUNCI>" (cth. "Kit MOTION Penuh").
+// Kit berbayar (lama RM3, baru RM10, combo kit lama RM20). Borang BCL: item bernama "Kit <KATA KUNCI>" (cth. "Kit MOTION Penuh").
 // Success URL borang: https://adielzainal.com/kit-penuh?k=<id>&pesanan={order_number}&e={email}
 // Isi kit dalam KV PRODUK, kunci kit/<id>.json (alat/terbit_kit.sh), bukan dalam repo awam.
 async function kitBerbayar(req, env, ctx) {
@@ -227,7 +229,8 @@ function kenalProduk(d, m, env) {
   // kit berbayar: nama ITEM "Kit <KATA KUNCI>" sahaja (tajuk borang "Kit Keyword ..." bukan kit), dan hanya kit yang wujud
   const itemTeks = (m.items || []).map((i) => String(i && i.item || "")).join(" ").toLowerCase();
   for (const x of itemTeks.matchAll(/\bkit\s+([a-z0-9-]{2,30})\b/g)) {
-    if (KIT_SEMUA.includes(x[1]) && !out.includes("kit-" + x[1])) out.push("kit-" + x[1]);
+    const ids = x[1] === "combo" ? KIT_COMBO : KIT_SEMUA.includes(x[1]) ? [x[1]] : [];
+    for (const id of ids) if (!out.includes("kit-" + id)) out.push("kit-" + id);
   }
   return out;
 }

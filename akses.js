@@ -36,7 +36,7 @@
     }).then(function (r) { return r.json(); }).then(function (j) {
       if (!j.ok) { mesej.textContent = RALAT[j.ralat] || RALAT.sistem; return; }
       hasil.textContent = "";
-      // simpan nama + e-mel supaya borang kit RM3 seterusnya terus terisi (kit.html, localStorage "pembeli_kit")
+      // simpan nama + e-mel supaya borang kit seterusnya terus terisi (kit.html, localStorage "pembeli_kit")
       try { var lama = JSON.parse(localStorage.getItem("pembeli_kit") || "{}"); localStorage.setItem("pembeli_kit", JSON.stringify({ nama: j.nama || lama.nama || "", emel: f.emel.value.trim(), tel: lama.tel || "" })); } catch (e) {}
       hasil.appendChild(el("p", "lead", "Terima kasih, " + (j.nama || "pembeli") + "." + (j.fail.length ? " Fail anda sedia:" : "")));
       j.fail.forEach(function (x) {
@@ -69,9 +69,9 @@
         });
       }
       if (produk === "claude" || produk === "autopilot" || produk === "terusjalan") {
-        // Bonus pembeli ebook: semua kit keyword (RM3 sekit) percuma, guna no. pesanan + e-mel yang sama.
+        // Bonus pembeli ebook: semua kit keyword percuma, guna no. pesanan + e-mel yang sama.
         hasil.appendChild(el("h2", "", "Bonus: semua kit keyword"));
-        hasil.appendChild(el("p", "nota", "Sebagai pembeli ebook, semua kit dari content saya (biasanya RM3 sekit) percuma untuk anda."));
+        hasil.appendChild(el("p", "nota", "Sebagai pembeli ebook, semua kit dari content saya percuma untuk anda."));
         var bk = el("a", "btn", "Buka semua kit percuma →");
         bk.href = "/kit-penuh?" + new URLSearchParams({ pesanan: f.pesanan.value.trim().toUpperCase(), e: f.emel.value.trim() }).toString();
         hasil.appendChild(bk);

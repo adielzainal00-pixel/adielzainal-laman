@@ -27,7 +27,7 @@ const SIRI_VIDEO = { claude: ["C"], autopilot: ["C", "H"], terusjalan: ["C", "H"
 const PRODUK_LAIN = { claude: { nama: "Claude Untuk Pemula", fail: [] }, autopilot: { nama: "Pakej Bisnes Autopilot", fail: [] } };
 
 // Kit (borang BCL 23113; lama RM3, baru siap pakai RM10): pembeli ebook dapat semua kit ini percuma. Kit baru: tambah id di sini juga.
-const KIT_SEMUA = ["setup", "agent", "belajar", "creator", "repo", "motion", "loop", "cheat", "edit", "mula", "percuma", "bot", "mcp", "video", "cari", "iklan", "mahal", "animasi", "phone", "studio", "website", "preset", "rumah", "duet", "wan", "ads", "sijil", "widget", "build", "2027", "kartun"];
+const KIT_SEMUA = ["opus", "setup", "agent", "belajar", "creator", "repo", "motion", "loop", "cheat", "edit", "mula", "percuma", "bot", "mcp", "video", "cari", "iklan", "mahal", "animasi", "phone", "studio", "website", "preset", "rumah", "duet", "wan", "ads", "sijil", "widget", "build", "2027", "kartun"];
 // Combo RM20 (item BCL "Kit COMBO", Adiel 26 Dis 2026) = 31 kit lama ini sahaja. Senarai ditutup: jangan tambah kit RM10 di sini.
 const KIT_COMBO = ["setup", "agent", "belajar", "creator", "repo", "motion", "loop", "cheat", "edit", "mula", "percuma", "bot", "mcp", "video", "cari", "iklan", "mahal", "animasi", "phone", "studio", "website", "preset", "rumah", "duet", "wan", "ads", "sijil", "widget", "build", "2027", "kartun"];
 const PRODUK_EBOOK = ["claude", "autopilot", "terusjalan"];
@@ -78,6 +78,11 @@ export default {
 // Dashboard siap guna untuk pembeli kit. HTML dalam KV PRODUK, kunci guna/<slug>.html; slug (dengan kod rawak) hanya ada dalam isi kit, bukan dalam repo awam.
 async function guna(url, env) {
   const slug = url.pathname.slice(6);
+  // Fail skill untuk Claude Code pembeli (zip): kunci guna/<slug>.zip
+  if (/^[a-z0-9-]+-[a-f0-9]{24}\.zip$/.test(slug)) {
+    const zip = env.PRODUK && (await env.PRODUK.get("guna/" + slug, "arrayBuffer"));
+    return zip ? new Response(zip, { headers: { ...KEPALA, "Content-Type": "application/zip", "Content-Disposition": 'attachment; filename="' + slug.replace(/-[a-f0-9]{24}/, "") + '"', "X-Content-Type-Options": "nosniff" } }) : tiada();
+  }
   const isi = /^[a-z0-9-]+-[a-f0-9]{24}$/.test(slug) && env.PRODUK && (await env.PRODUK.get("guna/" + slug + ".html"));
   if (!isi) return tiada();
   return new Response(isi, { headers: { ...KEPALA, "Content-Type": "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "SAMEORIGIN" } });

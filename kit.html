@@ -60,6 +60,7 @@
   .bahagian-kit{margin:22px 0 10px;font-size:1.15rem;text-align:left}
   .satu #harga-kit,.satu .bahagian-kit{display:none}
   .combo-satu{margin:16px 0}.combo-satu a{background:#fff}
+  .beli-kit .pilih-combo{background:#fff;border:1px solid rgba(99,102,241,.35);border-radius:14px;padding:12px 14px}
   .cari-kit{display:grid;gap:6px;text-align:left;font-size:.9rem;font-weight:500;margin:0 0 14px}
   .cari-kit input{padding:13px 18px;font:inherit;font-size:16px;font-weight:400;border:1px solid #8E918F;border-radius:99px;background:#fff;color:inherit;width:100%;box-sizing:border-box}
   .cari-tiada{margin:0}.cari-tiada:not(:empty){margin:0 0 14px}
@@ -220,36 +221,39 @@ var KIT = [
     document.body.classList.add("satu");
     var sasar = document.getElementById(utama.id);
     var lain = (utama === COMBO ? siap : KIT).filter(function (x) { return x.id !== utama.id; });
+    var tambahCombo = COMBO.item && utama !== COMBO && harga(utama) !== 3;   // kit siap pakai RM10
     var f = document.createElement("form");
     f.className = "beli-kit";
     f.innerHTML =
       '<label>Nama<input name="nama" autocomplete="name" required maxlength="80"></label>' +
       '<label>E-mel (pautan kit dihantar ke sini)<input name="emel" type="email" autocomplete="email" required maxlength="120"></label>' +
       '<label>No. telefon<input name="tel" type="tel" autocomplete="tel" inputmode="tel" required maxlength="20" placeholder="012-345 6789"></label>' +
+      (!tambahCombo ? "" : '<label class="pilih-kit pilih-combo"><input type="checkbox" name="tambah" value="' + esc(COMBO.item) + '" data-harga="' + COMBO.harga + '" data-combo><span><b>Tambah combo · RM' + COMBO.harga + '</b> Semua 31 kit asas sekali. Jumlah RM' + (harga(utama) + COMBO.harga) + '</span></label>') +
       (!lain.length ? "" : '<details class="tambah-kit"><summary>Tambah kit lain</summary>' +
         lain.map(function (x) {
           return '<label class="pilih-kit"><input type="checkbox" name="tambah" value="' + esc(x.item) + '" data-harga="' + harga(x) + '"><span><b>' + esc(x.kunci) + ' · RM' + harga(x) + '</b> ' + esc(x.tajuk) + '</span></label>';
         }).join("") +
       '</details>') +
-      '<p class="cara-bayar" data-jimat hidden>Lebih jimat: <a href="kit?k=combo">Combo semua 31 kit asas, RM20</a></p>' +
+      '<p class="cara-bayar" data-jimat hidden>Lebih jimat: ' + (tambahCombo ? "tanda Tambah combo di atas, semua 31 kit asas RM20" : '<a href="kit?k=combo">Combo semua 31 kit asas, RM20</a>') + '</p>' +
       '<button class="butang-kit" type="submit">Bayar RM' + harga(utama) + '</button>' +
       '<p class="cara-bayar">Bayar dengan FPX atau DuitNow QR di BCL.my. Kit terus dibuka selepas bayar. Bank anda tiada dalam senarai FPX? Pilih DuitNow QR.</p>' +
       '<p class="cara-bayar">Pembeli ebook atau coaching: ' + (utama === COMBO ? "semua kit" : "kit ini") + ' percuma. <a href="/kit-penuh' + (utama === COMBO ? "" : "?k=" + esc(utama.id)) + '">Buka dengan no. pesanan</a></p>';
     sasar.appendChild(f);
-    // Pautan /<keyword> terus buka satu kit: tunjuk juga combo. Kit asas = sebelum borang; kit RM10 = selepas borang (combo tidak termasuk kit RM10).
-    if (COMBO.item && utama !== COMBO) {
+    // Pautan /<keyword> terus buka satu kit asas: tawarkan combo sebelum borang.
+    if (COMBO.item && harga(utama) === 3) {
       var tawar = document.createElement("div");
       tawar.className = "harga-kit combo-satu";
-      tawar.innerHTML = harga(utama) === 3
-        ? baris("kit?k=combo", "", "Ambil semua 31 kit asas", "Termasuk kit " + esc(utama.kunci) + " ini", "RM" + COMBO.harga)
-        : baris("kit?k=combo", "", "Combo semua 31 kit asas", "Kit " + esc(utama.kunci) + " ini dibeli berasingan", "RM" + COMBO.harga);
-      sasar.insertBefore(tawar, harga(utama) === 3 ? f : null);
+      tawar.innerHTML = baris("kit?k=combo", "", "Ambil semua 31 kit asas", "Termasuk kit " + esc(utama.kunci) + " ini", "RM" + COMBO.harga);
+      sasar.insertBefore(tawar, f);
     }
     var bayar = f.querySelector("button[type=submit]");
     if (simpan.nama) f.nama.value = simpan.nama;
     if (simpan.emel) f.emel.value = simpan.emel;
     if (simpan.tel) f.tel.value = simpan.tel;
     f.addEventListener("change", function () {
+      // Combo ditanda: kit asas sudah termasuk, jadi jangan caj dua kali.
+      var c0 = f.querySelector("[data-combo]"), adaCombo = !!(c0 && c0.checked);
+      Array.prototype.forEach.call(f.querySelectorAll('input[name=tambah][data-harga="3"]'), function (c) { if (adaCombo) c.checked = false; c.disabled = adaCombo; });
       var jumlah = harga(utama), jumlahAsas = utama !== COMBO && harga(utama) === 3 ? 3 : 0;
       Array.prototype.forEach.call(f.querySelectorAll("input[name=tambah]:checked"), function (c) { var h = Number(c.dataset.harga); jumlah += h; if (h === 3) jumlahAsas += 3; });
       bayar.textContent = "Bayar RM" + jumlah;

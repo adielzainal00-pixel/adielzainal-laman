@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Geng AI Adiel: satu minggu, satu benda siap</title>
+<!-- DRAF 26 Dis 2026: buang noindex, isi pautan bayaran PRO dan pautkan dari laman utama selepas Adiel luluskan. -->
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://adielzainal.com/geng">
+<meta name="description" content="Komuniti Telegram untuk belajar guna AI. Satu prompt siap guna setiap Selasa, percuma. Kelas live setiap Jumaat untuk ahli PRO.">
+<meta name="theme-color" content="#FFFFFF">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Geng AI Adiel: satu minggu, satu benda siap">
+<meta property="og:description" content="Komuniti Telegram untuk belajar guna AI. Percuma untuk masuk.">
+<meta property="og:image" content="https://adielzainal.com/aset/og.png">
+<meta property="og:url" content="https://adielzainal.com/geng">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%231C1D20'/%3E%3Ctext x='32' y='43' font-family='Arial' font-size='30' text-anchor='middle' fill='%23FFFFFF'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@8..144,400;8..144,500;8..144,600;8..144,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cahaya.css?v=8">
+<style>
+  body{overflow-x:clip}
+  .hero{padding-bottom:20px}
+  .siapa{display:inline-flex;align-items:center;gap:10px;font-size:15px;color:var(--teks2);text-align:left}
+  .siapa img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+  .hero h1,.sek h2{text-wrap:balance}
+  .bar-bawah a{white-space:nowrap;padding-left:12px;padding-right:12px}
+
+  .kad4{display:grid;grid-template-columns:repeat(2,minmax(0,440px));justify-content:center;gap:18px;align-items:stretch}
+  .kad4 .produk{opacity:1;transform:none;scroll-margin-top:100px}
+  .kad4 .produk h3{font-size:27px;margin:4px 0 8px}
+  .kad4 .hasil4{font-size:16px;line-height:1.45;margin-bottom:16px}
+  .kad4 .harga .nilai{font-size:46px;line-height:1.1}
+  .kad4 .asas{font-size:14px;font-weight:600;margin-top:20px}
+  .kad4 .produk ul{margin:10px 0 22px}
+  .kad4 .produk>ul li{font-size:15px}
+  .luar{max-width:640px;margin:26px auto 0;text-align:center;font-size:15px}
+  .btn[aria-disabled=true]{cursor:default}
+
+  .hari{list-style:none;max-width:820px;margin:44px auto 0}
+  .hari li{display:grid;grid-template-columns:112px 1fr;gap:20px;padding:22px 0;border-bottom:1px solid var(--garis)}
+  .hari li>span{font-size:20px;font-weight:500;letter-spacing:-.02em;color:var(--biru)}
+  .hari b{font-weight:600;font-size:18px}
+  .hari p{color:var(--teks2);margin-top:3px;font-size:16px}
+  .hari .pro{border:0;border-radius:24px;background:linear-gradient(160deg,#1E1B4B,#312E81 55%,#4C1D95);color:#fff;padding:26px 24px;margin:14px -24px}
+  .hari .pro>span{color:#fff}.hari .pro p{color:#C7D2FE}
+  .hari .pro b i{font-style:normal;font-size:13px;font-weight:600;background:#D9B25A;color:#1D1706;border-radius:99px;padding:3px 10px;margin-left:8px;vertical-align:2px}
+
+  .topik{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:900px;margin:48px auto 0}
+  .topik div{border-radius:26px;background:var(--seragam);padding:26px 26px 28px}
+  .topik b{font-size:30px;font-weight:500;letter-spacing:-.03em;display:block;line-height:1.1}
+  .topik p{color:var(--teks2);margin-top:8px;font-size:16px}
+  .faq summary>span:first-child{flex:1}.faq summary{align-items:center}
+  .penutup{padding-bottom:100px}
+
+  @media(max-width:860px){.kad4{grid-template-columns:minmax(0,480px)}}
+  @media(max-width:720px){
+    .hero{padding-top:36px}.hero > p{font-size:18px}
+    .hari li{grid-template-columns:1fr;gap:4px;padding:18px 0}
+    .hari .pro{margin:12px -4px;padding:22px 20px}
+    .topik{gap:10px}.topik div{padding:20px 18px}.topik b{font-size:23px}.topik p{font-size:15px}
+    .faq details{padding:18px}.faq summary{font-size:17px;flex-wrap:nowrap;gap:10px}
+  }
+</style>
+<link rel="stylesheet" href="aset/pakej-gelap.css?v=3">
+</head>
+<body>
+<a class="langkau" href="#utama">Langkau ke kandungan</a>
+
+<nav class="nav" aria-label="Utama"><div class="d">
+  <a class="logo" href="#atas">Geng AI <i>Adiel</i></a>
+  <div class="m"><a href="#pakej">Percuma dan PRO</a><a href="#minggu">Jadual</a><a href="#topik">Topik</a><a href="#soalan">Soalan</a></div>
+  <a class="pb" href="/kelas" target="_blank" rel="noopener">Masuk percuma</a>
+</div></nav>
+
+<header class="hero" id="atas">
+  <span class="siapa"><img src="aset/pantai-muka.webp" alt="" width="40" height="40"><span>Bersama Adiel Zainal<br>di Telegram</span></span>
+  <h1>Satu minggu, <span>satu benda siap.</span></h1>
+  <p>Belajar guna AI dengan membuat sesuatu untuk kerja anda sendiri. Percuma untuk masuk.</p>
+  <div class="cta"><a class="pb" href="/kelas" target="_blank" rel="noopener">Masuk percuma</a><a class="sb" href="#pakej">Lihat PRO</a></div>
+</header>
+
+<main id="utama">
+  <section class="sek pakej-gelap" id="pakej">
+    <h2>Mula percuma. Naik bila bersedia.</h2>
+    <p class="p">Dua group di Telegram, satu topik yang sama setiap minggu.</p>
+    <div class="kad4" id="kad4">
+      <article class="produk" id="p-percuma">
+        <div class="kad-logam" data-kad3d="geng"><img src="aset/kad-geng.webp" width="560" height="400" alt="" decoding="async"></div>
+        <p class="jenis">Geng AI Adiel</p><h3>Percuma</h3>
+        <p class="hasil4">Cuba satu perkara baru setiap minggu.</p>
+        <p class="harga"><span class="nilai">RM0</span><small>tiada tarikh tamat</small></p>
+        <ul>
+          <li>Satu prompt siap guna setiap Selasa</li>
+          <li>Undi topik minggu depan</li>
+          <li>Hantar masalah anda untuk dibaiki pada hari Rabu</li>
+          <li>Hadiah masuk: Kit MULA</li>
+        </ul>
+        <div class="bawah"><a class="btn btn-penuh" href="/kelas" target="_blank" rel="noopener">Masuk percuma</a></div>
+      </article>
+      <article class="produk utama" id="p-pro">
+        <span class="label">Kelas pertama 8 Januari</span>
+        <div class="kad-logam" data-kad3d="gengpro"><img src="aset/kad-gengpro.webp" width="560" height="400" alt="" decoding="async"></div>
+        <p class="jenis">Geng AI Adiel PRO</p><h3>Belajar terus dengan Adiel</h3>
+        <p class="hasil4">Siapkan topik minggu itu bersama saya, secara live.</p>
+        <p class="harga"><span class="nilai">RM49</span><small>sebulan, atau RM499 setahun (jimat RM89)</small></p>
+        <p class="asas">Semua yang percuma, ditambah:</p>
+        <ul>
+          <li>Kelas live setiap Jumaat, 9.00 malam, 30 minit</li>
+          <li>Rakaman dan nota setiap kelas</li>
+          <li>Kit topik minggu itu</li>
+          <li>Group soal jawab PRO</li>
+          <li>Hadiah masuk: 31 kit asas</li>
+        </ul>
+        <div class="bawah"><a class="btn btn-penuh" aria-disabled="true" role="link">Dibuka 30 Disember</a></div>
+      </article>
+    </div>
+    <p class="luar">Tiada potongan automatik. Boleh berhenti bila-bila. Bayaran yang dibuat tidak dipulangkan.</p>
+  </section>
+
+  <section class="sek" id="minggu">
+    <h2>Jadual setiap minggu.</h2>
+    <p class="p">Setiap post keluar pada 8.30 malam.</p>
+    <ol class="hari">
+      <li><span>Isnin</span><div><b>Pilih topik</b><p>Topik minggu ini diumumkan. Anda undi topik minggu depan.</p></div></li>
+      <li><span>Selasa</span><div><b>Prompt siap guna</b><p>Salin, tampal dan lihat hasilnya dalam 10 minit.</p></div></li>
+      <li><span>Rabu</span><div><b>Baiki bersama Adiel</b><p>Saya ambil satu hasil yang tersangkut dan baiki di skrin. Anda nampak sebelum dan selepas.</p></div></li>
+      <li><span>Khamis</span><div><b>Hasil Minggu Ini</b><p>Hasil ahli dipaparkan dalam satu kad khas, dengan izin mereka.</p></div></li>
+      <li class="pro"><span>Jumaat</span><div><b>Kelas live, 9.00 malam <i>PRO</i></b><p>30 minit. Kita siapkan topik minggu itu bersama-sama.</p></div></li>
+      <li><span>Sabtu</span><div><b>Kit minggu ini</b><p>Untuk anda yang mahu versi penuh dan siap pakai.</p></div></li>
+      <li><span>Ahad</span><div><b>Rehat</b><p>Tiada post.</p></div></li>
+    </ol>
+  </section>
+
+  <section class="sek" id="topik">
+    <h2>Anda yang pilih topiknya.</h2>
+    <p class="p">Empat topik dalam undian pertama.</p>
+    <div class="topik">
+      <div><b>BIJAK</b><p>Pasang 7 skill supaya Claude bekerja lebih bijak.</p></div>
+      <div><b>EDIT</b><p>Edit video menggunakan Claude dalam 5 langkah.</p></div>
+      <div><b>SETUP</b><p>5 perkara yang wajib dibuat dalam Claude.</p></div>
+      <div><b>BOT</b><p>Bina pasukan AI dalam laptop anda sendiri.</p></div>
+    </div>
+  </section>
+
+  <section class="sek" id="soalan">
+    <h2>Soalan sebelum masuk</h2>
+    <div class="faq">
+      <details><summary><span>Saya bukan orang IT. Boleh ikut?</span></summary><p>Boleh. Setiap topik bermula dari langkah pertama, dan anda boleh bertanya jika tersangkut.</p></details>
+      <details><summary><span>Perlukah laptop atau langganan Claude?</span></summary><p>Prompt Selasa boleh dicuba di telefon dengan Claude percuma. Sesetengah topik PRO memerlukan laptop dan langganan Claude. Saya beritahu sebelum kelas.</p></details>
+      <details><summary><span>Bagaimana jika saya terlepas kelas?</span></summary><p>Rakaman dan nota disimpan dalam group PRO.</p></details>
+      <details><summary><span>Bagaimana saya berhenti?</span></summary><p>Tidak perlu buat apa-apa. Tiada potongan automatik. Akses anda kekal sehingga tempoh yang dibayar tamat.</p></details>
+      <details><summary><span>Bolehkah wang dipulangkan?</span></summary><p>Tidak. Cuba group percuma dahulu untuk pastikan ia sesuai dengan anda.</p></details>
+    </div>
+  </section>
+
+  <section class="sek penutup">
+    <h2>Mula dengan <span>satu prompt.</span></h2>
+    <p class="p">Masuk group percuma, ambil Kit MULA dan buat langkah pertama hari ini.</p>
+    <a class="pb" href="/kelas" target="_blank" rel="noopener">Masuk percuma</a>
+  </section>
+</main>
+
+<footer class="kaki">
+  <p><b>Adiel Zainal</b> · SASS ONE WORLDWIDE</p>
+  <!--KAKI-SAH-->
+  <p>© <span id="tahun">2026</span> Adiel Zainal · <a href="privasi.html">Privasi</a> · <a href="terma">Terma</a></p>
+</footer>
+
+<div class="bar-bawah" id="bar-bawah">
+  <a class="pb" href="/kelas" target="_blank" rel="noopener">Masuk percuma</a>
+  <a class="sb" href="#p-pro">Lihat PRO</a>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (s) { return document.querySelector(s); };
+  $("#tahun").textContent = new Date().getFullYear();
+  var bar = $("#bar-bawah"), bekas = $("#kad4"), jimat = navigator.connection && navigator.connection.saveData;
+  if (!("IntersectionObserver" in window)) return;
+  new IntersectionObserver(function (e) { bar.classList.toggle("nampak", !e[0].isIntersecting); }).observe($(".hero"));
+  if (jimat || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var io = new IntersectionObserver(function (e) {
+    if (!e.some(function (x) { return x.isIntersecting; })) return;
+    io.disconnect();
+    import("/aset/kad3d.js?v=2").then(function (m) { return m.mula(bekas); }).catch(function () {});
+  }, { rootMargin: "300px" });
+  io.observe(bekas);
+})();
+</script>
+</body>
+</html>

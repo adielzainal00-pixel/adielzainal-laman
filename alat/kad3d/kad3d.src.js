@@ -13,7 +13,10 @@ const RUPA = {
   silver: { nama: 'SILVER', dasar: '#D4D6DA', ukir: '#5C5F66', cahaya: 0.66, salut: 0.25 },
   gold: { nama: 'GOLD', dasar: '#E2B14E', ukir: '#6B4708', cahaya: 0.74, salut: 0.25 },
   platinum: { nama: 'PLATINUM', dasar: '#A9B8CC', ukir: '#3D4C62', cahaya: 0.56, salut: 0.08 },
-  super: { nama: 'SUPER PLATINUM', dasar: '#34343A', ukir: '#F2D9A0', cahaya: 0.62, salut: 0.08 }
+  super: { nama: 'SUPER PLATINUM', dasar: '#34343A', ukir: '#F2D9A0', cahaya: 0.62, salut: 0.08 },
+  // komuniti Telegram (halaman /geng): tajuk = teks besar di atas kad
+  geng: { tajuk: 'GENG AI ADIEL', nama: 'AHLI', dasar: '#7F8CF0', ukir: '#1B1F5E', cahaya: 0.6, salut: 0.2 },
+  gengpro: { tajuk: 'GENG AI ADIEL', nama: 'PRO', dasar: '#2A2A31', ukir: '#F2D9A0', cahaya: 0.66, salut: 0.08 }
 };
 
 const tekstur = (w, h, lukis) => {
@@ -50,7 +53,7 @@ function buatAdegan(id, i, bilik, geo, gores) {
   const F = '"Google Sans Flex", system-ui, sans-serif';
   const muka = tekstur(TW, TH, g => {
     g.fillStyle = R.dasar; g.fillRect(0, 0, TW, TH); g.fillStyle = R.ukir;
-    g.font = '800 50px ' + F; g.letterSpacing = '-1px'; g.fillText('SASS ONE', 64, 108);
+    g.font = '800 50px ' + F; g.letterSpacing = '-1px'; g.fillText(R.tajuk || 'SASS ONE', 64, 108);
     g.font = '600 46px ' + F; g.letterSpacing = '9px'; g.fillText(R.nama, 64, TH - 66);
     g.letterSpacing = '0px'; g.textAlign = 'right'; g.font = '600 40px ' + F; g.fillText('adielzainal.com', TW - 62, 106);
     g.strokeStyle = R.ukir; g.globalAlpha = 0.28; g.lineWidth = 2;

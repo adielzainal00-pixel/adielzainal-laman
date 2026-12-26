@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="/kecil.css?v=9">
 </head>
 <body>
-<!-- Halaman selepas bayar di BCL. ?p=coaching untuk tempahan coaching; ?p=setup untuk Setup Siap; tanpa ?p = ebook. -->
+<!-- Halaman selepas bayar di BCL. ?p=coaching untuk tempahan coaching; ?p=setup untuk Setup Siap; ?p=pakej&k=silver|gold|platinum|super&pesanan={order_number} untuk 4 pakej servis; tanpa ?p = ebook. -->
 <main class="bingkai">
   <div class="kepala"><a href="/">Adiel Zainal</a><span>Pembayaran berjaya</span></div>
 
@@ -51,6 +51,18 @@
     </ol>
   </section>
 
+  <section data-untuk="pakej" hidden>
+    <p class="kicker" id="pakej-nama">Pakej servis</p>
+    <h1>Terima kasih. <em>Satu langkah lagi.</em></h1>
+    <p class="lead">Tekan butang ini dan hantar mesej yang sudah siap ditaip, supaya saya boleh mula.</p>
+    <p><a class="btn" id="pakej-wa" href="https://wa.me/601128209209" target="_blank" rel="noopener noreferrer">Teruskan di WhatsApp →</a></p>
+    <ol class="langkah">
+      <li><span><b>Hantar bahan:</b> servis atau produk, harga, kawasan, dan 15 hingga 20 gambar atau video bisnes anda.</span></li>
+      <li><span><b>Panggilan 30 minit:</b> kita tetapkan masa di WhatsApp. Saya sambungkan akaun iklan anda dalam panggilan itu.</span></li>
+      <li><span><b>Kiraan 72 jam bermula</b> selepas bahan dan akses lengkap. Saya maklumkan masanya kepada anda.</span></li>
+    </ol>
+  </section>
+
   <div class="kotak">
     <p>Ada soalan? Mesej saya terus. Sertakan nombor resit BCL supaya saya cepat jumpa tempahan anda.</p>
     <a class="btn" data-hubungi href="https://ig.me/m/adielzainal._" target="_blank" rel="noopener noreferrer">Mesej saya →</a>
@@ -59,14 +71,20 @@
   <div class="kaki"><span>© Adiel Zainal</span><a href="/">Kembali ke laman utama</a></div>
   <!--KAKI-SAH-->
 </main>
-<script src="/config.js?v=39"></script>
+<script src="/config.js?v=41"></script>
 <script>
   (function () {
-    var q = new URLSearchParams(location.search).get("p"); var p = q === "coaching" || q === "setup" ? q : "ebook";
+    var q = new URLSearchParams(location.search).get("p"); var p = q === "coaching" || q === "setup" || q === "pakej" ? q : "ebook";
     document.querySelectorAll("[data-untuk]").forEach(function (s) { s.hidden = s.getAttribute("data-untuk") !== p; });
     var C = window.LAMAN || {}, H = C.hubungi || {};
     var url = H.jenis === "instagram" && H.pautan ? H.pautan : (C.whatsapp ? "https://wa.me/" + C.whatsapp : "");
     if (url) document.querySelectorAll("[data-hubungi]").forEach(function (a) { a.href = url; });
+    if (p === "pakej" && C.pakej4) {
+      var s = new URLSearchParams(location.search), k = s.get("k"), no = (s.get("pesanan") || "").replace(/[^\w-]/g, "").slice(0, 40);
+      var pk = C.pakej4.senarai.filter(function (x) { return x.id === k; })[0], nama = pk ? "Pakej " + pk.nama : "pakej servis";
+      if (pk) document.getElementById("pakej-nama").textContent = nama;
+      document.getElementById("pakej-wa").href = "https://wa.me/" + C.pakej4.whatsapp + "?text=" + encodeURIComponent("Hi Adiel, saya dah bayar " + nama + (no ? " (no. pesanan " + no + ")" : "") + ". Nama perniagaan saya: ");
+    }
   })();
 </script>
 </body>

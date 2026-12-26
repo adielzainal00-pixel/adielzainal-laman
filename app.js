@@ -94,6 +94,12 @@
   // Kad = 4 pakej servis (Adiel 17 Dis 2026, ganti kad Autopilot, Terus Jalan dan Coaching). Isi dan harga: pakej4 dalam config.js, sama seperti /pakej.
   var P4 = C.pakej4 || { senarai: [] };
   P4.senarai.forEach(function (p) { p.promo_tamat = P4.promo_tamat; });
+  // Sama seperti /pakej: butang Bayar hanya bila borang BCL ada dan harganya sama dengan harga di laman.
+  var butangPakej = function (p) {
+    var b = p.bayar || {}, boleh = b.pautan && b.harga === hargaKini(p);
+    return (boleh ? '<a class="btn btn-penuh" data-bayar href="' + esc(b.pautan) + '">Bayar ' + rm(b.harga) + "</a>" : "") +
+      '<a class="btn btn-penuh' + (boleh ? " btn-tanya" : "") + '" href="' + esc(waLink("Hi Adiel, saya nak tanya tentang Pakej " + p.nama + " (" + rm(hargaKini(p)) + "). Perniagaan saya: ")) + '" target="_blank" rel="noopener">' + (boleh ? "Tanya" : "Tempah") + " di WhatsApp</a>";
+  };
   $("#senarai-produk").innerHTML = P4.senarai.map(function (p) {
     return '<article class="produk' + (p.utama ? " utama" : "") + '" id="p-' + esc(p.id) + '">' +
       (p.label ? '<span class="label">' + esc(p.label) + "</span>" : "") +
@@ -104,7 +110,7 @@
       (p.asas ? '<p class="asas">' + esc(p.asas) + "</p>" : "") +
       "<ul>" + p.isi.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</ul>" +
       '<div class="bawah"><p class="hadiah"><span class="hadiah-h">🎁 Percuma (harga biasa ' + rm(p.bonus.nilai) + ")</span><b>" + esc(p.bonus.tajuk) + "</b><br>" + esc(p.bonus.teks) + "</p>" +
-      '<a class="btn btn-penuh" href="' + esc(waLink("Hi Adiel, saya berminat Pakej " + p.nama + " (" + rm(hargaKini(p)) + "). Perniagaan saya: ")) + '" target="_blank" rel="noopener">Tempah ' + esc(p.nama) + "</a></div></article>";
+      butangPakej(p) + "</div></article>";
   }).join("");
 
   // Kad logam 3D: dimuat hanya bila pelawat hampir sampai ke bahagian pakej. Gambar .webp kekal jika 3D tiada,

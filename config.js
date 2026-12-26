@@ -230,12 +230,14 @@ window.LAMAN = {
   pakej4: {
     promo_tajuk: "Promosi sampai Raya",
     promo_tamat: "2027-03-08T23:59:00+08:00",
-    whatsapp: "601128209209",          // tempahan melalui WhatsApp
-    slot: 5,                           // klien baharu sebulan
+    whatsapp: "601128209209",          // soalan dan langkah selepas bayar
+    // bayar: { pautan: borang BCL, harga: harga dalam borang itu }. Butang Bayar keluar hanya bila harga borang SAMA dengan harga di laman
+    // (cth. promosi tamat: kemas kini borang BCL dan nombor ini, sementara itu butang jadi "Tempah di WhatsApp").
     senarai: [
       {
         id: "silver", nama: "Silver", tajuk: "Online Dalam 72 Jam", tangga: "Dijumpai",
         harga: 497, harga_biasa: 750, sambung: 397,
+        bayar: { pautan: "https://sassoneworldwide.bcl.my/form/pakej-silver", harga: 497 },
         hasil: "Pelanggan boleh jumpa dan mesej anda.",
         isi: [
           "Halaman web dengan butang WhatsApp",
@@ -248,6 +250,7 @@ window.LAMAN = {
       {
         id: "gold", nama: "Gold", tajuk: "Kedai Tak Tidur", tangga: "Dibalas", utama: true, label: "Paling Popular",
         harga: 997, harga_biasa: 1500, sambung: 697,
+        bayar: { pautan: "https://sassoneworldwide.bcl.my/form/pakej-gold", harga: 997 },
         hasil: "Yang komen terus menerima mesej anda, walaupun malam.",
         asas: "Semua dalam Silver, ditambah:",
         isi: [
@@ -262,6 +265,7 @@ window.LAMAN = {
       {
         id: "platinum", nama: "Platinum", tajuk: "Pekerja AI Pertama", tangga: "Dijawab AI",
         harga: 1697, harga_biasa: 2400, sambung: 997,
+        bayar: { pautan: "https://sassoneworldwide.bcl.my/form/pakej-platinum", harga: 1697 },
         hasil: "Soalan pelanggan di WhatsApp dijawab 24 jam.",
         asas: "Semua dalam Gold, ditambah:",
         isi: [
@@ -274,6 +278,7 @@ window.LAMAN = {
       {
         id: "super", nama: "Super Platinum", tajuk: "Autopilot Penuh", tangga: "Autopilot",
         harga: 2997, harga_biasa: 3400, sambung: 1697,
+        bayar: { pautan: "https://sassoneworldwide.bcl.my/form/pakej-super-platinum", harga: 2997 },
         hasil: "AI mengambil tempahan dan mengingatkan yang senyap.",
         asas: "Semua dalam Platinum, ditambah:",
         isi: [

@@ -133,7 +133,7 @@
    Kit baru (siap pakai): tambah item "Kit <KUNCI>" RM10 dalam borang BCL 23113 (slug kit), salin ID item ke medan item, dan letak harga: 10.
    Tanpa medan harga = kit asas RM3. PRO.item = 0 bermaksud belum dijual. */
 // Geng AI Adiel PRO ganti combo RM20 (Adiel, 26 Dis 2026). id "combo" kekal supaya /combo lama tetap jalan.
-// Item BCL 58085 "Kit PRO · Geng AI Adiel PRO (1 bulan)", Active = OFF sampai pelancaran 30 Dis: hidupkan di BCL dahulu, baru merge. Kit siap pakai RM10 dan kit baru TIDAK termasuk dalam PRO.
+// Item BCL 58085 "Kit PRO · Geng AI Adiel PRO (1 bulan)", Active = OFF sampai pelancaran 29 Dis: hidupkan di BCL dahulu, baru merge. Kit siap pakai RM10 dan kit baru TIDAK termasuk dalam PRO.
 var PRO = { id: "geng", kunci: "PRO", item: 58085, harga: 49, tajuk: "Geng AI Adiel PRO",
   terang: "Masuk hari ini, 31 kit asas terus jadi milik anda. Lepas itu kita belajar bersama secara live, setiap Jumaat 9.00 malam. Tersangkut? Tanya dalam group PRO. Terlepas kelas? Ada rakaman dan nota. Kelas pertama 8 Januari 2027. Kit siap pakai RM10 dibeli asing." };
 var GENG_PERCUMA = "/kelas";
@@ -290,7 +290,7 @@ var KIT = [
       ev.preventDefault();
       if (!f.reportValidity()) return;
       var p1 = f.querySelector("[data-pro]");
-      if (!PRO.item && (utama === PRO || (p1 && p1.checked))) { bayar.textContent = "PRO dibuka 30 Disember"; return; }
+      if (!PRO.item && (utama === PRO || (p1 && p1.checked))) { bayar.textContent = "PRO dibuka 29 Disember"; return; }
       var nama = f.nama.value.trim(), emel = f.emel.value.trim(), tel = f.tel.value.replace(/\D/g, "");
       if (tel.charAt(0) === "0") tel = "6" + tel;
       else if (tel.indexOf("60") !== 0) tel = "60" + tel;

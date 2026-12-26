@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Adiel Zainal | Pautan</title>
 <link rel="canonical" href="https://adielzainal.com/links">
-<meta name="description" content="Semua pautan Adiel Zainal: 4 pakej servis, kelas percuma, ebook, kuiz dan WhatsApp.">
+<meta name="description" content="Semua pautan Adiel Zainal: 4 pakej servis, group Telegram percuma, ebook, kuiz dan WhatsApp.">
 <meta name="theme-color" content="#FFFFFF">
 <meta property="og:title" content="Adiel Zainal · AI untuk pemilik perniagaan">
 <meta property="og:image" content="https://adielzainal.com/aset/og.png">
@@ -86,7 +86,7 @@
   // promo ikut produk (promo_tamat sendiri, cth. 12.12 Pakej Terus Jalan) atau tarikh umum
   var promoP = function (p) { var t = Date.parse(p.promo_tamat || ""); return isNaN(t) ? promoAktif : Date.now() < t; };
   var item = [{ href: "index.html" + qs + "#kuiz", ikon: "🧭", t: "Tak pasti mula mana? Kuiz 30 saat", s: "3 soalan, saya cadangkan satu pakej", utama: true }];
-  item.unshift({ href: "/kelas", ikon: "🎓", t: "Sertai komuniti Telegram (kelas percuma 31 hari)", s: "Kelas live setiap malam 9:00, 30 minit, bersama Adiel", utama: true, luar: true });
+  item.unshift({ href: "/kelas", ikon: "🎓", t: "Masuk Geng AI Adiel di Telegram (percuma)", s: "Satu prompt siap guna setiap Selasa, mula 5 Januari 2027", utama: true, luar: true });
   item.push({ href: "/pakej", ikon: "📦", t: "4 pakej servis", s: "Saya siapkan halaman web, iklan dan video. Online dalam 72 jam", harga: "Dari RM497" });
   item.push({ href: "index.html" + qs + "#portfolio", ikon: "🎬", t: "Tonton portfolio, 40 saat", s: "Kerja saya, hasil dan maklum balas pelanggan" });
   (C.produk || []).filter(function (p) { return p.aktif !== false; }).forEach(function (p) {

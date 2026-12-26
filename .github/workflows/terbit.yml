@@ -34,7 +34,7 @@ jobs:
           node-version: 22
 
       - name: Uji sistem ahli PRO
-        run: node --test ujian/
+        run: node --test ujian/geng.test.mjs
 
       - name: Bina dist/
         run: bash alat/bina.sh

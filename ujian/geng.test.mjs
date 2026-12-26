@@ -1,4 +1,4 @@
-// Simulasi penuh Geng AI Adiel PRO: Telegram dan BCL tiruan, masa dimajukan. Jalankan: node --test ujian/
+// Simulasi penuh Geng AI Adiel PRO: Telegram dan BCL tiruan, masa dimajukan. Jalankan: node --test ujian/geng.test.mjs
 import { test } from "node:test";
 console.log = () => {};   // log ralat yang disengajakan
 import assert from "node:assert/strict";

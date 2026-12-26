@@ -180,7 +180,10 @@ async function kitBerbayar(req, env, ctx) {
   }
   if (!kits.length) return json({ ok: false, ralat: dibeli.length ? "belum_aktif" : "produk_lain" }, dibeli.length ? 503 : 403);
   ctx.waitUntil(catatLog(env, "logkit:" + pesanan, { k: kits.map((x) => x.id).join(","), ip: req.headers.get("CF-Connecting-IP") || "" }));
-  return json({ ok: true, nama: semak.rek.nama, bonus: ebook, kit: kits[0].kit, kits });
+  // Ahli PRO: pautan group (jenis minta kelulusan) disimpan dalam KV PRODUK "geng/pro", bukan dalam repo awam.
+  const pro = semak.rek.produk.includes("geng");
+  const geng = pro ? { pro, pautan: (await env.PRODUK.get("geng/pro")) || "" } : { pro };
+  return json({ ok: true, nama: semak.rek.nama, bonus: ebook, geng, kit: kits[0].kit, kits });
 }
 
 async function cariPesanan(no, pid, env) {
@@ -236,6 +239,11 @@ function kenalProduk(d, m, env) {
   for (const x of itemTeks.matchAll(/\bkit\s+([a-z0-9-]{2,30})\b/g)) {
     const ids = x[1] === "combo" ? KIT_COMBO : KIT_SEMUA.includes(x[1]) ? [x[1]] : [];
     for (const id of ids) if (!out.includes("kit-" + id)) out.push("kit-" + id);
+  }
+  // Geng AI Adiel PRO (item BCL "Geng AI Adiel PRO ...", RM49 sebulan, Adiel 26 Dis 2026): 31 kit asas + group PRO. Kit RM10 tidak termasuk.
+  if (/\bgeng ai adiel pro\b/.test(itemTeks)) {
+    out.push("geng");
+    for (const id of KIT_COMBO) if (!out.includes("kit-" + id)) out.push("kit-" + id);
   }
   return out;
 }

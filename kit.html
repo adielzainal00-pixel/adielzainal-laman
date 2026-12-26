@@ -66,7 +66,7 @@
   .pilih-pro b{display:block;font-size:.9rem;letter-spacing:0}
   .dapat{display:grid;gap:5px;margin:7px 0 8px;font-size:.92rem;line-height:1.4;color:var(--teks,#111)}
   .dapat>span,.harga-kit .dapat>span{display:flex;gap:7px;font-size:.92rem;color:var(--teks,#111)}.dapat>span>span,.harga-kit .dapat>span>span{display:block;font-size:inherit;color:inherit}
-  .dapat em{font-style:normal;font-weight:700;color:#137333}
+  
   .harga-kit .dapat>span{font-size:.86rem}.beli-kit .dapat{font-size:.86rem;font-weight:500;margin-bottom:0}.beli-kit .dapat>span{font-size:.86rem}
   .kad-kit>.dapat{font-size:1.05rem;margin:10px 0 12px}.kad-kit>.dapat>span{font-size:1.02rem;font-weight:500}
   .masuk-percuma{margin:14px 0 0}.masuk-percuma a{background:#fff;border:1px solid rgba(99,102,241,.35)}.masuk-percuma strong{color:#4338CA;font-size:1.05rem}
@@ -217,7 +217,7 @@ var KIT = [
   var harga = function (x) { return x.harga || 3; };
   var asas = KIT.filter(function (x) { return harga(x) === 3; }), siap = KIT.filter(function (x) { return harga(x) !== 3; });
   // dua sebab untuk masuk PRO, sama di semua kotak.
-  var dapatPro = '<span class="dapat"><span>🎁 <span>Combo 31 kit <em>PERCUMA</em></span></span><span>🔴 <span>Kelas live setiap Jumaat</span></span></span>';
+  var dapatPro = '<span class="dapat"><span>🎁 <span>Combo 31 kit asas</span></span><span>🔴 <span>Kelas live setiap Jumaat</span></span></span>';
   var baris = function (href, cls, t, s, h) { return '<a class="' + cls + '" href="' + href + '"><span><b>' + t + '</b>' + s + '</span><strong>' + h + '</strong></a>'; };
   document.getElementById("harga-kit").innerHTML =
     baris("kit?k=geng", "pilihan", "Geng AI Adiel PRO", dapatPro, "RM49<small>sebulan</small>") +

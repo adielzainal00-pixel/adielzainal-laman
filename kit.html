@@ -66,9 +66,8 @@
   .pilih-pro b{display:block;font-size:.9rem;letter-spacing:0}
   .dapat{display:grid;gap:5px;margin:7px 0 8px;font-size:.92rem;line-height:1.4;color:var(--teks,#111)}
   .dapat>span,.harga-kit .dapat>span{display:flex;gap:7px;font-size:.92rem;color:var(--teks,#111)}.dapat>span>span,.harga-kit .dapat>span>span{display:block;font-size:inherit;color:inherit}
-  .dapat em{font-style:normal;font-weight:700;color:#137333}.dapat s{color:#5F6368}
-  .beli-kit .dapat s,.pro-satu .dapat s{display:none}
-  .harga-kit .dapat>span{font-size:.86rem}.beli-kit .dapat{font-size:.86rem;font-weight:500}.beli-kit .dapat>span{font-size:.86rem}
+  .dapat em{font-style:normal;font-weight:700;color:#137333}
+  .harga-kit .dapat>span{font-size:.86rem}.beli-kit .dapat{font-size:.86rem;font-weight:500;margin-bottom:0}.beli-kit .dapat>span{font-size:.86rem}
   .kad-kit>.dapat{font-size:1.05rem;margin:10px 0 12px}.kad-kit>.dapat>span{font-size:1.02rem;font-weight:500}
   .masuk-percuma{margin:14px 0 0}.masuk-percuma a{background:#fff;border:1px solid rgba(99,102,241,.35)}.masuk-percuma strong{color:#4338CA;font-size:1.05rem}
   .satu main>.masuk-percuma{display:none}
@@ -217,8 +216,8 @@ var KIT = [
   // Senarai: setiap kad ke skrin satu kit (kit?k=<id>), sama macam pautan /<keyword>.
   var harga = function (x) { return x.harga || 3; };
   var asas = KIT.filter(function (x) { return harga(x) === 3; }), siap = KIT.filter(function (x) { return harga(x) !== 3; });
-  // dua sebab untuk masuk PRO, sama di semua kotak. RM93 = 31 kit asas x RM3.
-  var dapatPro = '<span class="dapat"><span>🎁 <span>Combo 31 kit <em>PERCUMA</em> <s>RM' + asas.length * 3 + '</s></span></span><span>🔴 <span>Kelas live setiap Jumaat</span></span></span>';
+  // dua sebab untuk masuk PRO, sama di semua kotak.
+  var dapatPro = '<span class="dapat"><span>🎁 <span>Combo 31 kit <em>PERCUMA</em></span></span><span>🔴 <span>Kelas live setiap Jumaat</span></span></span>';
   var baris = function (href, cls, t, s, h) { return '<a class="' + cls + '" href="' + href + '"><span><b>' + t + '</b>' + s + '</span><strong>' + h + '</strong></a>'; };
   document.getElementById("harga-kit").innerHTML =
     baris("kit?k=geng", "pilihan", "Geng AI Adiel PRO", dapatPro, "RM49<small>sebulan</small>") +
@@ -249,7 +248,7 @@ var KIT = [
       '<label>Nama<input name="nama" autocomplete="name" required maxlength="80"></label>' +
       '<label>E-mel (pautan kit dihantar ke sini)<input name="emel" type="email" autocomplete="email" required maxlength="120"></label>' +
       '<label>No. telefon<input name="tel" type="tel" autocomplete="tel" inputmode="tel" required maxlength="20" placeholder="012-345 6789"></label>' +
-      (!tambahPro ? "" : '<label class="pilih-kit pilih-pro"><input type="checkbox" name="tambah" value="' + esc(PRO.item) + '" data-harga="' + PRO.harga + '" data-pro><span><b>Geng AI Adiel PRO · RM' + PRO.harga + '</b>' + dapatPro + 'RM49 sebulan, kit sahaja bernilai RM93. Jumlah RM' + (harga(utama) + PRO.harga) + '</span></label>') +
+      (!tambahPro ? "" : '<label class="pilih-kit pilih-pro"><input type="checkbox" name="tambah" value="' + esc(PRO.item) + '" data-harga="' + PRO.harga + '" data-pro><span><b>Geng AI Adiel PRO · RM' + PRO.harga + '</b>' + dapatPro + '</span></label>') +
       (!lain.length ? "" : '<details class="tambah-kit"><summary>Tambah kit lain</summary>' +
         lain.map(function (x) {
           return '<label class="pilih-kit"><input type="checkbox" name="tambah" value="' + esc(x.item) + '" data-harga="' + harga(x) + '"><span><b>' + esc(x.kunci) + ' · RM' + harga(x) + '</b> ' + esc(x.tajuk) + '</span></label>';
@@ -265,7 +264,7 @@ var KIT = [
     if (harga(utama) === 3) {
       var tawar = document.createElement("div");
       tawar.className = "harga-kit pro-satu";
-      tawar.innerHTML = baris("kit?k=geng", "", "Geng AI Adiel PRO", dapatPro + "Termasuk kit " + esc(utama.kunci) + " ini. Kit sahaja bernilai RM93.", "RM" + PRO.harga + "<small>sebulan</small>");
+      tawar.innerHTML = baris("kit?k=geng", "", "Geng AI Adiel PRO", dapatPro + "Termasuk kit " + esc(utama.kunci) + " ini", "RM" + PRO.harga + "<small>sebulan</small>");
       sasar.insertBefore(tawar, f);
     }
     // Belum mahu beli: group percuma, di bawah butang bayar.

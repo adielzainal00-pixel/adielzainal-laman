@@ -34,6 +34,8 @@
 .pakej-gelap .kad4 .btn:hover{background:#fff!important}
 .pakej-gelap .kad4 .produk.utama .btn{background:#D9B25A!important;color:#1D1706!important}
 .pakej-gelap .kad4 .produk.utama .btn:hover{background:#E9C672!important}
+.pakej-gelap .kad4 .btn.btn-tanya,.pakej-gelap .kad4 .produk.utama .btn.btn-tanya{margin-top:10px;background:#2A2A31!important;color:#F5F5F7!important}
+.pakej-gelap .kad4 .btn.btn-tanya:hover,.pakej-gelap .kad4 .produk.utama .btn.btn-tanya:hover{background:#363640!important}
 .pakej-gelap :focus-visible{outline-color:#A9B4FF}
 
 /* kiraan promosi: merah kekal, kotak ikut latar gelap */

@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@8..144,400;8..144,500;8..144,600;8..144,800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="cahaya.css?v=8">
-<script src="config.js?v=40"></script>
+<script src="config.js?v=41"></script>
 <!-- Halaman servis (dipautkan dari WhatsApp dan iklan): jangan tambah pautan ke jualan ebook atau senarai produk digital. -->
 <style>
   body{overflow-x:clip} /* hidden dalam cahaya.css mematikan position:sticky */
@@ -110,7 +110,8 @@
     .faq details{padding:18px 18px}.faq summary{font-size:17px;flex-wrap:nowrap;gap:10px}
   }
 </style>
-<link rel="stylesheet" href="aset/pakej-gelap.css?v=2">
+<link rel="stylesheet" href="aset/pakej-gelap.css?v=3">
+<link rel="stylesheet" href="aset/pakej-buka.css?v=1">
 </head>
 <body>
 <a class="langkau" href="#utama">Langkau ke kandungan</a>
@@ -136,7 +137,6 @@
     <div class="kad4" id="kad4"></div>
     <noscript><p class="luar">Silver RM497, Gold RM997, Platinum RM1,697, Super Platinum RM2,997 untuk bulan pertama (harga promosi). <a href="https://wa.me/601128209209">Tanya di WhatsApp</a>.</p></noscript>
     <p class="luar">Bajet iklan berasingan: mula RM20 sehari, dibayar terus kepada Meta.</p>
-    <p class="luar" id="slot"></p>
   </section>
 
   <section class="sek" id="banding" style="padding-top:0">
@@ -147,7 +147,7 @@
   <section class="sek" id="hari" style="padding-top:0">
     <h2>Tujuh hari pertama anda.</h2>
         <ol class="hari">
-      <li><span>Hari 1</span><div><b>Panggilan 30 minit</b><p>Anda hantar gambar, servis dan harga. Tiada kata laluan diperlukan.</p></div></li>
+      <li><span>Hari 1</span><div><b>Panggilan 30 minit</b><p>Anda hantar gambar, servis dan harga. Saya sambungkan akaun iklan anda dalam panggilan ini.</p></div></li>
       <li><span>Hari 2 dan 3</span><div><b>Draf halaman web dan video pertama</b><p>Anda semak, saya betulkan.</p></div></li>
       <li><span>Hari 4</span><div><b>Halaman web live, iklan dihantar</b><p>Iklan berjalan sebaik sahaja Meta meluluskannya.</p></div></li>
       <li><span>Hari 5 dan 6</span><div><b>Tiga video lagi siap</b><p><i>Gold:</i> mesej automatik diaktifkan. <i>Platinum:</i> AI diuji bersama anda.</p></div></li>
@@ -170,13 +170,14 @@
     <h2>Soalan lazim</h2>
     <div class="faq">
       <details><summary><span>Adakah bajet iklan termasuk?</span></summary><p>Tidak. Anda membayarnya terus kepada Meta, mula RM20 sehari.</p></details>
+      <details><summary><span>Bagaimana cara membayar?</span></summary><p>Tekan butang Bayar pada pakej pilihan anda. Bayaran penuh untuk bulan pertama, diproses oleh BCL.my. Selepas itu anda terus ke WhatsApp saya untuk mula. Tiada potongan automatik pada bulan berikutnya.</p></details>
       <details><summary><span>Perlukah saya merakam video sendiri?</span></summary><p>Tidak perlu rakaman khas. Hantar gambar atau video daripada telefon anda. Saya edit sehingga siap.</p></details>
       <details><summary><span>Apakah alamat halaman web saya?</span></summary><p>Silver menggunakan alamat percuma. Gold ke atas mendapat domain .com atau .my sendiri, atas nama anda.</p></details>
       <details><summary><span>Perlukah saya menyambung setiap bulan?</span></summary><p>Tidak. Jika berhenti, halaman web, video dan senarai pelanggan kekal milik anda. Iklan, poster dan AI akan berhenti.</p></details>
-      <details><summary><span>Perlukah saya memberi kata laluan Facebook?</span></summary><p>Tidak. Anda hanya memberi kebenaran, dan boleh membuangnya pada bila-bila masa.</p></details>
+      <details><summary><span>Perlukah saya memberi kata laluan Facebook?</span></summary><p>Ya, melalui WhatsApp, untuk saya sambungkan akaun iklan dan Page anda. Saya log masuk sekali sahaja, dan anda luluskan log masuk itu di telefon anda. Selepas siap, saya log keluar dan anda boleh terus tukar kata laluan.</p></details>
       <details><summary><span>Bolehkah anda menjamin jualan?</span></summary><p>Tidak, kerana jualan bergantung pada produk, harga dan cara pelanggan dilayan. Yang saya jamin ialah kelajuan kerja dan laporan yang telus.</p></details>
       <details><summary><span>Bolehkah wang dipulangkan?</span></summary><p>Ya, sepenuhnya jika anda membatalkan sebelum kerja bermula. Kerja bermula sebaik akaun anda disambung. Selepas itu, tiada pulangan. Lihat <a href="/terma#pakej">terma penuh</a>.</p></details>
-      <details><summary><span>Bolehkah saya guna nombor WhatsApp sekarang?</span></summary><p>Bergantung pada nombor anda. Saya semak dahulu, sebelum anda membayar.</p></details>
+      <details><summary><span>Bolehkah saya guna nombor WhatsApp sekarang?</span></summary><p>Bergantung pada nombor anda. Saya semak sebelum kerja bermula. Jika tidak sesuai, wang dipulangkan sepenuhnya.</p></details>
       <details><summary><span>Bagaimana jika AI tidak tahu jawapannya?</span></summary><p>AI tidak meneka. Soalan itu diserahkan kepada anda untuk dijawab.</p></details>
     </div>
   </section>
@@ -214,23 +215,88 @@
   var kini = function (p) { return promo || !p.harga_biasa ? p.harga : p.harga_biasa; };
   var potong = function (p) { return promo && p.harga_biasa > p.harga ? ' <s class="asal">' + rm(p.harga_biasa) + "</s>" : ""; };
 
+  // Bayar terus (BCL) atau tanya dahulu (WhatsApp). Tiada pautan, atau harga borang tidak sama: WhatsApp sahaja.
+  var butang = function (p) {
+    var b = p.bayar || {}, boleh = b.pautan && b.harga === kini(p);
+    return (boleh ? '<a class="btn btn-penuh" data-bayar href="' + esc(b.pautan) + '">Bayar ' + rm(b.harga) + "</a>" : "") +
+      '<a class="btn btn-penuh' + (boleh ? " btn-tanya" : "") + '" href="' + esc(wa("Hi Adiel, saya nak tanya tentang Pakej " + p.nama + " (" + rm(kini(p)) + "). Perniagaan saya: ")) + '" target="_blank" rel="noopener">' + (boleh ? "Tanya" : "Tempah") + " di WhatsApp</a>";
+  };
+
   $("#tangga").innerHTML = P.senarai.map(function (p) {
     return '<a href="#p-' + p.id + '"' + (p.utama ? ' class="utama"' : "") + "><b>" + esc(p.tangga) + "</b><span>" + esc(p.nama) + "</span></a>";
   }).join("");
 
   $("#kad4").innerHTML = P.senarai.map(function (p) {
-    var teks = "Hi Adiel, saya berminat Pakej " + p.nama + " (" + rm(kini(p)) + "). Perniagaan saya: ";
     return '<article class="produk' + (p.utama ? " utama" : "") + '" id="p-' + p.id + '">' +
       (p.label ? '<span class="label">' + esc(p.label) + "</span>" : "") +
       '<div class="kad-logam" data-kad3d="' + esc(p.id) + '"><img src="aset/kad-' + esc(p.id) + '.webp" width="560" height="400" alt="" loading="lazy" decoding="async"></div>' +
       '<p class="jenis">' + esc(p.nama) + "</p><h3>" + esc(p.tajuk) + "</h3>" +
       '<p class="hasil4">' + esc(p.hasil) + "</p>" +
       '<p class="harga"><span class="nilai">' + rm(kini(p)) + "</span>" + potong(p) + "<small>bulan pertama, kemudian " + rm(p.sambung)+"</small></p>" +
-      (p.asas ? '<p class="asas">' + esc(p.asas) + "</p>" : "") +
-      "<ul>" + p.isi.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</ul>" +
-      '<div class="bawah"><p class="hadiah"><span class="hadiah-h">🎁 Percuma (harga biasa ' + rm(p.bonus.nilai) + ")</span><b>" + esc(p.bonus.tajuk) + "</b><br>" + esc(p.bonus.teks) + "</p>" +
-      '<a class="btn btn-penuh" href="' + esc(wa(teks)) + '" target="_blank" rel="noopener">Tempah ' + esc(p.nama) + "</a></div></article>";
+      '<div class="bawah"><button type="button" class="btn-buka" aria-haspopup="dialog">Lihat isi pakej</button>' + butang(p) + "</div></article>";
   }).join("");
+
+  // Tekan kad: kad logam yang sama membesar jadi halaman pakej. Browser lama dan "kurangkan gerakan": terus buka.
+  (function () {
+    var bekas = $("#kad4"), dlg = document.createElement("dialog"), kini4 = null, vt = null;
+    if (!dlg.showModal) return;
+    dlg.className = "pakej-buka"; dlg.setAttribute("aria-labelledby", "buka-tajuk");
+    $("#pakej").appendChild(dlg);
+    var senyap = matchMedia("(prefers-reduced-motion: reduce)");
+    var senarai = function (a) { return "<ul>" + a.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</ul>"; };
+
+    var isi = function (n) {
+      var p = P.senarai[n];
+      var bawah = P.senarai.slice(0, n).reverse().map(function (q) { return "<h4>Daripada " + esc(q.nama) + "</h4>" + senarai(q.isi); }).join("");
+      return '<div class="tutup"><button type="button" aria-label="Tutup"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>' +
+        '<div class="dlm"><div class="kiri"><div class="tempat"></div><p class="jenis">' + esc(p.nama) + '</p><h3 id="buka-tajuk" tabindex="-1" autofocus>' + esc(p.tajuk) + '</h3><p class="hasil4">' + esc(p.hasil) + "</p>" +
+        '<p class="harga"><span class="nilai">' + rm(kini(p)) + "</span>" + potong(p) + "<small>bulan pertama, kemudian " + rm(p.sambung) + "</small></p></div>" +
+        '<div class="isi"><h4>' + (n ? "Yang ditambah dalam " + esc(p.nama) : "Yang anda dapat") + "</h4>" + senarai(p.isi) + bawah +
+        '<p class="hadiah"><span class="hadiah-h">Percuma (harga biasa ' + rm(p.bonus.nilai) + ")</span><b>" + esc(p.bonus.tajuk) + "</b><br>" + esc(p.bonus.teks) + '</p><p class="nota">Bajet iklan berasingan: mula RM20 sehari, dibayar terus kepada Meta.</p></div>' +
+        '<div class="beli">' + butang(p) + '<p class="nota">Batal sebelum kerja bermula: wang dipulangkan penuh. <a href="/terma#pakej">Terma</a></p></div></div>';
+    };
+    // gambar kad dipindahkan (bukan disalin), jadi 3D terus hidup dalam halaman yang dibuka
+    var pasang = function (k) {
+      var g = k.logam, el = document.documentElement, bar = innerWidth - el.clientWidth;
+      k.ganti = document.createElement("div"); k.ganti.className = "ganti-kad";
+      dlg.innerHTML = isi(k.n);
+      dlg.classList.toggle("emas", !!P.senarai[k.n].utama);
+      dlg.classList.toggle("kad3d-hidup", bekas.classList.contains("kad3d-hidup"));
+      g.replaceWith(k.ganti); dlg.querySelector(".tempat").replaceWith(g);
+      el.style.overflow = "hidden"; el.style.paddingRight = bar + "px";
+      dlg.showModal(); dlg.scrollTop = 0;
+    };
+    var cabut = function (k) {
+      k.ganti.replaceWith(k.logam);
+      document.documentElement.style.overflow = document.documentElement.style.paddingRight = "";
+      dlg.close();
+    };
+    var gerak = function (k, dari, ke, ubah) {
+      if (senyap.matches || !document.startViewTransition) { ubah(k); return; }
+      dari.style.viewTransitionName = "pakej-bekas"; k.logam.style.viewTransitionName = "pakej-kad";
+      var v = vt = document.startViewTransition(function () { dari.style.viewTransitionName = ""; ubah(k); ke.style.viewTransitionName = "pakej-bekas"; });
+      v.ready.catch(function () {});
+      v.finished.finally(function () { ke.style.viewTransitionName = k.logam.style.viewTransitionName = ""; if (vt === v) vt = null; });
+    };
+    var buka = function (kad) {
+      if (kini4 || vt) return;
+      kini4 = { n: [].indexOf.call(bekas.children, kad), kad: kad, logam: kad.querySelector(".kad-logam") };
+      try { history.pushState({ pakej: 1 }, ""); } catch (e) {}
+      gerak(kini4, kad, dlg, pasang);
+    };
+    var tutup = function () {
+      if (!kini4) return;
+      if (vt) { vt.finished.finally(tutup); vt.skipTransition(); return; }
+      var k = kini4; kini4 = null; gerak(k, dlg, k.kad, cabut);
+    };
+    // butang balik telefon menutup halaman pakej, bukan keluar dari laman
+    var minta = function () { if (history.state && history.state.pakej) history.back(); else tutup(); };
+    addEventListener("popstate", tutup);
+    bekas.addEventListener("click", function (e) { var k = e.target.closest(".produk"); if (k && !e.target.closest("a")) buka(k); });
+    dlg.addEventListener("click", function (e) { if (e.target === dlg || e.target.closest(".tutup button")) minta(); });
+    dlg.addEventListener("cancel", function (e) { e.preventDefault(); minta(); });
+    if (history.state && history.state.pakej) history.replaceState(null, "");
+  })();
 
   // Kad logam 3D: sama seperti laman utama (app.js). Dimuat bila hampir sampai; gambar .webp kekal jika 3D tiada.
   (function () {
@@ -260,7 +326,6 @@
     P.senarai.map(function (p) { return "<td" + (p.utama ? ' class="g"' : "") + ">" + rm(p.sambung) + "</td>"; }).join("") + "</tr></tbody>";
 
   if (matchMedia("(min-width:721px)").matches) $("#buka").open = true;
-  $("#slot").textContent = "Saya menerima " + P.slot + " klien baharu sebulan, supaya setiap satu siap mengikut jadual.";
   document.querySelectorAll("[data-wa]").forEach(function (a) { a.href = wa(a.getAttribute("data-wa")); a.target = "_blank"; a.rel = "noopener"; });
   $("#tahun").textContent = new Date().getFullYear();
 

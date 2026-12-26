@@ -38,10 +38,32 @@
 
   // Selepas bayar: ahli PRO dapat pautan group PRO, pembeli kit lain diajak masuk group percuma.
   function paparGeng(g) {
+    if (g.pas) return paparPas(g);
     var w = el("div", "geng" + (g.pro ? " pro" : "")), sah = /^https:\/\/t\.me\//.test(g.pautan || "");
     w.appendChild(el("b", "", g.pro ? "Selamat datang ke Geng AI Adiel PRO" : "Tersangkut? Tanya dalam Geng AI Adiel"));
     w.appendChild(el("p", "", g.pro ? (sah ? "Masuk group PRO dahulu. Kit asas anda ada di bawah." : "Mesej saya di WhatsApp 011-2820 9209 dengan no. pesanan untuk masuk group. Kit asas anda ada di bawah.") : "Group Telegram percuma. Satu prompt siap guna setiap Selasa, mulai 5 Januari."));
     if (!g.pro || sah) { var a = el("a", "btn", g.pro ? "Masuk group PRO →" : "Masuk percuma →"); a.href = g.pro ? g.pautan : "/kelas"; a.target = "_blank"; a.rel = "noopener"; w.appendChild(a); }
+    isi.appendChild(w);
+  }
+
+  // Pas PRO: satu bayaran untuk satu akaun Telegram. Bot @ yang beri pautan group.
+  function paparPas(g) {
+    var w = el("div", "geng pro"), T = {
+      baru: ["Satu langkah lagi untuk masuk group PRO", "Pas anda sah sehingga " + g.tamat + ".", "Buka Telegram →", g.pautan],
+      aktif: ["Pas PRO anda aktif", "Sah sehingga " + g.tamat + ". Kit asas anda ada di bawah.", "Buka Telegram →", g.pautan],
+      tamat: ["Pas PRO anda sudah tamat", "Kit asas di bawah kekal milik anda. Mahu ikut kelas Jumaat semula?", "Sambung RM49 →", "/sambung"],
+      batal: ["Pas PRO ini telah ditutup", "Kalau ini satu kesilapan, mesej saya dengan no. pesanan anda.", "WhatsApp →", "https://wa.me/601128209209"]
+    }[g.pas];
+    if (!T) return;
+    w.appendChild(el("b", "", T[0]));
+    w.appendChild(el("p", "", T[1]));
+    if (g.pas === "baru") {
+      var ol = el("ol", "");
+      ["Tekan Buka Telegram.", "Tekan START dalam Telegram.", "Tekan Masuk group PRO. Anda terus diluluskan."].forEach(function (x) { ol.appendChild(el("li", "", x)); });
+      w.appendChild(ol);
+    }
+    var a = el("a", "btn", T[2]); a.href = T[3]; a.target = "_blank"; a.rel = "noopener"; w.appendChild(a);
+    if (g.pas === "baru") w.appendChild(el("p", "nota", "Guna akaun Telegram anda sendiri. Satu bayaran untuk satu akaun."));
     isi.appendChild(w);
   }
 

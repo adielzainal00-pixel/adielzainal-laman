@@ -9,6 +9,7 @@
 // Pemboleh ubah (wrangler.jsonc vars): BORANG_META, BORANG_HERMES (ID borang BCL, dipisah koma), BENARKAN_UJIAN ("1" semasa Test Mode).
 import DATA from "./produk.json";
 import VIDEO from "./video.json";
+import { berkala, dariBCL, hook, untukPembeli } from "./geng.js";
 
 const HAD = 5;                    // muat turun setiap fail, setiap pesanan
 const SAH_SAAT = 30 * 60;         // pautan muat turun sah
@@ -50,6 +51,7 @@ export default {
       if (url.pathname === "/api/fail" && req.method === "GET") return await muatTurun(url, req, env, ctx);
       if (url.pathname === "/api/video" && req.method === "GET") return await video(url, req, env);
       if (url.pathname === "/api/kit" && req.method === "POST") return await kitBerbayar(req, env, ctx);
+      if (url.pathname === "/api/geng/bot" && req.method === "POST") return await hook(req, env);
       if (url.pathname.startsWith("/guna/") && (req.method === "GET" || req.method === "HEAD")) return await guna(url, env);
     } catch (e) {
       console.log("ralat", e && e.stack || e);
@@ -72,6 +74,8 @@ export default {
     }
     return res;
   },
+  // Setiap 10 minit: pas, peringatan dan tamat tempoh Geng AI Adiel PRO (worker/geng.js)
+  async scheduled(ev, env) { await berkala(env); },
 };
 
 // ---------- GET /guna/<nama>-<kod rawak> ----------
@@ -180,9 +184,8 @@ async function kitBerbayar(req, env, ctx) {
   }
   if (!kits.length) return json({ ok: false, ralat: dibeli.length ? "belum_aktif" : "produk_lain" }, dibeli.length ? 503 : 403);
   ctx.waitUntil(catatLog(env, "logkit:" + pesanan, { k: kits.map((x) => x.id).join(","), ip: req.headers.get("CF-Connecting-IP") || "" }));
-  // Ahli PRO: pautan group (jenis minta kelulusan) disimpan dalam KV PRODUK "geng/pro", bukan dalam repo awam.
-  const pro = semak.rek.produk.includes("geng");
-  const geng = pro ? { pro, pautan: (await env.PRODUK.get("geng/pro")) || "" } : { pro };
+  // Ahli PRO: pas satu akaun Telegram (worker/geng.js). Bot belum dipasang = pautan group dalam KV PRODUK "geng/pro".
+  const geng = semak.rek.produk.includes("geng") ? await untukPembeli(env, pesanan, semak.rek) : { pro: false };
   return json({ ok: true, nama: semak.rek.nama, bonus: ebook, geng, kit: kits[0].kit, kits });
 }
 
@@ -206,7 +209,8 @@ async function cariPesanan(no, pid, env) {
       const m = d.main_data;
       if ((m.transaction_type || "live") !== "live" && !ujian) return null;
       if (!(m.is_paid === true || m.is_paid === 1) || Number(m.status) !== 3) return { belum: true, emel: String(m.payer_email || "").trim().toLowerCase() };
-      return { nama: bersih(m.payer_name), emel: String(m.payer_email || "").trim().toLowerCase(), produk: kenalProduk(d, m, env) };
+      const geng = dariBCL(m);
+      return { nama: bersih(m.payer_name), emel: String(m.payer_email || "").trim().toLowerCase(), produk: kenalProduk(d, m, env), ...(geng ? { geng } : {}) };
     }
     if (ujian && d && d.transaction) {                          // GET /transaction/{no}: Test Mode, tiada maklumat borang
       const t = d.transaction;

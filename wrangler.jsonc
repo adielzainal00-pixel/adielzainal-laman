@@ -5,6 +5,7 @@
   // Fail produk (berbayar): dalam KV PRODUK, bukan dalam repo. Kemas kini: bash alat/terbit_produk.sh (di laptop).
   // Rahsia (sekali sahaja, tak masuk git): npx.cmd wrangler secret put BCL_TOKEN   (token API BCL, API Read sahaja)
   //                                         KUNCI (tandatangan pautan muat turun) sudah dipasang 21 Nov 2026.
+  //                                         npx.cmd wrangler secret put GENG_BOT_TOKEN   (token bot pintu Geng PRO; Adiel sendiri masukkan)
   "$schema": "https://unpkg.com/wrangler@4.166.0/config-schema.json",
   "name": "adielzainal",
   "main": "worker/index.js",
@@ -23,6 +24,12 @@
     // templat PDF/ZIP produk (kunci fail/<produk>-<hash>-<nama>), dimuat naik oleh alat/terbit_produk.sh
     { "binding": "PRODUK", "id": "eb1468891df244848c62ed3dc99f1426" }
   ],
+  // Ahli Geng AI Adiel PRO: bayaran, pas dan tarikh tamat (worker/geng.sql, worker/geng.js)
+  "d1_databases": [
+    { "binding": "GENG", "database_name": "geng-pro", "database_id": "19c07c0e-9007-4f9e-8a49-a9971f5407aa" }
+  ],
+  // Peringatan, tamat tempoh dan segerak BCL untuk ahli PRO
+  "triggers": { "crons": ["*/10 * * * *"] },
   // Had cubaan no. pesanan setiap IP (kod: HAD_API dalam worker/index.js)
   "ratelimits": [
     { "name": "HAD_API", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } }

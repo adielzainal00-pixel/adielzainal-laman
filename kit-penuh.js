@@ -40,7 +40,7 @@
   function paparGeng(g) {
     var w = el("div", "geng" + (g.pro ? " pro" : "")), sah = /^https:\/\/t\.me\//.test(g.pautan || "");
     w.appendChild(el("b", "", g.pro ? "Selamat datang ke Geng AI Adiel PRO" : "Tersangkut? Tanya dalam Geng AI Adiel"));
-    w.appendChild(el("p", "", g.pro ? (sah ? "Masuk group PRO dahulu. Kit asas anda ada di bawah." : "Mesej saya di WhatsApp 011-2820 9209 dengan no. pesanan untuk masuk group. Kit asas anda ada di bawah.") : "Group Telegram percuma. Satu prompt siap guna setiap Selasa."));
+    w.appendChild(el("p", "", g.pro ? (sah ? "Masuk group PRO dahulu. Kit asas anda ada di bawah." : "Mesej saya di WhatsApp 011-2820 9209 dengan no. pesanan untuk masuk group. Kit asas anda ada di bawah.") : "Group Telegram percuma. Satu prompt siap guna setiap Selasa, mulai 5 Januari."));
     if (!g.pro || sah) { var a = el("a", "btn", g.pro ? "Masuk group PRO →" : "Masuk percuma →"); a.href = g.pro ? g.pautan : "/kelas"; a.target = "_blank"; a.rel = "noopener"; w.appendChild(a); }
     isi.appendChild(w);
   }

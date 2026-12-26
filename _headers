@@ -8,5 +8,9 @@
   X-Robots-Tag: noindex, nofollow
   Referrer-Policy: no-referrer
   Cache-Control: no-cache
+# Hadiah Kit MULA untuk ahli group: jangan diindeks, jangan bocor kod dalam pautan melalui Referer.
+/hadiah-mula*
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer
 /terima-kasih*
   X-Robots-Tag: noindex

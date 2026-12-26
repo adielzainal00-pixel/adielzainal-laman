@@ -108,7 +108,7 @@
       '<p class="hasil4">' + esc(p.hasil) + "</p>" +
       '<p class="harga"><span class="nilai">' + rm(hargaKini(p)) + "</span>" + (adaPromo(p) ? ' <s class="asal">' + rm(p.harga_biasa) + "</s>" : "") + "<small>bulan pertama, kemudian " + rm(p.sambung) + "</small></p>" +
       (p.asas ? '<p class="asas">' + esc(p.asas) + "</p>" : "") +
-      "<ul>" + p.isi.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</ul>" +
+      "<ul>" + p.isi.concat(P4.bonus_semua || []).map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</ul>" +
       '<div class="bawah"><p class="hadiah"><span class="hadiah-h">🎁 Percuma (harga biasa ' + rm(p.bonus.nilai) + ")</span><b>" + esc(p.bonus.tajuk) + "</b><br>" + esc(p.bonus.teks) + "</p>" +
       butangPakej(p) + "</div></article>";
   }).join("");

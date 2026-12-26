@@ -4,12 +4,14 @@
 // 3. Pautan muat turun bertandatangan (sah 30 minit) -> GET /api/fail
 // 4. PDF dicap nama, e-mel dan no. pesanan pembeli di setiap halaman; had HAD muat turun setiap fail; log IP
 // Kit berbayar: POST /api/kit (halaman kit-penuh.html), isi kit dari KV PRODUK kit/<id>.json
+// Hadiah group percuma: POST /api/hadiah (halaman hadiah-mula.html), Kit MULA sahaja (worker/hadiah.js)
 // Fail templat disimpan dalam KV PRODUK (bukan dalam repo atau aset awam); kunci dalam produk.json. Muat naik: alat/terbit_produk.sh
 // Rahsia (wrangler secret): BCL_TOKEN (token API BCL, kebenaran API Read sahaja), KUNCI (tandatangan pautan).
 // Pemboleh ubah (wrangler.jsonc vars): BORANG_META, BORANG_HERMES (ID borang BCL, dipisah koma), BENARKAN_UJIAN ("1" semasa Test Mode).
 import DATA from "./produk.json";
 import VIDEO from "./video.json";
 import { berkala, dariBCL, hook, untukPembeli } from "./geng.js";
+import { ambilHadiah } from "./hadiah.js";
 
 const HAD = 5;                    // muat turun setiap fail, setiap pesanan
 const SAH_SAAT = 30 * 60;         // pautan muat turun sah
@@ -47,6 +49,7 @@ export default {
         const { success } = await env.HAD_API.limit({ key: req.headers.get("CF-Connecting-IP") || "tiada" });
         if (!success) return json({ ok: false, ralat: "terlalu_kerap" }, 429);
       }
+      if (url.pathname === "/api/hadiah" && req.method === "POST") return await hadiah(req, env);
       if (url.pathname === "/api/akses" && req.method === "POST") return await akses(req, env);
       if (url.pathname === "/api/fail" && req.method === "GET") return await muatTurun(url, req, env, ctx);
       if (url.pathname === "/api/video" && req.method === "GET") return await video(url, req, env);
@@ -187,6 +190,20 @@ async function kitBerbayar(req, env, ctx) {
   // Ahli PRO: pas satu akaun Telegram (worker/geng.js). Bot belum dipasang = pautan group dalam KV PRODUK "geng/pro".
   const geng = semak.rek.produk.includes("geng") ? await untukPembeli(env, pesanan, semak.rek) : { pro: false };
   return json({ ok: true, nama: semak.rek.nama, bonus: ebook, geng, kit: kits[0].kit, kits });
+}
+
+// ---------- POST /api/hadiah ----------
+// Had kiraan berasingan daripada /api/akses dan /api/kit: ramai ahli group menekan serentak tidak boleh menyekat pembeli yang berkongsi IP.
+async function hadiah(req, env) {
+  if (env.HAD_API) {
+    const { success } = await env.HAD_API.limit({ key: "hadiah:" + (req.headers.get("CF-Connecting-IP") || "tiada") });
+    if (!success) return json({ ok: false, ralat: "terlalu_kerap" }, 429);
+  }
+  if (Number(req.headers.get("content-length") || 0) > 500) return json({ ok: false, ralat: "kod" }, 400);
+  let b;
+  try { b = await req.json(); } catch { return json({ ok: false, ralat: "kod" }, 400); }
+  const h = await ambilHadiah(env, b && b.g);
+  return h.kit ? json({ ok: true, kit: h.kit }) : json({ ok: false, ralat: h.ralat }, h.status);
 }
 
 async function cariPesanan(no, pid, env) {

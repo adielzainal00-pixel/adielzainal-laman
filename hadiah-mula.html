@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Hadiah anda: Kit MULA | Geng AI Adiel</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hadiah anda: Kit MULA">
+<meta property="og:description" content="Tiga persediaan sebelum mula chat dengan Claude. Percuma untuk ahli Geng AI Adiel.">
+<meta property="og:image" content="https://adielzainal.com/aset/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@8..144,400;8..144,500;8..144,600;8..144,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/kecil.css?v=9">
+<style>
+  /* isi kit: sama seperti kit-penuh.html */
+  .kit-isi h2{margin-top:28px}
+  .kit-isi pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0f172a;color:#e2e8f0;border-radius:12px;padding:14px;font-size:.86rem;line-height:1.5;max-height:420px;overflow:auto}
+  .kit-isi .salin{margin:6px 0 14px;padding:8px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font-weight:600}
+  .kit-isi ol{padding-left:20px}.kit-isi li{margin:6px 0}
+  .kit-isi h2{scroll-margin-top:16px}
+  h1 em{display:inline-block}
+  .tunggu{padding:16px 0;color:#475569}
+  button.btn{border:0;cursor:pointer;font:500 1rem var(--f-teks)}
+</style>
+</head>
+<body>
+<!-- Hadiah untuk ahli group percuma Geng AI Adiel. Pautan penuh dengan kod: lihat worker/hadiah.js. -->
+<main class="bingkai">
+  <div class="kepala"><a href="/">Adiel Zainal</a><span>Geng AI Adiel</span></div>
+
+  <p class="kicker">Hadiah Kit MULA</p>
+  <h1 id="tajuk">Selamat datang ke Geng AI Adiel. <em>Ini hadiah anda.</em></h1>
+  <p class="tunggu" id="tunggu" role="status">Membuka hadiah anda…</p>
+  <noscript><p class="lead">Hidupkan JavaScript dalam pelayar anda untuk membuka hadiah ini.</p></noscript>
+
+  <div id="gagal" hidden>
+    <p class="lead" id="mesej" role="alert"></p>
+    <p><a class="btn" id="ke-group" href="/kelas">Buka group Geng AI Adiel →</a><button class="btn" id="cuba" type="button">Cuba lagi</button></p>
+  </div>
+
+  <div id="hadiah" hidden>
+    <p class="lead">Kit MULA yang penuh, percuma untuk ahli Geng AI Adiel. Hari ini, buat Langkah 1 sahaja.</p>
+    <div class="kit-isi" id="kit-isi"></div>
+    <div class="kotak">
+      <p><b>Mula sekarang: buat Langkah 1</b></p>
+      <p>Kira-kira 5 minit. Selepas siap, tampal hasil anda dalam bilik 🏆 Hasil Pelajar di group: satu screenshot dan satu ayat. Tutup maklumat peribadi dahulu.</p>
+      <p><a class="btn" href="#langkah-1">Buat Langkah 1 ↑</a></p>
+    </div>
+    <p class="nota">Mahu belajar live dengan Adiel setiap Jumaat? <a href="/geng">Lihat Geng AI Adiel PRO</a>.</p>
+  </div>
+
+  <div class="kaki"><span>© Adiel Zainal</span><a href="/privasi">Privasi</a></div>
+  <!--KAKI-SAH-->
+</main>
+<script src="/kit-isi.js?v=1"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var kod = (new URLSearchParams(location.search).get("g") || "").trim();
+  var RALAT = {
+    kod: "Pautan ini tidak lengkap atau sudah ditukar. Tekan semula pautan hadiah dalam group. Belum jadi ahli? Masuk percuma di bawah.",
+    terlalu_kerap: "Ramai sedang membuka hadiah ini. Tunggu 1 minit, kemudian cuba lagi.",
+    sistem: "Hadiah tidak dapat dibuka sekarang. Cuba lagi sebentar."
+  };
+  function gagal(r) {
+    $("tajuk").textContent = "Hadiah belum dapat dibuka.";
+    $("mesej").textContent = RALAT[r] || RALAT.sistem;
+    $("ke-group").hidden = r !== "kod";
+    $("cuba").hidden = r === "kod";
+    $("tunggu").hidden = true;
+    $("gagal").hidden = false;
+  }
+  function papar(kit) {
+    var isi = $("kit-isi");
+    window.KitIsi.papar(isi, kit);
+    var satu = [].filter.call(isi.querySelectorAll("h2"), function (h) { return /^Langkah 1\b/.test(h.textContent); })[0];
+    (satu || isi).id = "langkah-1";
+    $("tunggu").hidden = true;
+    $("hadiah").hidden = false;
+  }
+  $("cuba").addEventListener("click", function () { location.reload(); });
+  if (!kod) return gagal("kod");
+  fetch("/api/hadiah", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ g: kod }) })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { if (j.ok) papar(j.kit); else gagal(j.ralat); })
+    .catch(function () { gagal("sistem"); });
+})();
+</script>
+</body>
+</html>

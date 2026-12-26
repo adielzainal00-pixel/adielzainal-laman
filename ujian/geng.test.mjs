@@ -36,11 +36,11 @@ function dunia(mula) {
       case "getWebhookInfo": return ok(w.hook || { url: "", pending_update_count: 0 });
       case "setWebhook": w.hook = { url: b.url, allowed_updates: b.allowed_updates, pending_update_count: 0 }; w.rahsia = b.secret_token; return ok(true);
       case "createChatInviteLink": assert.equal(b.creates_join_request, true); return ok({ invite_link: "https://t.me/+minta" });
-      case "getChatMember": return ok({ status: w.ahli.get(b.user_id) || "left" });
+      case "getChatMember": return ok({ status: w.ahli.get(b.user_id) || "left", ...(b.user_id === 99 ? { can_invite_users: true, can_restrict_members: true } : {}) });
       case "getChatMemberCount": return ok(w.ahli.size);
       case "getChatAdministrators": return ok([{ user: { id: 1, is_bot: false } }, { user: { id: 99, is_bot: true } }]);
-      case "approveChatJoinRequest": w.minta.push(["lulus", b.user_id]); await masuk(w, b.user_id, 99); return ok(true);
-      case "declineChatJoinRequest": w.minta.push(["tolak", b.user_id]); return ok(true);
+      case "approveChatJoinRequest": if (!w.tunggu?.has(b.user_id)) return ralat(400, "HIDE_REQUESTER_MISSING"); w.tunggu.delete(b.user_id); w.minta.push(["lulus", b.user_id]); await masuk(w, b.user_id, 99); return ok(true);
+      case "declineChatJoinRequest": w.tunggu?.delete(b.user_id); w.minta.push(["tolak", b.user_id]); return ok(true);
       case "banChatMember": if (["creator", "administrator"].includes(w.ahli.get(b.user_id))) return ralat(400, "can't remove chat owner"); w.ahli.delete(b.user_id); return ok(true);
       default: return ok(true);
     }
@@ -48,7 +48,7 @@ function dunia(mula) {
   w.cron = async (n = 1) => { for (let i = 0; i < n; i++) await G.berkala(env); };
   w.ke = async (s) => { const akhir = myt(s); while (w.t < akhir) { w.t = Math.min(akhir, w.t + 3 * 3600); await w.cron(); } };
   w.tulis = (id, text, nama = "Ali") => G.terima(env, { message: { chat: { id, type: "private" }, from: { id, first_name: nama }, text } });
-  w.minta1 = (id) => G.terima(env, { chat_join_request: { chat: { id: GRUP }, from: { id }, user_chat_id: id } });
+  w.minta1 = (id) => (w.tunggu ??= new Set()).add(id) && G.terima(env, { chat_join_request: { chat: { id: GRUP }, from: { id }, user_chat_id: id } });
   w.bayar = (no, emel, masa, x = {}) => w.pesanan.set(no, { order_number: no, status: 3, is_paid: true, transaction_type: "live", created_at: masa, payer_email: emel, payer_name: x.nama || "Ali", payer_telephone_number: "60123456789", items: [{ item: x.item || "Kit PRO · Geng AI Adiel PRO (1 bulan)", quantity: x.n || 1 }] });
   w.kod = (no) => db.prepare("SELECT kod FROM bayaran WHERE pesanan=?").get(no)?.kod;
   w.a = (id) => db.prepare("SELECT * FROM ahli WHERE tg_id=?").get(id);
@@ -182,4 +182,24 @@ test("40 ahli tamat serentak: semua keluar, dan setiap larian di bawah had Cloud
   w.env.GENG.prepare = (s) => { d++; return pr(s); }; globalThis.fetch = (...a) => { f++; return ft(...a); };
   for (w.t = myt("2027-01-25T09:00:00"); w.t < myt("2027-02-01T12:00:00"); w.t += 600) { d = f = 0; await w.cron(); maks = [Math.max(maks[0], d), Math.max(maks[1], f)]; }
   assert.equal([...w.ahli.keys()].filter((i) => i >= 200).length, 0); assert.equal(w.mesej.filter((m) => m.k >= 200 && /lagi 3 hari/.test(m.teks)).length, 40); assert.ok(maks[0] <= 50 && maks[1] <= 50, "query, fetch: " + maks);
+});
+test("40 ahli tamat serentak: semua keluar, dan setiap larian di bawah had Cloudflare", async () => {
+  const w = await sedia(); for (let i = 0; i < 40; i++) { const id = 200 + i; await G.daftar(w.env, "M" + i, { emel: id + "@x.com", nama: "U" + id, dibayar: w.t, hari: 30 }); await w.minta1(id); await w.tulis(id, "/start " + w.kod("M" + i)); await w.minta1(id); }
+  let d = 0, f = 0, maks = [0, 0]; const pr = w.env.GENG.prepare, ft = globalThis.fetch;
+  w.env.GENG.prepare = (s) => { d++; return pr(s); }; globalThis.fetch = (...a) => { f++; return ft(...a); };
+  for (w.t = myt("2027-01-25T09:00:00"); w.t < myt("2027-02-01T12:00:00"); w.t += 600) { d = f = 0; await w.cron(); maks = [Math.max(maks[0], d), Math.max(maks[1], f)]; }
+  assert.equal([...w.ahli.keys()].filter((i) => i >= 200).length, 0); assert.equal(w.mesej.filter((m) => m.k >= 200 && /lagi 3 hari/.test(m.teks)).length, 40); assert.ok(maks[0] <= 50 && maks[1] <= 50, "query, fetch: " + maks);
+});
+test("/jaga: Adiel pulihkan bot yang tak kenal group; orang lain tak boleh; tak curi group lain", async () => {
+  const w = dunia("2026-12-29T10:00:00"); await w.cron(); const k = () => w.db.prepare("SELECT v FROM tetapan WHERE k='kumpulan'").get()?.v;
+  assert.equal(w.kepada(PEMILIK, /belum kenal group/).length, 1); const asal = globalThis.fetch;
+  globalThis.fetch = async (u, o) => String(u).endsWith("/getChatMember") ? new Response(JSON.stringify({ ok: true, result: { status: "administrator", can_invite_users: true, can_restrict_members: true, user: { id: 99 } } })) : asal(u, o);
+  const kata = (id, dari) => G.terima(w.env, { message: { chat: { id, type: "supergroup", title: "PRO" }, from: { id: dari }, text: "/jaga" } });
+  await kata(-7, 55); assert.equal(k(), undefined); await kata(GRUP, PEMILIK); assert.equal(k(), String(GRUP)); await kata(-7, PEMILIK); assert.equal(k(), String(GRUP));
+});
+test("/hadiah memberi link kepada Adiel sahaja", async () => {
+  const w = await sedia(); await w.tulis(PEMILIK, "/hadiah"); await w.tulis(30, "/hadiah"); assert.equal(w.kepada(PEMILIK, /hadiah-mula\?g=[a-f0-9]{16}/).length, 1); assert.equal(w.kepada(30, /hadiah-mula/).length, 0);
+});
+test("lebih 3 pesanan nampak batal serentak: tiada pas ditutup", async () => {
+  const w = await sedia(); for (let i = 0; i < 4; i++) await aliMasuk(w, 60 + i, "Z" + i, i + "@z.com"); for (const m of w.pesanan.values()) m.status = 9; w.t += 600; await w.cron(2); assert.equal(w.kepada(PEMILIK, /dibatalkan serentak/).length, 1); assert.ok([60, 61, 62, 63].every((i) => w.ahli.has(i)));
 });

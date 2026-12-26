@@ -8,6 +8,8 @@
 // klik dua kali atau pesanan dibatalkan tidak boleh merosakkan tarikh.
 // Rahsia: GENG_BOT_TOKEN (wrangler secret, dimasukkan Adiel). Tiada token = laman kekal guna pautan KV "geng/pro".
 
+import { pautanHadiah } from "./hadiah.js";
+
 const HARI = 86400;
 const TANGGUH = 2 * HARI;          // selepas tamat, sebelum dikeluarkan
 const MYT = 8 * 3600;
@@ -109,8 +111,9 @@ export async function daftar(env, pesanan, b) {
     pesanan, await kodPas(env, pesanan), b.emel || "", b.nama || "", b.tel || "", b.dibayar, b.hari).run();
 }
 
-async function kemasAhli(env, id, nama) {
-  const b = await semua(env, "SELECT * FROM bayaran WHERE tg_id=? ORDER BY dibayar", id);
+// kecuali = pesanan yang sedang dibatalkan. Kiraan ditulis DULU, tanda batal kemudian: terhenti di tengah = larian seterusnya buat semula.
+async function kemasAhli(env, id, nama, kecuali) {
+  const b = (await semua(env, "SELECT * FROM bayaran WHERE tg_id=? ORDER BY dibayar", id)).filter((x) => x.pesanan !== kecuali);
   const tamat = kiraTamat(b), akhir = b.filter((x) => !x.batal && x.emel).pop();
   await q(env, `INSERT INTO ahli (tg_id,nama,emel,tamat) VALUES (?,?,?,?) ON CONFLICT(tg_id) DO UPDATE SET
     nama=CASE WHEN excluded.nama<>'' THEN excluded.nama ELSE ahli.nama END, emel=CASE WHEN excluded.emel<>'' THEN excluded.emel ELSE ahli.emel END,
@@ -123,19 +126,25 @@ const sah = (a) => !!a && a.tamat > 0 && kini() <= a.tamat + TANGGUH;
 
 // Ikat pas pada satu akaun Telegram. Kemas kini bersyarat (tg_id IS NULL) supaya dua orang serentak tak boleh dapat pas yang sama.
 async function tuntut(env, kod, id, nama) {
-  const r = await q(env, "UPDATE bayaran SET tg_id=?, dituntut=? WHERE kod=? AND tg_id IS NULL AND batal=0", id, kini(), kod).run();
+  const dulu = await q(env, "SELECT tg_id FROM bayaran WHERE kod=? AND dituntut IS NULL AND tg_id<>?", kod, id).first();
+  const r = await q(env, "UPDATE bayaran SET tg_id=?, dituntut=? WHERE kod=? AND (tg_id IS NULL OR dituntut IS NULL) AND batal=0", id, kini(), kod).run();
   const b = await q(env, "SELECT * FROM bayaran WHERE kod=?", kod).first();
   if (!b) return { hasil: "tiada" };
   if (b.batal) return { hasil: "batal" };
   if (Number(b.tg_id) !== Number(id)) return { hasil: "dipakai" };
+  if (dulu) {   // pas dipadan ikut e-mel kepada akaun lain, tetapi pemegang link sebenar datang menuntut
+    await kemasAhli(env, dulu.tg_id, "");
+    await lapor(env, `Pas ${b.pesanan} (${b.nama}) dituntut dengan link sebenar, jadi ia berpindah daripada akaun yang dipadan ikut e-mel. Semak dengan /ahli.`);
+  }
   if (b.dari) await q(env, "UPDATE bayaran SET tg_id=?, dituntut=? WHERE dari=? AND tg_id IS NULL", id, kini(), b.dari).run();   // tukar akaun: bawa semua bayaran lama sekali
   return { hasil: "ok", baru: !!(r.meta && r.meta.changes), tamat: await kemasAhli(env, id, nama) };
 }
-// Ahli dah bayar semula tetapi lupa tekan START: padankan ikut e-mel sebelum ingatkan atau keluarkan.
+// Ahli dah bayar semula tetapi lupa tekan START (dituntut kekal NULL = padanan e-mel sahaja, link sebenar masih boleh menuntut): padankan ikut e-mel sebelum ingatkan atau keluarkan.
 async function padanBayaran(env, a) {
+  if ((await kemasAhli(env, a.tg_id, "")) > a.tamat) return true;
   if (!a.emel) return false;
-  const r = await q(env, "UPDATE bayaran SET tg_id=?, dituntut=? WHERE pesanan=(SELECT pesanan FROM bayaran WHERE emel=? AND tg_id IS NULL AND batal=0 AND dari IS NULL AND dibayar>? ORDER BY dibayar LIMIT 1)",
-    a.tg_id, kini(), a.emel, a.tamat - 30 * HARI).run();
+  const r = await q(env, "UPDATE bayaran SET tg_id=?, dituntut=NULL WHERE pesanan=(SELECT pesanan FROM bayaran WHERE emel=? AND tg_id IS NULL AND batal=0 AND dari IS NULL AND dibayar>=(SELECT MIN(dibayar) FROM bayaran WHERE tg_id=? AND batal=0) ORDER BY dibayar LIMIT 1)",
+    a.tg_id, a.emel, a.tg_id).run();
   if (!(r.meta && r.meta.changes)) return false;
   const t = await kemasAhli(env, a.tg_id, "");
   if (t <= a.tamat) return false;
@@ -158,12 +167,16 @@ export async function untukPembeli(env, pesanan, rek) {
   const biasa = async () => ({ pro: true, pautan: (await env.PRODUK.get("geng/pro")) || "" });
   if (!env.GENG || !rek.geng) return biasa();
   try {
-    await daftar(env, pesanan, { ...rek.geng, emel: rek.emel, nama: rek.nama });
+    const segar = kini() - (Number(await ambil(env, "bcl_ok")) || 0) < 3600;
+    await daftar(env, pesanan, { ...rek.geng, dibayar: bilaBayar(rek.geng.dibayar, kini(), segar), emel: rek.emel, nama: rek.nama });
     const [bot, siap] = [await ambil(env, "bot"), await ambil(env, "pautan")];
-    if (!env.GENG_BOT_TOKEN || !bot || !siap) return biasa();
     const b = await q(env, "SELECT * FROM bayaran WHERE pesanan=?", pesanan).first();
+    if (!env.GENG_BOT_TOKEN) return biasa();
+    if (!b.batal && (!bot || (!siap && !b.tg_id))) return { pro: true, pautan: "" };
     if (b.batal) return { pro: true, pas: "batal" };
-    const a = b.tg_id ? await cariAhli(env, b.tg_id) : null, t = a ? a.tamat : kiraTamat([b]);
+    const a = b.tg_id ? await cariAhli(env, b.tg_id) : null;
+    const lama = !a && b.emel ? await semua(env, "SELECT b.* FROM bayaran b JOIN ahli a ON a.tg_id=b.tg_id WHERE a.emel=? AND b.dibayar<=?", b.emel, b.dibayar) : [];
+    const t = a ? a.tamat : kiraTamat([...lama, b]);
     return { pro: true, pas: kini() > t + TANGGUH ? "tamat" : b.tg_id ? "aktif" : "baru", tamat: tarikh(t), pautan: `https://t.me/${bot}?start=${b.kod}` };
   } catch (e) { console.log("geng", e && e.stack || e); return biasa(); }   // pangkalan data bermasalah: pembeli tetap dapat kit
 }
@@ -198,7 +211,22 @@ export async function terima(env, u) {
   const m = u.message;
   if (!m) return;
   if (m.migrate_to_chat_id && String(m.chat.id) === (await ambil(env, "kumpulan"))) return tukarGroup(env, m.migrate_to_chat_id);
+  if (/^\/jaga(@\w+)?$/i.test(String(m.text || "").trim())) return jaga(env, m);
   if (m.chat.type === "private" && m.from && !m.from.is_bot) return peribadi(env, m);
+}
+
+// Kemas kini "bot jadi admin" boleh hilang (contoh bot jadi admin sebelum webhook wujud). Adiel taip /jaga dalam group PRO untuk pulihkan.
+async function jaga(env, m) {
+  if (m.chat.type !== "supergroup" || !m.from || String(m.from.id) !== (await ambil(env, "pemilik"))) return;
+  const g = await ambil(env, "kumpulan");
+  if (g && g !== String(m.chat.id)) {   // tukar hanya kalau group lama memang sudah tiada (contoh ID lama selepas dinaik taraf)
+    const hidup = await tg(env, "getChat", { chat_id: Number(g) }).then(() => true, (e) => e.kod !== 400 && e.kod !== 403);
+    if (hidup) return lapor(env, "Bot PRO masih menjaga group lain, jadi /jaga di sini tidak dibuat.");
+    await letak(env, "kumpulan", "");
+  }
+  const saya = await tg(env, "getMe"), x = await tg(env, "getChatMember", { chat_id: m.chat.id, user_id: saya.id });
+  await letak(env, "pautan", "");
+  return botDitukar(env, { chat: m.chat, from: m.from, new_chat_member: x });
 }
 
 const namaTg = (x) => [x.first_name, x.last_name].filter(Boolean).join(" ").slice(0, 80);
@@ -208,6 +236,10 @@ async function peribadi(env, m) {
   const id = m.from.id, teks = String(m.text || "").trim(), [arah, ...lagi] = teks.split(/\s+/), cmd = arah.toLowerCase().replace(/@.*$/, "");
   const kod = cmd === "/start" ? lagi[0] || "" : "";
   if (kod) {
+    if (String(id) === (await ambil(env, "pemilik"))) {   // Adiel tekan link pelanggan untuk semak: jangan ambil pas orang
+      const b = await q(env, "SELECT * FROM bayaran WHERE kod=?", kod).first();
+      return dm(env, id, b ? `Ujian berjaya ✅ Pas ${b.pesanan} (${b.nama}) sah sehingga ${tarikh(kiraTamat([b]))}. Pas ini TIDAK diikat pada akaun anda.` : TEKS.tiada);
+    }
     const r = /^[a-f0-9]{32}$/.test(kod) ? await tuntut(env, kod, id, namaTg(m.from)) : { hasil: "tiada" };
     if (r.hasil !== "ok") return dm(env, id, TEKS[r.hasil], r.hasil === "tiada" ? butang(B_MASUK_PRO, B_WA) : butang(B_WA));
     const a = await cariAhli(env, id);
@@ -215,8 +247,10 @@ async function peribadi(env, m) {
       if (!a.dalam) await q(env, "UPDATE ahli SET ingat3=tamat, ingat0=tamat, dikeluarkan=? WHERE tg_id=?", kini(), id).run();
       return dm(env, id, TEKS.tamat, butang(B_MASUK_PRO, B_PERCUMA));
     }
-    if (String(id) === (await ambil(env, "pemilik"))) return dm(env, id, `Ujian berjaya ✅ Pembeli akan dapat butang "Masuk group PRO" di sini. Pas sah sehingga ${tarikh(a.tamat)}. Anda pemilik group, jadi tak perlu masuk semula.`);
+    if (a.dalam && !(await masihDalam(env, id))) a.dalam = 0;
     if (a.dalam) return dm(env, id, r.baru ? TEKS.sambung(a.tamat) : TEKS.status(a.tamat), r.baru ? null : butang(B_SAMBUNG));
+    const g = await ambil(env, "kumpulan");
+    if (g) await tg(env, "approveChatJoinRequest", { chat_id: Number(g), user_id: id }).catch(() => {});
     const p = await pautanMasuk(env);
     if (r.baru) await lapor(env, `Pas PRO diaktifkan: ${baris(a)}`);
     return dm(env, id, TEKS.masuk(a.tamat), p ? butang(["Masuk group PRO", p]) : butang(B_WA));
@@ -229,13 +263,29 @@ async function peribadi(env, m) {
   return dm(env, id, TEKS.status(a.tamat), p ? butang(["Masuk group PRO", p], B_SAMBUNG) : butang(B_SAMBUNG));
 }
 
-const BANTU = "Arahan untuk Adiel:\n/ahli : senarai ahli dan tarikh tamat\n/pas NAMA HARI : buat pas percuma, contoh /pas Ruzana 30\n/pindah PESANAN : ahli tukar akaun Telegram\n/batal PESANAN : tutup pas (contoh selepas refund)";
+// Rekod "dalam" boleh ketinggalan kalau kemas kini keluar dan masuk sampai terbalik.
+async function masihDalam(env, id) {
+  const g = await ambil(env, "kumpulan");
+  if (!g) return false;
+  const x = await tg(env, "getChatMember", { chat_id: Number(g), user_id: id }).catch(() => null);
+  if (!x || didalam(x)) return true;
+  await q(env, "UPDATE ahli SET dalam=0 WHERE tg_id=?", id).run();
+  return false;
+}
+
+const BANTU = "Arahan untuk Adiel:\n/ahli : senarai ahli dan tarikh tamat\n/pas NAMA HARI : buat pas percuma, contoh /pas Ruzana 30\n/pindah PESANAN : ahli tukar akaun Telegram\n/batal PESANAN : tutup pas (contoh selepas refund)\n/hadiah : link hadiah Kit MULA untuk group percuma";
 async function pemilik(env, id, cmd, v) {
   if (cmd === "/ahli") {
-    const a = await semua(env, "SELECT * FROM ahli WHERE tamat+?>=? ORDER BY tamat LIMIT 60", TANGGUH, kini());
-    const n = await semua(env, "SELECT nama,pesanan FROM bayaran WHERE tg_id IS NULL AND batal=0 AND dibayar+hari*86400>? LIMIT 20", kini());
-    return dm(env, id, `Ahli PRO aktif: ${a.length}\n${a.map((x) => "• " + baris(x) + (x.dalam ? "" : ", belum masuk group")).join("\n")}` + (n.length ? `\n\nAda pas tapi belum START: ${n.length}\n${n.map((x) => "• " + x.nama + " " + x.pesanan).join("\n")}` : ""));
+    const a = await semua(env, "SELECT * FROM ahli WHERE tamat+?>=? ORDER BY tamat LIMIT 1000", TANGGUH, kini());
+    const n = await semua(env, "SELECT nama,pesanan FROM bayaran WHERE tg_id IS NULL AND batal=0 AND dibayar+hari*86400>? LIMIT 200", kini());
+    const garis = [`Ahli PRO aktif: ${a.length}`, ...a.map((x) => "• " + baris(x) + (x.dalam ? "" : ", belum masuk group")), ...(n.length ? ["", `Ada pas tapi belum START: ${n.length}`, ...n.map((x) => "• " + x.nama + " " + x.pesanan)] : [])];
+    for (let i = 0, t = ""; i <= garis.length; i++) {
+      if (i === garis.length || t.length + garis[i].length > 3500) { if (t) await dm(env, id, t); t = ""; }
+      if (i < garis.length) t += (t ? "\n" : "") + garis[i];
+    }
+    return;
   }
+  if (cmd === "/hadiah") return dm(env, id, "Link hadiah Kit MULA. Sama untuk semua ahli, tampal dalam group percuma:\n\n" + (await pautanHadiah(env)));
   if (cmd === "/pas") {
     const h = /^\d{1,3}$/.test(v[v.length - 1] || "") ? Number(v.pop()) : 30, nama = v.join(" ").slice(0, 60);
     if (!nama || h < 1 || h > 366) return dm(env, id, "Tulis begini: /pas Ruzana 30");
@@ -246,7 +296,10 @@ async function pemilik(env, id, cmd, v) {
   if (cmd === "/pindah" || cmd === "/batal") {
     const b = await q(env, "SELECT * FROM bayaran WHERE pesanan=?", String(v[0] || "").toUpperCase()).first();
     if (!b) return dm(env, id, "Tak jumpa pesanan itu. Tulis begini: " + cmd + " NO-PESANAN");
-    if (cmd === "/batal") await q(env, "UPDATE bayaran SET batal=1 WHERE pesanan=?", b.pesanan).run();
+    if (cmd === "/batal") {
+      if (b.tg_id) await kemasAhli(env, b.tg_id, "", b.pesanan);
+      await q(env, "UPDATE bayaran SET batal=2 WHERE pesanan=?", b.pesanan).run();   // 2 = ditutup Adiel, tidak dibuka semula oleh BCL
+    }
     else await q(env, "UPDATE bayaran SET tg_id=NULL, dituntut=NULL, diberitahu=0, dari=COALESCE(tg_id,dari) WHERE " + (b.tg_id ? "tg_id=?" : "pesanan=?"), b.tg_id || b.pesanan).run();
     if (b.tg_id) { await kemasAhli(env, b.tg_id, ""); await keluarkanTamat(env); }
     return dm(env, id, cmd === "/batal" ? `Pas ${b.pesanan} (${b.nama}) ditutup.` : `Pas ${b.nama} dilepaskan daripada akaun lama. Hantar link ini kepada akaun barunya:\n\nhttps://t.me/${await ambil(env, "bot")}?start=${b.kod}`);
@@ -256,9 +309,15 @@ async function pemilik(env, id, cmd, v) {
 
 async function mintaMasuk(env, r) {
   if (String(r.chat.id) !== (await ambil(env, "kumpulan"))) return;
-  const v = { chat_id: r.chat.id, user_id: r.from.id }, a = await cariAhli(env, r.from.id), boleh = sah(a);
+  const v = { chat_id: r.chat.id, user_id: r.from.id };
+  let a = await cariAhli(env, r.from.id);
+  if (a && !sah(a) && (await padanBayaran(env, a))) a = await cariAhli(env, r.from.id);   // dah bayar semula, lupa START
+  const boleh = sah(a);
   try { await tg(env, boleh ? "approveChatJoinRequest" : "declineChatJoinRequest", v); }
-  catch (e) { if (e.kod !== 400) throw e; }                        // sudah dijawab atau sudah di dalam
+  catch (e) {
+    if (e.kod !== 400) throw e;
+    if (!/already|requester_missing/i.test(e.message)) await lapor(env, `⚠️ Tak dapat jawab permintaan masuk ${boleh ? baris(a) : namaTg(r.from)}: ${e.message}`, "minta-" + r.from.id, HARI);
+  }
   if (!boleh) await dm(env, r.user_chat_id || r.from.id, a ? TEKS.tamat : TEKS.tiada, butang(B_MASUK_PRO, B_PERCUMA, B_WA));
 }
 
@@ -277,22 +336,27 @@ async function ahliBerubah(env, c) {
     a = await cariAhli(env, u.id);
     await lapor(env, `Anda tambah ${namaTg(u)} ke group PRO. Saya beri pas 30 hari, sampai ${tarikh(a.tamat)}. Rujukan: ${p}`);
   }
-  if (sah(a)) { await q(env, "UPDATE ahli SET dalam=1 WHERE tg_id=?", u.id).run(); return; }
+  if (sah(a)) { await q(env, "UPDATE ahli SET dalam=1, dikeluarkan=NULL WHERE tg_id=?", u.id).run(); return; }
   await buang(env, c.chat.id, u.id);
   await dm(env, u.id, TEKS.tiada, butang(B_MASUK_PRO, B_PERCUMA, B_WA));
   await lapor(env, `${namaTg(u)} masuk group PRO tanpa pas, jadi saya keluarkan.`);
 }
 async function buang(env, chat, id) {
-  await tg(env, "banChatMember", { chat_id: Number(chat), user_id: id });
+  await tg(env, "banChatMember", { chat_id: Number(chat), user_id: id, until_date: kini() + 60 });
   await tg(env, "unbanChatMember", { chat_id: Number(chat), user_id: id, only_if_banned: true });   // supaya boleh masuk semula selepas bayar
 }
 
 async function botDitukar(env, c) {
   const g = await ambil(env, "kumpulan"), tuan = String(c.from.id) === (await ambil(env, "pemilik")), x = c.new_chat_member;
   if (c.chat.type === "private") return;
-  if (g && g !== String(c.chat.id)) { if (didalam(x)) await tg(env, "leaveChat", { chat_id: c.chat.id }).catch(() => {}); return; }
-  if (!g && !tuan) { if (didalam(x)) await tg(env, "leaveChat", { chat_id: c.chat.id }).catch(() => {}); return; }
+  if (g && g !== String(c.chat.id)) {
+    if (tuan) { if (didalam(x)) await lapor(env, `Bot PRO sedang menjaga group lain, jadi "${c.chat.title}" tidak dijaga. Kalau ini group PRO yang betul, taip /jaga di situ.`); }
+    else if (didalam(x)) await tg(env, "leaveChat", { chat_id: c.chat.id }).catch(() => {});
+    return;
+  }
+  if (!g && !tuan) { if (didalam(x)) await lapor(env, `Bot PRO ditambah ke "${c.chat.title}" oleh akaun lain, jadi ia keluar.`); if (didalam(x)) await tg(env, "leaveChat", { chat_id: c.chat.id }).catch(() => {}); return; }
   if (x.status !== "administrator") {
+    if (g) await letak(env, "pautan", "");   // link bot mati bila ia hilang kuasa; dibuat semula bila jadi admin
     if (g) await lapor(env, "⚠️ Bot PRO bukan lagi admin dalam group PRO. Pintu tidak dijaga. Jadikan bot admin semula.");
     return;
   }
@@ -315,20 +379,25 @@ export async function berkala(env) {
 
 // Pastikan webhook, nama bot dan menu betul. Token tidak pernah keluar dari Worker.
 async function pasang(env) {
-  const url = LAMAN + "/api/geng/bot", i = await tg(env, "getWebhookInfo");
-  if (i.url !== url || JENIS.some((x) => !(i.allowed_updates || []).includes(x)) || (await ambil(env, "versi")) !== "1") {
+  const url = LAMAN + "/api/geng/bot", i = await tg(env, "getWebhookInfo"), versi = "2-" + (await hmac(env.KUNCI, "geng-versi")).slice(0, 8);   // KUNCI bertukar = pasang semula
+  if (i.url !== url || JENIS.some((x) => !(i.allowed_updates || []).includes(x)) || (await ambil(env, "versi")) !== versi) {
     const saya = await tg(env, "getMe");
     await letak(env, "bot", saya.username);
     await tg(env, "setMyDescription", { description: "Penjaga pintu Geng AI Adiel PRO. Tekan START untuk masuk group atau semak tarikh tamat pas anda." });
     await tg(env, "setMyCommands", { commands: [{ command: "status", description: "Semak tarikh tamat pas PRO" }] });
     const p = await ambil(env, "pemilik");
-    if (p) await tg(env, "setMyCommands", { scope: { type: "chat", chat_id: Number(p) }, commands: [["ahli", "Senarai ahli PRO"], ["pas", "Buat pas: /pas NAMA HARI"], ["pindah", "Ahli tukar akaun"], ["batal", "Tutup pas"], ["status", "Semak pas sendiri"]].map(([command, description]) => ({ command, description })) }).catch(() => {});
+    if (p) await tg(env, "setMyCommands", { scope: { type: "chat", chat_id: Number(p) }, commands: [["ahli", "Senarai ahli PRO"], ["pas", "Buat pas: /pas NAMA HARI"], ["pindah", "Ahli tukar akaun"], ["batal", "Tutup pas"], ["hadiah", "Link hadiah Kit MULA"], ["status", "Semak pas sendiri"]].map(([command, description]) => ({ command, description })) }).catch(() => {});
     await tg(env, "setWebhook", { url, secret_token: await rahsiaHook(env), allowed_updates: JENIS, max_connections: 10 });
-    await letak(env, "versi", "1");
+    await letak(env, "versi", versi);
   }
-  if ((await ambil(env, "kumpulan")) && !(await ambil(env, "pautan"))) await pautanMasuk(env);
-  if (i.pending_update_count > 50) await lapor(env, `⚠️ Bot PRO: ${i.pending_update_count} mesej tersangkut. ${i.last_error_message || ""}`, "webhook", 6 * 3600);
+  if (!(await ambil(env, "kumpulan"))) await lapor(env, "⚠️ Bot PRO belum kenal group PRO, jadi pembeli belum boleh masuk. Taip /jaga dalam group PRO.", "tiada-group", HARI);
+  else if (!(await ambil(env, "pautan"))) await pautanMasuk(env);
+  if (i.pending_update_count > 50 || kini() - (i.last_error_date || 0) < 1200) await lapor(env, `⚠️ Bot PRO: ${i.pending_update_count} mesej tersangkut. ${i.last_error_message || ""}`, "webhook", 6 * 3600);
 }
+
+// BCL hanya beri tarikh pesanan DIBUAT. Pesanan yang dibuat awal tetapi baru dibayar (kita semak setiap 10 minit) dikira dari sekarang,
+// supaya pembeli tidak hilang hari. Lebih 14 hari = pesanan lama yang didaftar semula, guna tarikh asal.
+function bilaBayar(dibuat, t, segar) { const beza = t - dibuat; return segar && beza > HARI / 2 && beza < 14 * HARI ? t : dibuat; }
 
 // Baca pesanan terbaru BCL supaya pembeli yang tutup halaman selepas bayar tetap dapat pas, dan pesanan yang dibatalkan ditutup.
 async function segerakBCL(env) {
@@ -340,23 +409,46 @@ async function segerakBCL(env) {
     return (await r.json()).data;
   };
   const pro = ((await baca("/transactions?per_page=100&page=1")) || []).filter((x) => NAMA_PRO.test(JSON.stringify(x.items || "")));
-  const ada = new Map((await semua(env, "SELECT pesanan,batal,tg_id,nama FROM bayaran")).map((x) => [x.pesanan, x]));
+  const t = kini(), ada = new Map((await semua(env, "SELECT pesanan,batal,tg_id,nama FROM bayaran")).map((x) => [x.pesanan, x]));
+  const nota = new Map((await semua(env, "SELECT k,v FROM tetapan WHERE k LIKE 'tolak:%' OR k LIKE 'ragu:%'")).map((x) => [x.k, Number(x.v)]));
+  const segar = t - (Number(await ambil(env, "bcl_ok")) || 0) < 3600;
+  const kerja = pro.map((x) => ({ no: String(x.order_number || "").toUpperCase(), jaya: x.status === "success" || Number(x.status) === 3 }))
+    .filter(({ no, jaya }) => { const b = ada.get(no); return no && !nota.has("tolak:" + no) && (b ? b.batal !== 2 && jaya !== !b.batal : jaya); });
+  // Pesanan yang sudah hilang daripada 100 terbaru: semak dua pas aktif setiap larian, bergilir.
+  const nampak = new Set(pro.map((x) => String(x.order_number || "").toUpperCase()));
+  const aktif = (await semua(env, "SELECT pesanan FROM bayaran WHERE batal=0 AND pesanan NOT LIKE 'MANUAL-%' AND dibayar+hari*86400>? ORDER BY pesanan", t)).map((x) => x.pesanan).filter((x) => !nampak.has(x));
+  for (let i = 0; i < Math.min(2, aktif.length); i++) kerja.push({ no: aktif[(Math.floor(t / 600) * 2 + i) % aktif.length], ulang: true });
   let baki = LARIAN, habis = true;
-  for (const x of pro) {
-    const no = String(x.order_number || "").toUpperCase(), b = ada.get(no), jaya = x.status === "success" || Number(x.status) === 3;
-    if (!no || (b ? jaya || b.batal : !jaya)) continue;
-    if (baki-- <= 0) { habis = false; continue; }
-    const m = ((await baca("/transactions/" + encodeURIComponent(no))) || {}).main_data;   // sahkan dengan butiran penuh sebelum buka atau tutup
-    if (!m || (m.transaction_type || "live") !== "live") continue;
-    const lunas = (m.is_paid === true || m.is_paid === 1) && Number(m.status) === 3;
-    if (!b && lunas) {
-      const g = dariBCL(m);
-      if (g && g.dibayar + g.hari * HARI > kini() - 30 * HARI) await daftar(env, no, { ...g, emel: String(m.payer_email || "").trim().toLowerCase(), nama: String(m.payer_name || "").trim().slice(0, 80) });
-    } else if (b && !lunas) {
-      await q(env, "UPDATE bayaran SET batal=1 WHERE pesanan=?", no).run();
-      if (b.tg_id) await kemasAhli(env, b.tg_id, "");
-      await lapor(env, `Pesanan ${no} (${b.nama}) dibatalkan di BCL, jadi pas PRO ditutup.`);
+  const tutup = [];
+  for (const { no, ulang } of kerja) {
+    if (baki-- <= 0) { habis = habis && !!ulang; continue; }
+    const b = ada.get(no);
+    let m;
+    try { m = ((await baca("/transactions/" + encodeURIComponent(no))) || {}).main_data; } catch (e) { console.log("BCL butiran", e && e.message); }
+    if (!m) {   // butiran tak dapat dibaca: tahan pembuangan ahli sampai 24 jam, selepas itu jangan biar satu pesanan rosak menghentikan semuanya
+      if (ulang) continue;
+      const mula = nota.get("ragu:" + no) || t;
+      if (!nota.has("ragu:" + no)) await letak(env, "ragu:" + no, t);
+      if (t - mula < HARI) habis = false;
+      await lapor(env, `⚠️ Butiran pesanan ${no} tak dapat dibaca daripada BCL. Semak dalam BCL.`, "ragu-" + no, HARI);
+      continue;
     }
+    const lunas = (m.is_paid === true || m.is_paid === 1) && Number(m.status) === 3, live = (m.transaction_type || "live") === "live", g = dariBCL(m);
+    if (!b) {
+      if (!live || !g || g.dibayar + g.hari * HARI <= t - 30 * HARI) await letak(env, "tolak:" + no, t);   // ujian, bukan PRO atau lama: jangan semak lagi
+      else if (lunas) await daftar(env, no, { ...g, dibayar: bilaBayar(g.dibayar, t, segar), emel: String(m.payer_email || "").trim().toLowerCase(), nama: String(m.payer_name || "").trim().slice(0, 80) });
+    } else if (b.batal && lunas) {
+      await q(env, "UPDATE bayaran SET batal=0 WHERE pesanan=?", no).run();
+      if (b.tg_id) await kemasAhli(env, b.tg_id, "");
+      await lapor(env, `Pesanan ${no} (${b.nama}) dibayar semula di BCL, jadi pas PRO dibuka semula.`);
+    } else if (!b.batal && !lunas) tutup.push(b);
+  }
+  // Lebih 3 pesanan "batal" serentak lebih mungkin bermaksud BCL menukar formatnya: jangan tutup apa-apa, tanya Adiel.
+  if (tutup.length > 3) await lapor(env, `⚠️ BCL kata ${tutup.length} pesanan PRO dibatalkan serentak. Saya tak tutup apa-apa. Semak BCL; guna /batal kalau betul.`, "banyak-batal", HARI / 2);
+  else for (const b of tutup) {
+    if (b.tg_id) await kemasAhli(env, b.tg_id, "", b.pesanan);
+    await q(env, "UPDATE bayaran SET batal=1 WHERE pesanan=?", b.pesanan).run();
+    await lapor(env, `Pesanan ${b.pesanan} (${b.nama}) dibatalkan di BCL, jadi pas PRO ditutup.`);
   }
   if (habis) await letak(env, "bcl_ok", kini());
 }
@@ -380,16 +472,17 @@ async function keluarkanTamat(env) {
   const t = kini(), g = await ambil(env, "kumpulan");
   if (!g) return;
   const bclOk = t - (Number(await ambil(env, "bcl_ok")) || 0) < 3 * 3600;
+  if (!bclOk) await lapor(env, "⚠️ BCL tak dapat dibaca lebih 3 jam. Ahli yang tamat belum dikeluarkan sampai ia pulih.", "bcl-lama", HARI / 2);
   for (const a of await semua(env, "SELECT * FROM ahli WHERE (dikeluarkan IS NULL OR dikeluarkan<tamat) AND (tamat=0 OR (tamat+?<? AND ingat0=tamat AND ingat0_masa+?<?)) LIMIT ?", TANGGUH, t, HARI, t, LARIAN)) {
-    if (a.tamat && (!bclOk || (await padanBayaran(env, a)))) continue;
-    const x = await tg(env, "getChatMember", { chat_id: Number(g), user_id: a.tg_id }).catch((e) => { if (e.kod === 400) return { status: "left" }; throw e; });
+    if (a.tamat ? !bclOk || (await padanBayaran(env, a)) : (await kemasAhli(env, a.tg_id, "")) > 0) continue;
+    const x = await tg(env, "getChatMember", { chat_id: Number(g), user_id: a.tg_id }).catch((e) => { if (e.kod === 400 && /user not found|participant/i.test(e.message)) return { status: "left" }; throw e; });
     if (x.status === "creator" || x.status === "administrator") { await q(env, "UPDATE ahli SET dikeluarkan=? WHERE tg_id=?", t, a.tg_id).run(); continue; }   // Adiel atau admin: jangan sentuh
     try { if (didalam(x)) await buang(env, g, a.tg_id); }
     catch (e) {
       { await lapor(env, `⚠️ Tak dapat keluarkan ${baris(a)}: ${e.message}`, "buang-" + a.tg_id, HARI); continue; }
     }
+    await dm(env, a.tg_id, a.tamat ? TEKS.keluar : TEKS.batal, a.tamat ? butang(B_MASUK_PRO, B_PERCUMA) : butang(B_WA));   // gagal sementara: larian seterusnya hantar semula
     await q(env, "UPDATE ahli SET dalam=0, dikeluarkan=? WHERE tg_id=?", t, a.tg_id).run();
-    await dm(env, a.tg_id, a.tamat ? TEKS.keluar : TEKS.batal, a.tamat ? butang(B_MASUK_PRO, B_PERCUMA) : butang(B_WA));
     await lapor(env, `Keluar dari PRO: ${baris(a)}`);
   }
 }
@@ -430,5 +523,6 @@ async function mingguan(env) {
 async function kemasLama(env) {
   const had = kini() - 365 * HARI;
   await q(env, "DELETE FROM bayaran WHERE dibayar+hari*86400<? AND (tg_id IS NULL OR tg_id IN (SELECT tg_id FROM ahli WHERE tamat<?))", had, had).run();
+  await q(env, "DELETE FROM tetapan WHERE (k LIKE 'lapor:%' OR k LIKE 'ragu:%' OR k LIKE 'tolak:%') AND CAST(v AS INTEGER)<?", kini() - 60 * HARI).run();
   await q(env, "DELETE FROM ahli WHERE tamat<? AND dikeluarkan IS NOT NULL AND dikeluarkan<?", had, had).run();
 }

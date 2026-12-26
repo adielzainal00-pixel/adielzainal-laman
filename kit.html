@@ -130,7 +130,7 @@
 // Geng AI Adiel PRO ganti combo RM20 (Adiel, 26 Dis 2026). id "combo" kekal supaya /combo lama tetap jalan.
 // item 0 = item BCL belum dibuat: butang bayar dikunci. Kit siap pakai RM10 dan kit baru TIDAK termasuk dalam PRO.
 var PRO = { id: "geng", kunci: "PRO", item: 0, harga: 49, tajuk: "Geng AI Adiel PRO",
-  terang: "Kelas live dengan saya setiap Jumaat, 9.00 malam, 30 minit. Termasuk rakaman, nota, group soal jawab dan semua 31 kit asas. Kelas pertama 8 Januari 2027. Kit siap pakai RM10 dibeli asing." };
+  terang: "Beli 31 kit asas satu-satu, RM93. Di sini semuanya RM49, dan anda belajar live dengan saya setiap Jumaat, 9.00 malam. Tersangkut? Tanya dalam group PRO. Terlepas kelas? Rakaman dan nota menunggu anda. Kelas pertama 8 Januari 2027. Kit siap pakai RM10 dibeli asing." };
 var GENG_PERCUMA = "/kelas";
 var BORANG_KIT = "https://sassoneworldwide.bcl.my/form/kit";
 var KIT = [
@@ -213,7 +213,7 @@ var KIT = [
   var asas = KIT.filter(function (x) { return harga(x) === 3; }), siap = KIT.filter(function (x) { return harga(x) !== 3; });
   var baris = function (href, cls, t, s, h) { return '<a class="' + cls + '" href="' + href + '"><span><b>' + t + '</b>' + s + '</span><strong>' + h + '</strong></a>'; };
   document.getElementById("harga-kit").innerHTML =
-    baris("kit?k=geng", "pilihan", "Geng AI Adiel PRO", "Kelas Jumaat dengan Adiel + 31 kit asas", "RM49<small>sebulan</small>") +
+    baris("kit?k=geng", "pilihan", "Geng AI Adiel PRO", "31 kit asas bernilai RM93 + 4 kelas live dengan saya", "RM49<small>sebulan</small>") +
     (siap.length ? baris("#kit-siap", "", "Kit siap pakai", "Fail siap, terus guna", "RM10") : "") +
     baris("#kit-asas", "", "Kit asas", "Pilih satu atau lebih", "RM3");
   var kad = function (x) {
@@ -241,7 +241,7 @@ var KIT = [
       '<label>Nama<input name="nama" autocomplete="name" required maxlength="80"></label>' +
       '<label>E-mel (pautan kit dihantar ke sini)<input name="emel" type="email" autocomplete="email" required maxlength="120"></label>' +
       '<label>No. telefon<input name="tel" type="tel" autocomplete="tel" inputmode="tel" required maxlength="20" placeholder="012-345 6789"></label>' +
-      (!tambahPro ? "" : '<label class="pilih-kit pilih-pro"><input type="checkbox" name="tambah" value="' + esc(PRO.item) + '" data-harga="' + PRO.harga + '" data-pro><span><b>Tambah Geng AI Adiel PRO · RM' + PRO.harga + '</b> Sebulan: 31 kit asas + kelas live setiap Jumaat. Jumlah RM' + (harga(utama) + PRO.harga) + '</span></label>') +
+      (!tambahPro ? "" : '<label class="pilih-kit pilih-pro"><input type="checkbox" name="tambah" value="' + esc(PRO.item) + '" data-harga="' + PRO.harga + '" data-pro><span><b>Geng AI Adiel PRO · RM' + PRO.harga + '</b> 31 kit asas bernilai RM93, semuanya terbuka hari ini. Ditambah 4 kelas live dengan saya sebulan. Jumlah RM' + (harga(utama) + PRO.harga) + '</span></label>') +
       (!lain.length ? "" : '<details class="tambah-kit"><summary>Tambah kit lain</summary>' +
         lain.map(function (x) {
           return '<label class="pilih-kit"><input type="checkbox" name="tambah" value="' + esc(x.item) + '" data-harga="' + harga(x) + '"><span><b>' + esc(x.kunci) + ' · RM' + harga(x) + '</b> ' + esc(x.tajuk) + '</span></label>';
@@ -250,14 +250,14 @@ var KIT = [
       '<button class="butang-kit" type="submit">Bayar RM' + harga(utama) + '</button>' +
       '<p class="cara-bayar">Bayar dengan FPX atau DuitNow QR di BCL.my. ' + (utama === PRO ? "Kit asas dan pautan group PRO" : "Kit") + ' terus dibuka selepas bayar. Bank anda tiada dalam senarai FPX? Pilih DuitNow QR.</p>' +
       (utama === PRO ? '<p class="cara-bayar">Bayar untuk sebulan. Berhenti bila-bila, akses kekal sehingga tempoh tamat. Bayaran tidak dipulangkan. <a href="/geng">Lihat butiran</a></p>'
-        : '<p class="cara-bayar" data-syarat-pro hidden>PRO: bayar untuk sebulan, tiada pulangan wang. Kit RM10 yang lain dibeli asing. <a href="/geng">Lihat butiran</a></p>' +
+        : '<p class="cara-bayar" data-syarat-pro hidden>Bayar untuk sebulan, tiada potongan automatik. Kit asas kekal milik anda walaupun berhenti. Bayaran tidak dipulangkan, dan kit RM10 yang lain dibeli asing. <a href="/geng">Lihat butiran</a></p>' +
           '<p class="cara-bayar">Pembeli ebook: kit ini percuma. <a href="/kit-penuh?k=' + esc(utama.id) + '">Buka dengan no. pesanan</a></p>');
     sasar.appendChild(f);
     // Kit asas RM3 sudah termasuk dalam PRO: tawarkan PRO sebagai ganti, bukan tambahan.
     if (harga(utama) === 3) {
       var tawar = document.createElement("div");
       tawar.className = "harga-kit pro-satu";
-      tawar.innerHTML = baris("kit?k=geng", "", "Masuk Geng AI Adiel PRO", "Semua 31 kit asas, termasuk kit " + esc(utama.kunci) + " ini, dan kelas Jumaat", "RM" + PRO.harga + "<small>sebulan</small>");
+      tawar.innerHTML = baris("kit?k=geng", "", "Geng AI Adiel PRO", "Kit " + esc(utama.kunci) + " dan 30 lagi, bernilai RM93. Ditambah 4 kelas live dengan saya.", "RM" + PRO.harga + "<small>sebulan</small>");
       sasar.insertBefore(tawar, f);
     }
     // Belum mahu beli: group percuma, di bawah butang bayar.

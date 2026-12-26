@@ -46,3 +46,6 @@
 /skill    /kit?k=creator  302
 # Flash sale 12.12 (Pakej Terus Jalan)
 /1212     /#produk    302
+# Coaching 1-to-1 dan Setup Siap ditutup (Adiel, 26 Dis 2026): diganti 4 pakej servis
+/coaching    /pakej    302
+/setup-siap  /pakej    302

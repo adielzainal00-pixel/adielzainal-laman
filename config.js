@@ -166,6 +166,7 @@ window.LAMAN = {
     },
     {
       id: "coaching",
+      aktif: false,                   // ditutup, diganti 4 pakej servis (Adiel 26 Dis 2026); kekal untuk rujukan pembeli lama
       jenis: "1-to-1",
       untuk: "Nak orang pasangkan",
       nama: "Coaching Automasi 1-to-1",
@@ -184,6 +185,7 @@ window.LAMAN = {
     },
     {
       id: "setup",
+      aktif: false,                   // ditutup, diganti 4 pakej servis (Adiel 26 Dis 2026); kekal untuk rujukan pembeli lama
       paparan_grid: false,            // tidak dalam grid produk utama; ada jalur sendiri + halaman /setup-siap
       jenis: "Setup siap",
       nama: "Setup Siap Meta Ads + AI",

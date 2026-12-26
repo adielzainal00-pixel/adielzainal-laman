@@ -80,7 +80,7 @@
   .seterusnya a.utama{background:var(--aksen);color:var(--aksen-ink);border-color:var(--aksen)}
 </style>
 <link rel="stylesheet" href="hero-a.css?v=29">
-<script src="config.js?v=39"></script>
+<script src="config.js?v=42"></script>
 </head>
 <body>
 <header class="hero-a">
@@ -106,7 +106,7 @@
     <p>Halaman web, iklan, video dan AI WhatsApp, disiapkan untuk perniagaan anda. Dari RM497.</p>
     <div class="baris">
       <a class="utama" href="/pakej">Lihat 4 pakej</a>
-      <a id="ke-produk" href="/links#senarai">Ebook &amp; coaching</a>
+      <a id="ke-produk" href="/links#senarai">Ebook</a>
       <a id="ke-wa" href="#" target="_blank" rel="noopener">WhatsApp saya</a>
     </div>
   </section>
@@ -239,7 +239,7 @@ var KIT = [
       '<p class="cara-bayar" data-jimat hidden>Lebih jimat: ' + (tambahCombo ? "tanda Tambah combo di atas, semua 31 kit asas RM20" : '<a href="kit?k=combo">Combo semua 31 kit asas, RM20</a>') + '</p>' +
       '<button class="butang-kit" type="submit">Bayar RM' + harga(utama) + '</button>' +
       '<p class="cara-bayar">Bayar dengan FPX atau DuitNow QR di BCL.my. Kit terus dibuka selepas bayar. Bank anda tiada dalam senarai FPX? Pilih DuitNow QR.</p>' +
-      '<p class="cara-bayar">Pembeli ebook atau coaching: ' + (utama === COMBO ? "semua kit" : "kit ini") + ' percuma. <a href="/kit-penuh' + (utama === COMBO ? "" : "?k=" + esc(utama.id)) + '">Buka dengan no. pesanan</a></p>';
+      '<p class="cara-bayar">Pembeli ebook: ' + (utama === COMBO ? "semua kit" : "kit ini") + ' percuma. <a href="/kit-penuh' + (utama === COMBO ? "" : "?k=" + esc(utama.id)) + '">Buka dengan no. pesanan</a></p>';
     sasar.appendChild(f);
     // Pautan /<keyword> terus buka satu kit asas: tawarkan combo sebelum borang.
     if (COMBO.item && harga(utama) === 3) {

@@ -21,5 +21,8 @@ Pembeli dapat fail hanya selepas Worker sahkan pesanan dengan API BCL, melalui p
 
 Kemas kini fail produk: `bash alat/terbit_produk.sh` (perlu sumber ebook tempatan dan wrangler log masuk), kemudian PR untuk `worker/produk.json`.
 
+## Hadiah Kit MULA (group percuma)
+`/hadiah-mula?g=<kod>` membuka Kit MULA penuh tanpa bayaran, untuk ahli group Geng AI Adiel. Kod dikira daripada `KUNCI` (`worker/hadiah.js`), tidak disimpan dalam repo. Cara ambil pautan dan cara menutupnya ditulis di atas fail itu.
+
 ## Rahsia
 Hanya dalam Cloudflare (`wrangler secret put`): `KUNCI` (tandatangan pautan), `BCL_TOKEN` (API BCL, Read sahaja). `.dev.vars` tempatan di-gitignore. Secret scanning dan push protection GitHub dihidupkan.

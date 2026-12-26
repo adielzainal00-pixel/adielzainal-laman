@@ -235,6 +235,7 @@ window.LAMAN = {
     whatsapp: "601128209209",          // soalan dan langkah selepas bayar
     // bayar: { pautan: borang BCL, harga: harga dalam borang itu }. Butang Bayar keluar hanya bila harga borang SAMA dengan harga di laman
     // (cth. promosi tamat: kemas kini borang BCL dan nombor ini, sementara itu butang jadi "Tempah di WhatsApp").
+    bonus_semua: "Bonus: 1 bulan Geng AI Adiel PRO",   // setiap pakej, sekali sahaja (Adiel 26 Dis 2026)
     senarai: [
       {
         id: "silver", nama: "Silver", tajuk: "Online Dalam 72 Jam", tangga: "Dijumpai",
@@ -313,7 +314,9 @@ window.LAMAN = {
       ["AI ambil pesanan atau temujanji", "", "", "", true],
       ["Mesej susulan automatik", "", "", "", true],
       ["Bayaran online", "", "", "", true],
-      ["1 jam bersama Adiel", "", "", "", true]
+      ["1 jam bersama Adiel", "", "", "", true],
+      ["Bonus"],
+      ["Geng AI Adiel PRO", "1 bulan", "1 bulan", "1 bulan", "1 bulan"]
     ]
   },
 

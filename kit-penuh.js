@@ -25,7 +25,7 @@
   if (/^[A-Za-z0-9][A-Za-z0-9_-]{2,40}$/.test(pq)) f.pesanan.value = pq.toUpperCase();
   if (eq.indexOf("@") > 0) f.emel.value = eq;
 
-  function el(tag, cls, teks) { var e = document.createElement(tag); if (cls) e.className = cls; if (teks != null) e.textContent = teks; return e; }
+  var el = window.KitIsi.el, paparSatu = function (k) { window.KitIsi.papar(isi, k); };   // kit-isi.js
 
   function papar(j) {
     isi.textContent = "";
@@ -65,37 +65,6 @@
     var a = el("a", "btn", T[2]); a.href = T[3]; a.target = "_blank"; a.rel = "noopener"; w.appendChild(a);
     if (g.pas === "baru") w.appendChild(el("p", "nota", "Guna akaun Telegram anda sendiri. Satu bayaran untuk satu akaun."));
     isi.appendChild(w);
-  }
-
-  function paparSatu(k) {
-    if (k.tajuk) isi.appendChild(el("h2", "", k.tajuk));
-    if (k.ringkas) isi.appendChild(el("p", "lead", k.ringkas));
-    (k.bahagian || []).forEach(function (b) {
-      if (b.tajuk) isi.appendChild(el("h2", "", b.tajuk));
-      if (b.teks) isi.appendChild(el("p", "", b.teks));
-      if (b.langkah && b.langkah.length) {
-        var ol = el("ol", "langkah");
-        b.langkah.forEach(function (x) { ol.appendChild(el("li", "", x)); });
-        isi.appendChild(ol);
-      }
-      if (b.kod) {
-        isi.appendChild(el("pre", "", b.kod));
-        var s = el("button", "salin", b.salinLabel || "Salin");
-        s.type = "button";
-        s.addEventListener("click", function () {
-          (navigator.clipboard ? navigator.clipboard.writeText(b.kod) : Promise.reject()).then(
-            function () { s.textContent = "Disalin ✓"; }, function () { s.textContent = "Salin manual dari kotak atas"; });
-        });
-        isi.appendChild(s);
-      }
-      if (b.tip) isi.appendChild(el("p", "nota", "💡 " + b.tip));
-      (b.pautan || []).forEach(function (p) {
-        if (!/^https:\/\//.test(p.url || "")) return;
-        var a = el("a", "btn", (p.label || p.url) + " →");
-        a.href = p.url; a.target = "_blank"; a.rel = "noopener";
-        var w = el("p", ""); w.appendChild(a); isi.appendChild(w);
-      });
-    });
   }
 
   var cubaan = 0, jadual = 0;

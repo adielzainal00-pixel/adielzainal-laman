@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@8..144,400;8..144,500;8..144,600;8..144,800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="cahaya.css?v=8">
-<script src="config.js?v=42"></script>
+<script src="config.js?v=43"></script>
 <!-- Halaman servis (dipautkan dari WhatsApp dan iklan): jangan tambah pautan ke jualan ebook atau senarai produk digital. -->
 <style>
   body{overflow-x:clip} /* hidden dalam cahaya.css mematikan position:sticky */
@@ -49,6 +49,7 @@
   .kad4 .hadiah-h{display:block;font-size:13px;font-weight:600;color:#137333;margin-bottom:3px}.kad4 .utama .hadiah-h{color:#81C995}
   .kad4 .utama .hadiah{background:rgba(255,255,255,.12)}
   .kad4 .produk:not(.utama) .harga small,.kad4 .produk:not(.utama) .jenis{color:#4A4A55}
+  .kad4 .bonus4{font-size:14px;font-weight:600;line-height:1.45;color:#81C995;margin-bottom:12px}
   .luar{max-width:820px;margin:26px auto 0;text-align:center;font-size:15px;color:var(--teks2)}
 
   /* jadual banding */
@@ -233,6 +234,7 @@
       '<p class="jenis">' + esc(p.nama) + "</p><h3>" + esc(p.tajuk) + "</h3>" +
       '<p class="hasil4">' + esc(p.hasil) + "</p>" +
       '<p class="harga"><span class="nilai">' + rm(kini(p)) + "</span>" + potong(p) + "<small>bulan pertama, kemudian " + rm(p.sambung)+"</small></p>" +
+      (P.bonus_semua ? '<p class="bonus4">' + esc(P.bonus_semua) + "</p>" : "") +
       '<div class="bawah"><button type="button" class="btn-buka" aria-haspopup="dialog">Lihat isi pakej</button>' + butang(p) + "</div></article>";
   }).join("");
 
@@ -251,7 +253,7 @@
       return '<div class="tutup"><button type="button" aria-label="Tutup"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>' +
         '<div class="dlm"><div class="kiri"><div class="tempat"></div><p class="jenis">' + esc(p.nama) + '</p><h3 id="buka-tajuk" tabindex="-1" autofocus>' + esc(p.tajuk) + '</h3><p class="hasil4">' + esc(p.hasil) + "</p>" +
         '<p class="harga"><span class="nilai">' + rm(kini(p)) + "</span>" + potong(p) + "<small>bulan pertama, kemudian " + rm(p.sambung) + "</small></p></div>" +
-        '<div class="isi"><h4>' + (n ? "Yang ditambah dalam " + esc(p.nama) : "Yang anda dapat") + "</h4>" + senarai(p.isi) + bawah +
+        '<div class="isi"><h4>' + (n ? "Yang ditambah dalam " + esc(p.nama) : "Yang anda dapat") + "</h4>" + senarai(p.isi.concat(P.bonus_semua || [])) + bawah +
         '<p class="hadiah"><span class="hadiah-h">Percuma (harga biasa ' + rm(p.bonus.nilai) + ")</span><b>" + esc(p.bonus.tajuk) + "</b><br>" + esc(p.bonus.teks) + '</p><p class="nota">Bajet iklan berasingan: mula RM20 sehari, dibayar terus kepada Meta.</p></div>' +
         '<div class="beli">' + butang(p) + '<p class="nota">Batal sebelum kerja bermula: wang dipulangkan penuh. <a href="/terma#pakej">Terma</a></p></div></div>';
     };

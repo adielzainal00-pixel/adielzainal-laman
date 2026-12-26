@@ -59,8 +59,18 @@
   .harga-kit .pilihan{background:linear-gradient(135deg,rgba(56,189,248,.12),rgba(99,102,241,.14));border-color:rgba(99,102,241,.35)}
   .bahagian-kit{margin:22px 0 10px;font-size:1.15rem;text-align:left}
   .satu #harga-kit,.satu .bahagian-kit{display:none}
-  .combo-satu{margin:16px 0}.combo-satu a{background:#fff}
-  .beli-kit .pilih-combo{background:#fff;border:1px solid rgba(99,102,241,.35);border-radius:14px;padding:12px 14px}
+  /* Geng AI Adiel PRO: hitam dan emas, sama seperti kad ahli di /geng */
+  .pro-satu{margin:16px 0}
+  .harga-kit a.pro{background:#121215;border:1.5px solid #D9B25A;color:#F5F5F7}
+  .harga-kit a.pro b{color:#F5F5F7}.harga-kit a.pro span{color:#C9C9D0}.harga-kit a.pro strong{color:#E9C672;text-align:right;line-height:1.15}
+  .harga-kit strong small{display:block;font-size:.72rem;font-weight:400}
+  .beli-kit .pilih-pro{background:#121215;border:1.5px solid #D9B25A;border-radius:16px;padding:14px;color:#C9C9D0;line-height:1.45}
+  .pilih-pro>span{flex:1}.pilih-pro .pro-atas{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:3px}
+  .pilih-pro b{color:#F5F5F7;font-size:1rem;letter-spacing:0}.pilih-pro strong{color:#E9C672;font-size:1rem;white-space:nowrap}
+  .pilih-pro input{accent-color:#D9B25A}
+  .kad-pro{display:block;width:100%;max-width:300px;height:auto;margin:-14px auto -6px}
+  .masuk-percuma{margin:14px 0 0}.masuk-percuma a{background:#fff;border:1px solid rgba(99,102,241,.35)}.masuk-percuma strong{color:#4338CA;font-size:1.05rem}
+  .satu main>.masuk-percuma{display:none}
   .cari-kit{display:grid;gap:6px;text-align:left;font-size:.9rem;font-weight:500;margin:0 0 14px}
   .cari-kit input{padding:13px 18px;font:inherit;font-size:16px;font-weight:400;border:1px solid #8E918F;border-radius:99px;background:#fff;color:inherit;width:100%;box-sizing:border-box}
   .cari-tiada{margin:0}.cari-tiada:not(:empty){margin:0 0 14px}
@@ -87,7 +97,7 @@
   <img class="foto" src="aset/pantai-penuh-1600.webp" srcset="aset/pantai-potret.webp 760w, aset/pantai-penuh-1600.webp 1600w" sizes="(max-width: 488px) 86vw, 420px" alt="Adiel Zainal di pantai" width="1180" height="1405" fetchpriority="high">
   <div class="kabus" aria-hidden="true"></div>
   <nav aria-label="Utama"><a class="jenama" href="index.html">Adiel Zainal</a><div class="menu"><a href="/pakej">Pakej</a><a href="index.html#sistem">Automasi</a></div></nav>
-  <a class="lencana" href="#harga-kit">Semua 31 kit asas, RM20 ↓</a>
+  <a class="lencana" href="#harga-kit">Pilih kit atau masuk Geng ↓</a>
   <div class="pil"><p><span>Salam Kejayaan 😊</span><br>Kit anda, dari RM3</p><span class="tanda" aria-hidden="true"><i></i></span></div>
   <div class="peranan"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 8v10H8"/></svg>Kit<br>dari Threads</div>
   <h1 class="nama" id="nama">Adiel Zainal</h1>
@@ -100,6 +110,8 @@
   <p class="cari-tiada" id="cari-tiada" role="status"></p>
   <div class="senarai" id="senarai"></div>
   <p class="lain-kit"><a href="kit" style="color:var(--pudar)">Lihat semua kit →</a></p>
+
+  <div class="harga-kit masuk-percuma"><a href="/kelas" target="_blank" rel="noopener"><span><b>Belum mahu beli?</b>Masuk Geng AI Adiel di Telegram. Satu prompt siap guna setiap Selasa.</span><strong>Percuma</strong></a></div>
 
   <section class="seterusnya" aria-label="Langkah seterusnya">
     <h2>Nak saya siapkan untuk anda?</h2>
@@ -119,9 +131,12 @@
 /* SENARAI KIT (awam): tajuk dan ringkasan sahaja. Isi penuh setiap kit dalam KV PRODUK kit/<id>.json
    (sumber: repo peribadi Agensi-ai, kit-berbayar/<id>.json; muat naik dengan alat/terbit_kit.sh).
    Kit baru (siap pakai): tambah item "Kit <KUNCI>" RM10 dalam borang BCL 23113 (slug kit), salin ID item ke medan item, dan letak harga: 10.
-   Tanpa medan harga = kit asas RM3. COMBO.item = 0 bermaksud belum dijual (kad combo tidak dipapar). */
-var COMBO = { id: "combo", kunci: "COMBO", item: 57569, harga: 20, tajuk: "Combo: semua kit asas sekali gus",
-  terang: "Satu bayaran, semua 31 kit asas terbuka terus. Kit siap pakai RM10 tidak termasuk." };
+   Tanpa medan harga = kit asas RM3. PRO.item = 0 bermaksud belum dijual. */
+// Geng AI Adiel PRO ganti combo RM20 (Adiel, 26 Dis 2026). id "combo" kekal supaya /combo lama tetap jalan.
+// item 0 = item BCL belum dibuat: butang bayar dikunci. Kit siap pakai RM10 dan kit baru TIDAK termasuk dalam PRO.
+var PRO = { id: "geng", kunci: "PRO", item: 0, harga: 49, tajuk: "Geng AI Adiel PRO",
+  terang: "Kelas live dengan saya setiap Jumaat, 9.00 malam, 30 minit. Termasuk rakaman, nota, group soal jawab dan semua 31 kit asas. Kelas pertama 8 Januari 2027. Kit siap pakai RM10 dibeli asing." };
+var GENG_PERCUMA = "/kelas";
 var BORANG_KIT = "https://sassoneworldwide.bcl.my/form/kit";
 var KIT = [
   { id: "bijak", kunci: "BIJAK", item: 57979, harga: 10, tajuk: "7 cara bijak guna AI: 7 skill siap pasang",
@@ -196,74 +211,81 @@ var KIT = [
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var k = "";
   try { k = (new URLSearchParams(location.search).get("k") || location.hash.slice(1) || "").toLowerCase(); } catch (e) {}
+  if (k === "combo") k = "geng";
   try { sessionStorage.setItem("dari", "Threads"); } catch (e) {}
   // Senarai: setiap kad ke skrin satu kit (kit?k=<id>), sama macam pautan /<keyword>.
   var harga = function (x) { return x.harga || 3; };
   var asas = KIT.filter(function (x) { return harga(x) === 3; }), siap = KIT.filter(function (x) { return harga(x) !== 3; });
   var baris = function (href, cls, t, s, h) { return '<a class="' + cls + '" href="' + href + '"><span><b>' + t + '</b>' + s + '</span><strong>' + h + '</strong></a>'; };
   document.getElementById("harga-kit").innerHTML =
-    (COMBO.item ? baris("kit?k=combo", "pilihan", "Combo semua kit asas", "31 kit, terbuka terus selepas bayar", "RM20") : "") +
+    baris("kit?k=geng", "pilihan pro", "Geng AI Adiel PRO", "Kelas Jumaat dengan Adiel + 31 kit asas", "RM49<small>sebulan</small>") +
     (siap.length ? baris("#kit-siap", "", "Kit siap pakai", "Fail siap, terus guna", "RM10") : "") +
     baris("#kit-asas", "", "Kit asas", "Pilih satu atau lebih", "RM3");
   var kad = function (x) {
-    return '<article class="kad-kit' + (x.id === k ? " sasar" : "") + '" id="' + esc(x.id) + '">' +
+    return '<article class="kad-kit' + (x.id === k ? " sasar" : "") + '" id="' + esc(x.id) + '">' + (x === PRO ? '<img class="kad-pro" src="aset/kad-gengpro.webp" width="560" height="400" alt="">' : "") +
       '<span class="kunci">' + esc(x.kunci) + '</span><h2>' + esc(x.tajuk) + '</h2><p>' + esc(x.terang) + '</p>' +
-      '<a class="butang-kit buka-beli" href="kit?k=' + esc(x.id) + '">Dapatkan ' + (x === COMBO ? "combo" : "kit") + ' · RM' + harga(x) + ' →</a></article>';
+      '<a class="butang-kit buka-beli" href="kit?k=' + esc(x.id) + '">' + (x === PRO ? "Masuk PRO" : "Dapatkan kit") + ' · RM' + harga(x) + ' →</a></article>';
   };
   document.getElementById("senarai").innerHTML =
-    (COMBO.item && k === "combo" ? kad(COMBO) : "") +
+    (k === "geng" ? kad(PRO) : "") +
     (siap.length ? '<h2 class="bahagian-kit" id="kit-siap">Kit siap pakai · RM10</h2>' + siap.map(kad).join("") : "") +
     '<h2 class="bahagian-kit" id="kit-asas">Kit asas · RM3</h2>' + asas.map(kad).join("");
   var simpan = {};
   try { simpan = JSON.parse(localStorage.getItem("pembeli_kit") || "{}"); } catch (e) {}
   // Datang dari /<keyword>: satu skrin untuk kit itu, borang terus terbuka dan terisi, boleh tambah kit lain.
   var utama = null;
-  KIT.concat(COMBO.item ? [COMBO] : []).forEach(function (x) { if (x.id === k) utama = x; });
+  KIT.concat([PRO]).forEach(function (x) { if (x.id === k) utama = x; });
   if (utama) {
     document.body.classList.add("satu");
     var sasar = document.getElementById(utama.id);
-    var lain = (utama === COMBO ? siap : KIT).filter(function (x) { return x.id !== utama.id; });
-    var tambahCombo = COMBO.item && utama !== COMBO && harga(utama) !== 3;   // kit siap pakai RM10
+    var lain = (utama === PRO ? siap : KIT).filter(function (x) { return x.id !== utama.id; });
+    var tambahPro = utama !== PRO && harga(utama) !== 3;   // kit siap pakai RM10
     var f = document.createElement("form");
     f.className = "beli-kit";
     f.innerHTML =
       '<label>Nama<input name="nama" autocomplete="name" required maxlength="80"></label>' +
       '<label>E-mel (pautan kit dihantar ke sini)<input name="emel" type="email" autocomplete="email" required maxlength="120"></label>' +
       '<label>No. telefon<input name="tel" type="tel" autocomplete="tel" inputmode="tel" required maxlength="20" placeholder="012-345 6789"></label>' +
-      (!tambahCombo ? "" : '<label class="pilih-kit pilih-combo"><input type="checkbox" name="tambah" value="' + esc(COMBO.item) + '" data-harga="' + COMBO.harga + '" data-combo><span><b>Tambah combo · RM' + COMBO.harga + '</b> Semua 31 kit asas sekali. Jumlah RM' + (harga(utama) + COMBO.harga) + '</span></label>') +
+      (!tambahPro ? "" : '<label class="pilih-kit pilih-pro"><input type="checkbox" name="tambah" value="' + esc(PRO.item) + '" data-harga="' + PRO.harga + '" data-pro><span><span class="pro-atas"><b>Geng AI Adiel PRO</b><strong>+RM' + PRO.harga + '</strong></span>Kelas live dengan saya setiap Jumaat + 31 kit asas. Sebulan, tiada potongan automatik.</span></label>') +
       (!lain.length ? "" : '<details class="tambah-kit"><summary>Tambah kit lain</summary>' +
         lain.map(function (x) {
           return '<label class="pilih-kit"><input type="checkbox" name="tambah" value="' + esc(x.item) + '" data-harga="' + harga(x) + '"><span><b>' + esc(x.kunci) + ' · RM' + harga(x) + '</b> ' + esc(x.tajuk) + '</span></label>';
         }).join("") +
       '</details>') +
-      '<p class="cara-bayar" data-jimat hidden>Lebih jimat: ' + (tambahCombo ? "tanda Tambah combo di atas, semua 31 kit asas RM20" : '<a href="kit?k=combo">Combo semua 31 kit asas, RM20</a>') + '</p>' +
       '<button class="butang-kit" type="submit">Bayar RM' + harga(utama) + '</button>' +
-      '<p class="cara-bayar">Bayar dengan FPX atau DuitNow QR di BCL.my. Kit terus dibuka selepas bayar. Bank anda tiada dalam senarai FPX? Pilih DuitNow QR.</p>' +
-      '<p class="cara-bayar">Pembeli ebook: ' + (utama === COMBO ? "semua kit" : "kit ini") + ' percuma. <a href="/kit-penuh' + (utama === COMBO ? "" : "?k=" + esc(utama.id)) + '">Buka dengan no. pesanan</a></p>';
+      '<p class="cara-bayar">Bayar dengan FPX atau DuitNow QR di BCL.my. ' + (utama === PRO ? "Kit asas dan pautan group PRO" : "Kit") + ' terus dibuka selepas bayar. Bank anda tiada dalam senarai FPX? Pilih DuitNow QR.</p>' +
+      (utama === PRO ? '<p class="cara-bayar">Bayar untuk sebulan. Berhenti bila-bila, akses kekal sehingga tempoh tamat. Bayaran tidak dipulangkan. <a href="/geng">Lihat butiran</a></p>'
+        : '<p class="cara-bayar">Pembeli ebook: kit ini percuma. <a href="/kit-penuh?k=' + esc(utama.id) + '">Buka dengan no. pesanan</a></p>');
     sasar.appendChild(f);
-    // Pautan /<keyword> terus buka satu kit asas: tawarkan combo sebelum borang.
-    if (COMBO.item && harga(utama) === 3) {
+    // Kit asas RM3 sudah termasuk dalam PRO: tawarkan PRO sebagai ganti, bukan tambahan.
+    if (harga(utama) === 3) {
       var tawar = document.createElement("div");
-      tawar.className = "harga-kit combo-satu";
-      tawar.innerHTML = baris("kit?k=combo", "", "Ambil semua 31 kit asas", "Termasuk kit " + esc(utama.kunci) + " ini", "RM" + COMBO.harga);
+      tawar.className = "harga-kit pro-satu";
+      tawar.innerHTML = baris("kit?k=geng", "pro", "Geng AI Adiel PRO", "Termasuk kit " + esc(utama.kunci) + " ini, 30 kit asas lain dan kelas Jumaat", "RM" + PRO.harga + "<small>sebulan</small>");
       sasar.insertBefore(tawar, f);
     }
+    // Belum mahu beli: group percuma, di bawah butang bayar.
+    var masuk = document.createElement("div");
+    masuk.className = "harga-kit masuk-percuma";
+    masuk.innerHTML = baris(GENG_PERCUMA, "", "Belum mahu beli?", "Masuk Geng AI Adiel di Telegram. Satu prompt siap guna setiap Selasa.", "Percuma");
+    masuk.querySelector("a").target = "_blank"; masuk.querySelector("a").rel = "noopener";
+    sasar.appendChild(masuk);
     var bayar = f.querySelector("button[type=submit]");
     if (simpan.nama) f.nama.value = simpan.nama;
     if (simpan.emel) f.emel.value = simpan.emel;
     if (simpan.tel) f.tel.value = simpan.tel;
     f.addEventListener("change", function () {
-      // Combo ditanda: kit asas sudah termasuk, jadi jangan caj dua kali.
-      var c0 = f.querySelector("[data-combo]"), adaCombo = !!(c0 && c0.checked);
-      Array.prototype.forEach.call(f.querySelectorAll('input[name=tambah][data-harga="3"]'), function (c) { if (adaCombo) c.checked = false; c.disabled = adaCombo; });
-      var jumlah = harga(utama), jumlahAsas = utama !== COMBO && harga(utama) === 3 ? 3 : 0;
-      Array.prototype.forEach.call(f.querySelectorAll("input[name=tambah]:checked"), function (c) { var h = Number(c.dataset.harga); jumlah += h; if (h === 3) jumlahAsas += 3; });
+      // PRO ditanda: kit asas sudah termasuk, jadi jangan caj dua kali.
+      var p0 = f.querySelector("[data-pro]"), adaPro = !!(p0 && p0.checked), jumlah = harga(utama);
+      Array.prototype.forEach.call(f.querySelectorAll('input[name=tambah][data-harga="3"]'), function (c) { if (adaPro) c.checked = false; c.disabled = adaPro; });
+      Array.prototype.forEach.call(f.querySelectorAll("input[name=tambah]:checked"), function (c) { jumlah += Number(c.dataset.harga); });
       bayar.textContent = "Bayar RM" + jumlah;
-      f.querySelector("[data-jimat]").hidden = !(COMBO.item && jumlahAsas > COMBO.harga);
     });
     f.addEventListener("submit", function (ev) {
       ev.preventDefault();
       if (!f.reportValidity()) return;
+      var p1 = f.querySelector("[data-pro]");
+      if (!PRO.item && (utama === PRO || (p1 && p1.checked))) { bayar.textContent = "PRO dibuka 30 Disember"; return; }
       var nama = f.nama.value.trim(), emel = f.emel.value.trim(), tel = f.tel.value.replace(/\D/g, "");
       if (tel.charAt(0) === "0") tel = "6" + tel;
       else if (tel.indexOf("60") !== 0) tel = "60" + tel;
@@ -274,7 +296,7 @@ var KIT = [
       q.set("name", nama); q.set("email", emel); q.set("phone", tel);
       location.href = BORANG_KIT + "?" + q.toString();
     });
-    document.title = "Kit " + utama.kunci + " · RM" + harga(utama) + " | Adiel Zainal";
+    document.title = (utama === PRO ? PRO.tajuk : "Kit " + utama.kunci) + " · RM" + harga(utama) + " | Adiel Zainal";
     window.scrollTo(0, 0);
   }
   var cari = document.getElementById("cari-kit"), tiada = document.getElementById("cari-tiada");

@@ -58,7 +58,8 @@
   .harga-kit strong{font-size:1.25rem;white-space:nowrap}
   .harga-kit .pilihan{background:linear-gradient(135deg,rgba(56,189,248,.12),rgba(99,102,241,.14));border-color:rgba(99,102,241,.35)}
   .bahagian-kit{margin:22px 0 10px;font-size:1.15rem;text-align:left}
-  .satu .harga-kit,.satu .bahagian-kit{display:none}
+  .satu #harga-kit,.satu .bahagian-kit{display:none}
+  .combo-satu{margin:16px 0}.combo-satu a{background:#fff}
   .cari-kit{display:grid;gap:6px;text-align:left;font-size:.9rem;font-weight:500;margin:0 0 14px}
   .cari-kit input{padding:13px 18px;font:inherit;font-size:16px;font-weight:400;border:1px solid #8E918F;border-radius:99px;background:#fff;color:inherit;width:100%;box-sizing:border-box}
   .cari-tiada{margin:0}.cari-tiada:not(:empty){margin:0 0 14px}
@@ -85,7 +86,7 @@
   <img class="foto" src="aset/pantai-penuh-1600.webp" srcset="aset/pantai-potret.webp 760w, aset/pantai-penuh-1600.webp 1600w" sizes="(max-width: 488px) 86vw, 420px" alt="Adiel Zainal di pantai" width="1180" height="1405" fetchpriority="high">
   <div class="kabus" aria-hidden="true"></div>
   <nav aria-label="Utama"><a class="jenama" href="index.html">Adiel Zainal</a><div class="menu"><a href="/pakej">Pakej</a><a href="index.html#sistem">Automasi</a></div></nav>
-  <a class="lencana" href="#senarai">Kit anda ada di bawah, skrol ↓</a>
+  <a class="lencana" href="#harga-kit">Semua 31 kit asas, RM20 ↓</a>
   <div class="pil"><p><span>Salam Kejayaan 😊</span><br>Kit anda, dari RM3</p><span class="tanda" aria-hidden="true"><i></i></span></div>
   <div class="peranan"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 8v10H8"/></svg>Kit<br>dari Threads</div>
   <h1 class="nama" id="nama">Adiel Zainal</h1>
@@ -235,6 +236,15 @@ var KIT = [
       '<p class="cara-bayar">Bayar dengan FPX atau DuitNow QR di BCL.my. Kit terus dibuka selepas bayar. Bank anda tiada dalam senarai FPX? Pilih DuitNow QR.</p>' +
       '<p class="cara-bayar">Pembeli ebook atau coaching: ' + (utama === COMBO ? "semua kit" : "kit ini") + ' percuma. <a href="/kit-penuh' + (utama === COMBO ? "" : "?k=" + esc(utama.id)) + '">Buka dengan no. pesanan</a></p>';
     sasar.appendChild(f);
+    // Pautan /<keyword> terus buka satu kit: tunjuk juga combo. Kit asas = sebelum borang; kit RM10 = selepas borang (combo tidak termasuk kit RM10).
+    if (COMBO.item && utama !== COMBO) {
+      var tawar = document.createElement("div");
+      tawar.className = "harga-kit combo-satu";
+      tawar.innerHTML = harga(utama) === 3
+        ? baris("kit?k=combo", "", "Ambil semua 31 kit asas", "Termasuk kit " + esc(utama.kunci) + " ini", "RM" + COMBO.harga)
+        : baris("kit?k=combo", "", "Combo semua 31 kit asas", "Kit " + esc(utama.kunci) + " ini dibeli berasingan", "RM" + COMBO.harga);
+      sasar.insertBefore(tawar, harga(utama) === 3 ? f : null);
+    }
     var bayar = f.querySelector("button[type=submit]");
     if (simpan.nama) f.nama.value = simpan.nama;
     if (simpan.emel) f.emel.value = simpan.emel;

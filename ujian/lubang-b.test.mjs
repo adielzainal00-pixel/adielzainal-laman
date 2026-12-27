@@ -60,12 +60,12 @@ async function masuk(w, id, oleh, dulu = "left") {
   w.ahli.set(id, "member");
   await G.terima(w.env, { chat_member: { chat: { id: GRUP }, from: { id: oleh }, old_chat_member: { status: dulu, user: { id } }, new_chat_member: { status: "member", user: { id, first_name: "U" + id } } } });
 }
-async function sedia(mula = "2026-12-29T10:00:00") {
+async function sedia(mula = "2027-01-26T10:00:00") {
   const w = dunia(mula); await w.cron();
   await G.terima(w.env, { my_chat_member: { chat: { id: GRUP, type: "supergroup", title: "PRO" }, from: { id: PEMILIK }, new_chat_member: { status: "administrator", can_invite_users: true, can_restrict_members: true, user: { id: 99, is_bot: true } } } });
   return w;
 }
-async function aliMasuk(w, id = 10, no = "A1", emel = "ali@x.com", masa = "2026-12-29 09:00:00") {
+async function aliMasuk(w, id = 10, no = "A1", emel = "ali@x.com", masa = "2027-01-26 09:00:00") {
   w.bayar(no, emel, masa); await w.cron(); await w.tulis(id, "/start " + w.kod(no)); await w.minta1(id);
 }
 // override helper: f(cara, body) -> Response | undefined
@@ -82,45 +82,45 @@ function kicked(w, gagalUnban) { const k = w.kick = new Set(); let g = gagalUnba
   if (c === "getChatMember" && k.has(b.user_id)) return J({ ok: true, result: { status: "kicked" } }); }); }
 
 test("B1 unban fails once (429): ex-member can come back after paying", async () => {
-  const w = await sedia(); await aliMasuk(w); kicked(w, 1); await w.ke("2027-02-05T10:00:00"); assert.ok(!w.ahli.has(10));
-  w.bayar("A2", "ali@x.com", "2027-02-05 11:00:00"); await w.ke("2027-02-06T10:00:00"); await w.tulis(10, "/start " + w.kod("A2")); await w.cron(5);
+  const w = await sedia(); await aliMasuk(w); kicked(w, 1); await w.ke("2027-03-05T10:00:00"); assert.ok(!w.ahli.has(10));
+  w.bayar("A2", "ali@x.com", "2027-03-05 11:00:00"); await w.ke("2027-03-06T10:00:00"); await w.tulis(10, "/start " + w.kod("A2")); await w.cron(5);
   assert.ok(!w.kick.has(10), "still banned by the bot after paying; owner alerts: " + w.kepada(PEMILIK, /Tak dapat keluarkan/).length);
 });
 test("B2 D1 error between bind and recompute in padanBayaran: renewed member stays", async () => {
-  const w = await sedia(); await aliMasuk(w); await w.ke("2027-01-22T10:00:00"); w.bayar("A2", "ali@x.com", "2027-01-22 11:00:00"); await w.ke("2027-01-24T22:00:00");
-  d1gagal(w, /SELECT \* FROM bayaran WHERE tg_id/); await w.ke("2027-02-05T10:00:00"); assert.ok(w.ahli.has(10), "paid, bound=" + w.db.prepare("SELECT tg_id FROM bayaran WHERE pesanan='A2'").get().tg_id + ", removed");
+  const w = await sedia(); await aliMasuk(w); await w.ke("2027-02-19T10:00:00"); w.bayar("A2", "ali@x.com", "2027-02-19 11:00:00"); await w.ke("2027-02-21T22:00:00");
+  d1gagal(w, /SELECT \* FROM bayaran WHERE tg_id/); await w.ke("2027-03-05T10:00:00"); assert.ok(w.ahli.has(10), "paid, bound=" + w.db.prepare("SELECT tg_id FROM bayaran WHERE pesanan='A2'").get().tg_id + ", removed");
 });
 test("B3 D1 error between batal and recompute: refunded member leaves", async () => {
-  const w = await sedia(); await aliMasuk(w); Object.assign(w.pesanan.get("A1"), { status: 4, is_paid: false }); d1gagal(w, /SELECT \* FROM bayaran WHERE tg_id/); await w.ke("2027-01-10T10:00:00"); assert.ok(!w.ahli.has(10));
+  const w = await sedia(); await aliMasuk(w); Object.assign(w.pesanan.get("A1"), { status: 4, is_paid: false }); d1gagal(w, /SELECT \* FROM bayaran WHERE tg_id/); await w.ke("2027-02-07T10:00:00"); assert.ok(!w.ahli.has(10));
 });
 test("B4 join request made while bot not ready, then pays + START: gets approved", async () => {
-  const w = dunia("2026-12-29T10:00:00"); await w.cron(); await w.minta1(10); await G.terima(w.env, adminUpd(GRUP)); w.bayar("A1", "ali@x.com", "2026-12-29 09:00:00"); await w.cron(); await w.tulis(10, "/start " + w.kod("A1")); await w.cron(5);
+  const w = dunia("2027-01-26T10:00:00"); await w.cron(); await w.minta1(10); await G.terima(w.env, adminUpd(GRUP)); w.bayar("A1", "ali@x.com", "2027-01-26 09:00:00"); await w.cron(); await w.tulis(10, "/start " + w.kod("A1")); await w.cron(5);
   assert.ok(w.ahli.has(10), "request pending forever");
 });
 test("B5 removed member paid again, taps old group link before START: not told 'tamat'", async () => {
-  const w = await sedia(); await aliMasuk(w); await w.ke("2027-02-05T10:00:00"); w.bayar("A2", "ali@x.com", "2027-02-05 11:00:00"); await w.ke("2027-02-05T13:00:00"); await w.minta1(10); assert.deepEqual(w.minta.at(-1), ["lulus", 10]);
+  const w = await sedia(); await aliMasuk(w); await w.ke("2027-03-05T10:00:00"); w.bayar("A2", "ali@x.com", "2027-03-05 11:00:00"); await w.ke("2027-03-05T13:00:00"); await w.minta1(10); assert.deepEqual(w.minta.at(-1), ["lulus", 10]);
 });
 test("B6 5 unregistrable PRO orders freeze removals", async () => {
-  const w = await sedia(); await aliMasuk(w); for (let i = 0; i < 5; i++) { w.bayar("T" + i, "t@x.com", "2026-12-29 09:00:00"); w.pesanan.get("T" + i).transaction_type = "test"; }
-  await w.ke("2027-02-20T10:00:00"); assert.ok(!w.ahli.has(10), "still inside 3 weeks after expiry; owner alerts: " + w.kepada(PEMILIK, /⚠️/).length);
+  const w = await sedia(); await aliMasuk(w); for (let i = 0; i < 5; i++) { w.bayar("T" + i, "t@x.com", "2027-01-26 09:00:00"); w.pesanan.get("T" + i).transaction_type = "test"; }
+  await w.ke("2027-03-20T10:00:00"); assert.ok(!w.ahli.has(10), "still inside 3 weeks after expiry; owner alerts: " + w.kepada(PEMILIK, /⚠️/).length);
 });
 test("B6b one PRO order whose detail returns 404 does not freeze removals", async () => {
-  const w = await sedia(); await aliMasuk(w); w.bayar("T1", "t@x.com", "2026-12-29 09:00:00"); pintas((c) => c === "BCL /transactions/T1" ? J({}, 404) : undefined);
-  await w.ke("2027-02-20T10:00:00"); assert.ok(!w.ahli.has(10), "still inside; alerts " + w.kepada(PEMILIK, /segerakBCL/).length);
+  const w = await sedia(); await aliMasuk(w); w.bayar("T1", "t@x.com", "2027-01-26 09:00:00"); pintas((c) => c === "BCL /transactions/T1" ? J({}, 404) : undefined);
+  await w.ke("2027-03-20T10:00:00"); assert.ok(!w.ahli.has(10), "still inside; alerts " + w.kepada(PEMILIK, /segerakBCL/).length);
 });
 test("B8 cancelled order older than latest 100", async () => {
-  const w = await sedia(); await aliMasuk(w); Object.assign(w.pesanan.get("A1"), { status: 4, is_paid: false }); pintas((c) => c.startsWith("BCL /transactions?") ? J({ data: [] }) : undefined); await w.ke("2027-01-10T10:00:00"); assert.ok(!w.ahli.has(10));
+  const w = await sedia(); await aliMasuk(w); Object.assign(w.pesanan.get("A1"), { status: 4, is_paid: false }); pintas((c) => c.startsWith("BCL /transactions?") ? J({ data: [] }) : undefined); await w.ke("2027-02-07T10:00:00"); assert.ok(!w.ahli.has(10));
 });
 test("B9 pending order paid 7 days later: days start at payment", async () => {
-  const w = await sedia(); w.bayar("P1", "p@x.com", "2026-12-29 09:00:00"); Object.assign(w.pesanan.get("P1"), { status: 1, is_paid: false }); await w.ke("2027-01-05T10:00:00"); Object.assign(w.pesanan.get("P1"), { status: 3, is_paid: true, updated_at: "2027-01-05 10:00:00" }); await w.cron(); await w.tulis(10, "/start " + w.kod("P1"));
-  assert.equal(G.tarikh(w.a(10).tamat), "4 Februari 2027");
+  const w = await sedia(); w.bayar("P1", "p@x.com", "2027-01-26 09:00:00"); Object.assign(w.pesanan.get("P1"), { status: 1, is_paid: false }); await w.ke("2027-02-02T10:00:00"); Object.assign(w.pesanan.get("P1"), { status: 3, is_paid: true, updated_at: "2027-02-02 10:00:00" }); await w.cron(); await w.tulis(10, "/start " + w.kod("P1"));
+  assert.equal(G.tarikh(w.a(10).tamat), "4 Mac 2027");
 });
 test("B10 getChatMember 400 'chat not found' (wrong or old id) must not mark expired member as gone", async () => {
-  const w = await sedia(); await aliMasuk(w); let rosak = true; pintas((c, b) => rosak && b.chat_id === GRUP && /ChatMember/.test(c) ? E(400, "chat not found") : undefined); await w.ke("2027-02-01T10:00:00"); rosak = false; await w.ke("2027-03-20T10:00:00");
+  const w = await sedia(); await aliMasuk(w); let rosak = true; pintas((c, b) => rosak && b.chat_id === GRUP && /ChatMember/.test(c) ? E(400, "chat not found") : undefined); await w.ke("2027-03-01T10:00:00"); rosak = false; await w.ke("2027-04-17T10:00:00");
   assert.ok(!w.ahli.has(10), "inside forever; dalam=" + w.a(10).dalam);
 });
 test("B11 KUNCI rotated / webhook answers 404: owner warned or webhook re-set", async () => {
-  const w = await sedia(); w.env.KUNCI = "baru"; w.hook.pending_update_count = 20; w.hook.last_error_date = w.t; w.hook.last_error_message = "Wrong response from the webhook: 404 Not Found"; const lama = w.rahsia; await w.ke("2027-01-05T10:00:00");
+  const w = await sedia(); w.env.KUNCI = "baru"; w.hook.pending_update_count = 20; w.hook.last_error_date = w.t; w.hook.last_error_message = "Wrong response from the webhook: 404 Not Found"; const lama = w.rahsia; await w.ke("2027-02-02T10:00:00");
   assert.ok(w.rahsia !== lama || w.kepada(PEMILIK, /404|tersangkut/).length);
 });
 test("B12 /ahli with 60 members, Telegram 4096 limit", async () => {
@@ -129,7 +129,7 @@ test("B12 /ahli with 60 members, Telegram 4096 limit", async () => {
   const n = w.kepada(PEMILIK, /Ahli PRO aktif/).length; await w.tulis(PEMILIK, "/ahli"); assert.equal(w.kepada(PEMILIK, /Ahli PRO aktif: 70/).length, n + 1, "replies: " + (w.kepada(PEMILIK, /Ahli PRO aktif/).length - n));
 });
 test("B13 kit page date for an early renewal equals the real date", async () => {
-  const w = await sedia(); await aliMasuk(w); await w.ke("2027-01-10T10:00:00"); const g = await G.untukPembeli(w.env, "A2", { nama: "Ali", emel: "ali@x.com", geng: { dibayar: myt("2027-01-10T09:00:00"), hari: 30, tel: "" } }); const papar = g.tamat;
+  const w = await sedia(); await aliMasuk(w); await w.ke("2027-02-07T10:00:00"); const g = await G.untukPembeli(w.env, "A2", { nama: "Ali", emel: "ali@x.com", geng: { dibayar: myt("2027-02-07T09:00:00"), hari: 30, tel: "" } }); const papar = g.tamat;
   await w.tulis(10, "/start " + w.kod("A2")); assert.equal(papar, G.tarikh(w.a(10).tamat));
 });
 test("B16 leave processed before join (parallel webhook): START gives a link again", async () => {
@@ -138,20 +138,20 @@ test("B16 leave processed before join (parallel webhook): START gives a link aga
   await w.tulis(10, "/start " + w.kod("A1")); assert.ok(w.mesej.at(-1).b.some((b) => /Masuk group/.test(b.text)));
 });
 test("B17 link revoked by hand: cached dead link is replaced", async () => {
-  const w = await sedia(); let n = 0; pintas((c) => { if (c === "createChatInviteLink") { n++; } }); await G.terima(w.env, { my_chat_member: { ...adminUpd(GRUP).my_chat_member, new_chat_member: { status: "left", user: { id: 99, is_bot: true } } } }); await G.terima(w.env, adminUpd(GRUP)); await w.ke("2027-01-05T10:00:00"); assert.ok(n > 0);
+  const w = await sedia(); let n = 0; pintas((c) => { if (c === "createChatInviteLink") { n++; } }); await G.terima(w.env, { my_chat_member: { ...adminUpd(GRUP).my_chat_member, new_chat_member: { status: "left", user: { id: 99, is_bot: true } } } }); await G.terima(w.env, adminUpd(GRUP)); await w.ke("2027-02-02T10:00:00"); assert.ok(n > 0);
 });
 test("B18 stranger pays with someone else's e-mail: takes that person's next payment", async () => {
-  const w = await sedia(); await aliMasuk(w, 666, "X1", "mangsa@x.com"); await w.ke("2027-01-25T06:00:00"); w.bayar("V1", "mangsa@x.com", "2027-01-25 08:00:00", { nama: "Mangsa" }); await w.ke("2027-01-25T12:00:00"); await w.tulis(11, "/start " + w.kod("V1")); assert.equal(w.kepada(11, /sudah digunakan/).length, 0);
+  const w = await sedia(); await aliMasuk(w, 666, "X1", "mangsa@x.com"); await w.ke("2027-02-22T06:00:00"); w.bayar("V1", "mangsa@x.com", "2027-02-22 08:00:00", { nama: "Mangsa" }); await w.ke("2027-02-22T12:00:00"); await w.tulis(11, "/start " + w.kod("V1")); assert.equal(w.kepada(11, /sudah digunakan/).length, 0);
 });
 test("B19 Telegram ids gone 12 months after expiry", async () => {
-  const w = await sedia(); await aliMasuk(w, 987654); w.sekat.add(987654); await w.ke("2027-02-05T10:00:00"); w.t = myt("2028-03-01T10:00:00"); await w.cron(2); assert.equal(w.db.prepare("SELECT COUNT(*) n FROM ahli").get().n, 0); assert.equal(w.db.prepare("SELECT COUNT(*) n FROM tetapan WHERE k LIKE '%987654%'").get().n, 0);
+  const w = await sedia(); await aliMasuk(w, 987654); w.sekat.add(987654); await w.ke("2027-03-05T10:00:00"); w.t = myt("2028-03-29T10:00:00"); await w.cron(2); assert.equal(w.db.prepare("SELECT COUNT(*) n FROM ahli").get().n, 0); assert.equal(w.db.prepare("SELECT COUNT(*) n FROM tetapan WHERE k LIKE '%987654%'").get().n, 0);
 });
 test("B20 two overlapping cron runs: one reminder", async () => {
-  const w = await sedia(); await aliMasuk(w); w.t = myt("2027-01-25T10:00:00"); await Promise.all([G.berkala(w.env), G.berkala(w.env)]); assert.equal(w.kepada(10, /lagi 3 hari/).length, 1);
+  const w = await sedia(); await aliMasuk(w); w.t = myt("2027-02-22T10:00:00"); await Promise.all([G.berkala(w.env), G.berkala(w.env)]); assert.equal(w.kepada(10, /lagi 3 hari/).length, 1);
 });
 test("B21 START crash after bind, retry: still gets link", async () => {
-  const w = await sedia(); w.bayar("A1", "a@x.com", "2026-12-29 09:00:00"); await w.cron(); d1gagal(w, /SELECT \* FROM bayaran WHERE tg_id/); await w.tulis(10, "/start " + w.kod("A1")).catch(() => {}); await w.tulis(10, "/start " + w.kod("A1")); assert.ok(w.mesej.at(-1).b.some((b) => /Masuk group/.test(b.text)));
+  const w = await sedia(); w.bayar("A1", "a@x.com", "2027-01-26 09:00:00"); await w.cron(); d1gagal(w, /SELECT \* FROM bayaran WHERE tg_id/); await w.tulis(10, "/start " + w.kod("A1")).catch(() => {}); await w.tulis(10, "/start " + w.kod("A1")); assert.ok(w.mesej.at(-1).b.some((b) => /Masuk group/.test(b.text)));
 });
 test("B22 429 while telling removed member: they are told later", async () => {
-  const w = await sedia(); await aliMasuk(w); await w.ke("2027-01-30T20:00:00"); pintas((c, b) => c === "sendMessage" && b.chat_id === 10 && w.t < myt("2027-01-31T12:00:00") ? E(429, "Too Many") : undefined); await w.ke("2027-02-05T10:00:00"); assert.ok(!w.ahli.has(10)); assert.equal(w.kepada(10, /telah keluar/).length, 1);
+  const w = await sedia(); await aliMasuk(w); await w.ke("2027-02-27T20:00:00"); pintas((c, b) => c === "sendMessage" && b.chat_id === 10 && w.t < myt("2027-02-28T12:00:00") ? E(429, "Too Many") : undefined); await w.ke("2027-03-05T10:00:00"); assert.ok(!w.ahli.has(10)); assert.equal(w.kepada(10, /telah keluar/).length, 1);
 });

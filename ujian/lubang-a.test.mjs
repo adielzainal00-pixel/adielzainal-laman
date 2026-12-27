@@ -60,12 +60,12 @@ async function masuk(w, id, oleh, dulu = "left") {
   w.ahli.set(id, "member");
   await G.terima(w.env, { chat_member: { chat: { id: GRUP }, from: { id: oleh }, old_chat_member: { status: dulu, user: { id } }, new_chat_member: { status: "member", user: { id, first_name: "U" + id } } } });
 }
-async function sedia(mula = "2026-12-29T10:00:00") {
+async function sedia(mula = "2027-01-26T10:00:00") {
   const w = dunia(mula); await w.cron();
   await G.terima(w.env, { my_chat_member: { chat: { id: GRUP, type: "supergroup", title: "PRO" }, from: { id: PEMILIK }, new_chat_member: { status: "administrator", can_invite_users: true, can_restrict_members: true, user: { id: 99, is_bot: true } } } });
   return w;
 }
-async function aliMasuk(w, id = 10, no = "A1", emel = "ali@x.com", masa = "2026-12-29 09:00:00") {
+async function aliMasuk(w, id = 10, no = "A1", emel = "ali@x.com", masa = "2027-01-26 09:00:00") {
   w.bayar(no, emel, masa); await w.cron(); await w.tulis(id, "/start " + w.kod(no)); await w.minta1(id);
 }
 // override helper: f(cara, body) -> Response | undefined
@@ -76,57 +76,57 @@ const adminUpd = (chat, type = "supergroup", from = PEMILIK) => ({ my_chat_membe
 const kum = (w) => w.db.prepare("SELECT v FROM tetapan WHERE k='kumpulan'").get()?.v;
 
 test("L1b Adiel is warned that no group is guarded", async () => {
-  const w = dunia("2026-12-29T10:00:00"); await w.ke("2027-01-05T10:00:00"); assert.ok(w.kepada(PEMILIK, /group/i).filter((m) => /admin|jaga|tiada/i.test(m.teks)).length > 0);
+  const w = dunia("2027-01-26T10:00:00"); await w.ke("2027-02-02T10:00:00"); assert.ok(w.kepada(PEMILIK, /group/i).filter((m) => /admin|jaga|tiada/i.test(m.teks)).length > 0);
 });
 test("L1c toggling one admin right fixes it with no code", async () => {
-  const w = dunia("2026-12-29T10:00:00"); await w.cron(); await G.terima(w.env, adminUpd(GRUP)); assert.equal(kum(w), String(GRUP));
+  const w = dunia("2027-01-26T10:00:00"); await w.cron(); await G.terima(w.env, adminUpd(GRUP)); assert.equal(kum(w), String(GRUP));
 });
 test("L2 while no group: cancelled + expired orders must not get the raw link", async () => {
-  const w = dunia("2026-12-29T10:00:00"); await w.cron(); w.bayar("A1", "ali@x.com", "2026-12-29 09:00:00"); await w.cron();
+  const w = dunia("2027-01-26T10:00:00"); await w.cron(); w.bayar("A1", "ali@x.com", "2027-01-26 09:00:00"); await w.cron();
   w.db.exec("UPDATE bayaran SET batal=1");
   const g = await G.untukPembeli(w.env, "A1", { nama: "Ali", emel: "ali@x.com", geng: { dibayar: w.t, hari: 30, tel: "" } });
   assert.notEqual(g.pautan, "https://t.me/+lama");
 });
 test("L3 promoted by someone not recorded as owner: bot leaves AND tells Adiel", async () => {
-  const w = dunia("2026-12-29T10:00:00"); await w.cron(); let keluar = 0; pintas((c) => { if (c === "leaveChat") keluar++; }); await G.terima(w.env, adminUpd(GRUP, "supergroup", 1087968824));
+  const w = dunia("2027-01-26T10:00:00"); await w.cron(); let keluar = 0; pintas((c) => { if (c === "leaveChat") keluar++; }); await G.terima(w.env, adminUpd(GRUP, "supergroup", 1087968824));
   assert.equal(keluar, 1); assert.ok(w.kepada(PEMILIK, /./).length > 0, "bot left silently");
 });
 test("L4 backlog with basic group then migration", async () => {
-  const w = dunia("2026-12-29T10:00:00"); await w.cron(); const LAMA = -500; const keluar = [];
+  const w = dunia("2027-01-26T10:00:00"); await w.cron(); const LAMA = -500; const keluar = [];
   pintas((c, b) => { if (b.chat_id === LAMA) return E(400, "group chat was upgraded to a supergroup chat", { migrate_to_chat_id: GRUP }); if (c === "leaveChat") keluar.push(b.chat_id); });
   for (let i = 0; i < 2; i++) await G.terima(w.env, adminUpd(LAMA, "group")).catch(() => {});
   await G.terima(w.env, adminUpd(GRUP)); await w.cron(); assert.equal(kum(w), String(GRUP)); assert.deepEqual(keluar, []); assert.ok(w.db.prepare("SELECT v FROM tetapan WHERE k='pautan'").get().v);
 });
 test("L4b basic group error without migrate id: bot must not leave the real group", async () => {
-  const w = dunia("2026-12-29T10:00:00"); await w.cron(); const LAMA = -500; const keluar = [];
+  const w = dunia("2027-01-26T10:00:00"); await w.cron(); const LAMA = -500; const keluar = [];
   pintas((c, b) => { if (b.chat_id === LAMA) return E(400, "chat not found"); if (c === "leaveChat") keluar.push(b.chat_id); });
   for (let i = 0; i < 2; i++) await G.terima(w.env, adminUpd(LAMA, "group")).catch(() => {});
   await G.terima(w.env, adminUpd(GRUP)); assert.ok(!keluar.includes(GRUP), "left the real PRO group");
 });
 test("A1 refund after re-purchase: member is removed", async () => {
-  const w = await sedia(); await aliMasuk(w); await w.ke("2027-02-10T09:00:00"); assert.ok(!w.ahli.has(10));
-  w.bayar("A2", "ali@x.com", "2027-02-10 10:00:00"); w.t += 7200; await w.cron(); await w.tulis(10, "/start " + w.kod("A2")); await w.minta1(10); assert.ok(w.ahli.has(10));
-  await w.tulis(PEMILIK, "/batal A2"); await w.ke("2027-06-01T10:00:00"); assert.ok(!w.ahli.has(10), "refunded, still inside 4 months later");
+  const w = await sedia(); await aliMasuk(w); await w.ke("2027-03-10T09:00:00"); assert.ok(!w.ahli.has(10));
+  w.bayar("A2", "ali@x.com", "2027-03-10 10:00:00"); w.t += 7200; await w.cron(); await w.tulis(10, "/start " + w.kod("A2")); await w.minta1(10); assert.ok(w.ahli.has(10));
+  await w.tulis(PEMILIK, "/batal A2"); await w.ke("2027-06-29T10:00:00"); assert.ok(!w.ahli.has(10), "refunded, still inside 4 months later");
 });
 test("A2 owner taps the customer link the bot sent him", async () => {
-  const w = await sedia(); w.bayar("A1", "a@x.com", "2026-12-29 09:00:00"); w.bayar("B1", "b@x.com", "2026-12-29 09:00:00"); await w.ke("2026-12-31T10:00:00");
+  const w = await sedia(); w.bayar("A1", "a@x.com", "2027-01-26 09:00:00"); w.bayar("B1", "b@x.com", "2027-01-26 09:00:00"); await w.ke("2027-01-28T10:00:00");
   for (const m of w.kepada(PEMILIK, /belum masuk group/)) await w.tulis(PEMILIK, "/start " + /start=(\w+)/.exec(m.teks)[1]);
   await w.tulis(20, "/start " + w.kod("A1")); assert.equal(w.kepada(20, /sudah digunakan/).length, 0, "customer refused");
 });
 test("A2b ... and /pindah A1 hands B's payment to A", async () => {
-  const w = await sedia(); w.bayar("A1", "a@x.com", "2026-12-29 09:00:00"); w.bayar("B1", "b@x.com", "2026-12-29 09:00:00"); await w.cron();
+  const w = await sedia(); w.bayar("A1", "a@x.com", "2027-01-26 09:00:00"); w.bayar("B1", "b@x.com", "2027-01-26 09:00:00"); await w.cron();
   for (const n of ["A1", "B1"]) await w.tulis(PEMILIK, "/start " + w.kod(n));
   await w.tulis(PEMILIK, "/pindah A1"); await w.tulis(20, "/start " + w.kod("A1")); await w.tulis(21, "/start " + w.kod("B1"));
   assert.equal(w.kepada(21, /sudah digunakan/).length, 0, "B refused; A tamat=" + G.tarikh(w.a(20).tamat));
 });
-for (const [n, f] of [["same day twice", (w) => w.bayar("A2", "ali@x.com", "2026-12-29 15:00:00")], ["60-day pass, renewed day 10", (w) => { w.pesanan.get("A1").items[0].quantity = 2; w.bayar("A2", "ali@x.com", "2027-01-08 10:00:00"); }], ["two early renewals", (w) => { w.bayar("A2", "ali@x.com", "2027-01-03 10:00:00"); w.bayar("A3", "ali@x.com", "2027-01-08 10:00:00"); }]])
+for (const [n, f] of [["same day twice", (w) => w.bayar("A2", "ali@x.com", "2027-01-26 15:00:00")], ["60-day pass, renewed day 10", (w) => { w.pesanan.get("A1").items[0].quantity = 2; w.bayar("A2", "ali@x.com", "2027-02-05 10:00:00"); }], ["two early renewals", (w) => { w.bayar("A2", "ali@x.com", "2027-01-31 10:00:00"); w.bayar("A3", "ali@x.com", "2027-02-05 10:00:00"); }]])
   test("A3 paid early without START: " + n, async () => {
-    const w = await sedia(); w.bayar("A1", "ali@x.com", "2026-12-29 09:00:00"); f(w); if (n === "same day twice") await w.ke("2026-12-29T16:00:00"); else w.t = myt("2027-01-08T12:00:00"); await w.cron(); await w.tulis(10, "/start " + w.kod("A1")); await w.minta1(10);
+    const w = await sedia(); w.bayar("A1", "ali@x.com", "2027-01-26 09:00:00"); f(w); if (n === "same day twice") await w.ke("2027-01-26T16:00:00"); else w.t = myt("2027-02-05T12:00:00"); await w.cron(); await w.tulis(10, "/start " + w.kod("A1")); await w.minta1(10);
     let akhir = 0; for (const d of w.db.prepare("SELECT * FROM bayaran").all()) akhir += d.hari;
-    await w.ke(new Date((myt("2026-12-29T09:00:00") + (akhir - 5) * H + 8 * 3600) * 1000).toISOString().slice(0, 19)); assert.ok(w.ahli.has(10), `removed; paid ${akhir} days; owner told: ${w.kepada(PEMILIK, /A2|A3/).length}`);
+    await w.ke(new Date((myt("2027-01-26T09:00:00") + (akhir - 5) * H + 8 * 3600) * 1000).toISOString().slice(0, 19)); assert.ok(w.ahli.has(10), `removed; paid ${akhir} days; owner told: ${w.kepada(PEMILIK, /A2|A3/).length}`);
   });
 test("A4 friend with same e-mail: friend's pass not eaten", async () => {
-  const w = await sedia(); await aliMasuk(w); await w.ke("2027-01-20T10:00:00"); w.bayar("F1", "ali@x.com", "2027-01-20 11:00:00", { nama: "Siti" }); await w.ke("2027-01-26T10:00:00");
+  const w = await sedia(); await aliMasuk(w); await w.ke("2027-02-17T10:00:00"); w.bayar("F1", "ali@x.com", "2027-02-17 11:00:00", { nama: "Siti" }); await w.ke("2027-02-23T10:00:00");
   await w.tulis(30, "/start " + w.kod("F1"), "Siti"); assert.equal(w.kepada(30, /sudah digunakan/).length, 0, "friend refused; owner told " + w.kepada(PEMILIK, /F1/).length);
 });
 test("A5 order cancelled then paid again", async () => {

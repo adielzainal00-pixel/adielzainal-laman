@@ -19,6 +19,8 @@ const SAMBUNG = LAMAN + "/sambung";
 const WA = "https://wa.me/601128209209";
 const LARIAN = 4;                  // ahli setiap langkah, setiap larian cron: had 50 query D1 dan 50 fetch satu larian. Bakinya 10 minit kemudian.
 const JENIS = ["message", "chat_join_request", "chat_member", "my_chat_member"];
+export const MULA_KELAS = Date.parse("2027-01-08T00:00:00+08:00") / 1000;   // kelas pertama. Bayar sebelum ini = 30 hari dikira dari sini (Adiel, 27 Dis 2026)
+const GANTI = "MANUAL-GANTI-";     // 7 hari percuma bila satu kelas dibatalkan dan tidak sempat diganti
 const NAMA_PRO = /\bgeng ai adiel pro\b/i;
 
 const kini = () => Math.floor(Date.now() / 1000);
@@ -31,7 +33,8 @@ export function kiraTamat(senarai) {
   let t = 0;
   for (const b of [...senarai].sort((a, z) => a.dibayar - z.dibayar)) {
     if (b.batal) continue;
-    const mula = t && b.dibayar <= t + TANGGUH ? t : b.dibayar;   // sambung awal atau dalam tangguh: tiada hari hilang
+    if (String(b.pesanan || "").startsWith(GANTI)) { if (t) t = hujungHari(t + b.hari * HARI); continue; }   // hanya menambah pada pas yang ada
+    const mula = t && b.dibayar <= t + TANGGUH ? t : Math.max(b.dibayar, MULA_KELAS);   // sambung awal atau dalam tangguh: tiada hari hilang
     t = hujungHari(mula + b.hari * HARI);
   }
   return t;
@@ -273,11 +276,11 @@ async function masihDalam(env, id) {
   return false;
 }
 
-const BANTU = "Arahan untuk Adiel:\n/ahli : senarai ahli dan tarikh tamat\n/pas NAMA HARI : buat pas percuma, contoh /pas Ruzana 30\n/pindah PESANAN : ahli tukar akaun Telegram\n/batal PESANAN : tutup pas (contoh selepas refund)\n/hadiah : link hadiah Kit MULA untuk group percuma";
+const BANTU = "Arahan untuk Adiel:\n/ahli : senarai ahli dan tarikh tamat\n/pas NAMA HARI : buat pas percuma, contoh /pas Ruzana 30\n/pindah PESANAN : ahli tukar akaun Telegram\n/batal PESANAN : tutup pas (contoh selepas refund)\n/ganti : kelas batal dan tak sempat diganti, beri 7 hari kepada semua ahli\n/hadiah : link hadiah Kit MULA untuk group percuma";
 async function pemilik(env, id, cmd, v) {
   if (cmd === "/ahli") {
     const a = await semua(env, "SELECT * FROM ahli WHERE tamat+?>=? ORDER BY tamat LIMIT 1000", TANGGUH, kini());
-    const n = await semua(env, "SELECT nama,pesanan FROM bayaran WHERE tg_id IS NULL AND batal=0 AND dibayar+hari*86400>? LIMIT 200", kini());
+    const n = await semua(env, "SELECT nama,pesanan FROM bayaran WHERE tg_id IS NULL AND batal=0 AND MAX(dibayar,?)+hari*86400>? LIMIT 200", MULA_KELAS, kini());
     const garis = [`Ahli PRO aktif: ${a.length}`, ...a.map((x) => "• " + baris(x) + (x.dalam ? "" : ", belum masuk group")), ...(n.length ? ["", `Ada pas tapi belum START: ${n.length}`, ...n.map((x) => "• " + x.nama + " " + x.pesanan)] : [])];
     for (let i = 0, t = ""; i <= garis.length; i++) {
       if (i === garis.length || t.length + garis[i].length > 3500) { if (t) await dm(env, id, t); t = ""; }
@@ -286,12 +289,13 @@ async function pemilik(env, id, cmd, v) {
     return;
   }
   if (cmd === "/hadiah") return dm(env, id, "Link hadiah Kit MULA. Sama untuk semua ahli, tampal dalam group percuma:\n\n" + (await pautanHadiah(env)));
+  if (cmd === "/ganti") return ganti(env, id, /^ya$/i.test(v[0] || ""));
   if (cmd === "/pas") {
     const h = /^\d{1,3}$/.test(v[v.length - 1] || "") ? Number(v.pop()) : 30, nama = v.join(" ").slice(0, 60);
     if (!nama || h < 1 || h > 366) return dm(env, id, "Tulis begini: /pas Ruzana 30");
     const pesanan = "MANUAL-" + crypto.randomUUID().slice(0, 8).toUpperCase();
     await daftar(env, pesanan, { nama, dibayar: kini(), hari: h });
-    return dm(env, id, `Pas untuk ${nama}, ${h} hari bermula hari ini. Hantar link ini kepada orang itu sahaja (sah untuk satu akaun):\n\nhttps://t.me/${await ambil(env, "bot")}?start=${await kodPas(env, pesanan)}\n\nRujukan: ${pesanan}`);
+    return dm(env, id, `Pas untuk ${nama}, ${h} hari bermula ${kini() < MULA_KELAS ? tarikh(MULA_KELAS) : "hari ini"}. Hantar link ini kepada orang itu sahaja (sah untuk satu akaun):\n\nhttps://t.me/${await ambil(env, "bot")}?start=${await kodPas(env, pesanan)}\n\nRujukan: ${pesanan}`);
   }
   if (cmd === "/pindah" || cmd === "/batal") {
     const b = await q(env, "SELECT * FROM bayaran WHERE pesanan=?", String(v[0] || "").toUpperCase()).first();
@@ -305,6 +309,46 @@ async function pemilik(env, id, cmd, v) {
     return dm(env, id, cmd === "/batal" ? `Pas ${b.pesanan} (${b.nama}) ditutup.` : `Pas ${b.nama} dilepaskan daripada akaun lama. Hantar link ini kepada akaun barunya:\n\nhttps://t.me/${await ambil(env, "bot")}?start=${b.kod}`);
   }
   return dm(env, id, BANTU);
+}
+
+// Kelas Jumaat terakhir yang masanya sudah berlalu (9.30 malam); 0 jika belum ada.
+function kelasLepas(t) {
+  const h = Math.floor((t + MYT) / HARI), undur = (new Date(h * HARI * 1000).getUTCDay() + 2) % 7;
+  let k = (h - undur) * HARI - MYT + 21.5 * 3600;
+  if (k > t) k -= 7 * HARI;
+  return k >= MULA_KELAS ? k : 0;
+}
+// Beri 7 hari kepada semua ahli aktif, sekali untuk setiap kelas. Ahli yang tamat selepas kelas itu pun dapat, sebab kelas itu hak mereka.
+// Yang sudah bayar tetapi belum START: hari ditambah pada pasnya; pas sambungan milik ahli sedia ada tidak ditambah dua kali.
+async function ganti(env, id, buat) {
+  const t = kini(), k = kelasLepas(t);
+  if (!k) return dm(env, id, "Belum ada kelas untuk diganti. Kelas pertama: " + tarikh(MULA_KELAS) + ".");
+  const kunci = "ganti:" + new Date((k + MYT) * 1000).toISOString().slice(0, 10), had = Math.min(k, t - TANGGUH), nama = "Jumaat, " + tarikh(k);
+  const belum = `SELECT MAX(pesanan) FROM bayaran WHERE tg_id IS NULL AND batal=0 AND pesanan NOT LIKE 'MANUAL-GANTI-%'
+    AND (emel='' OR emel NOT IN (SELECT emel FROM ahli WHERE tamat>=?)) GROUP BY COALESCE(dari,pesanan) HAVING MAX(MIN(dibayar),?)+SUM(hari)*86400>?`;
+  const ahli = await semua(env, "SELECT tg_id,dalam,dikeluarkan FROM ahli WHERE tamat>0 AND tamat>=?", had);
+  if (await ambil(env, kunci)) { await kiraSemula(env, kunci); return dm(env, id, `7 hari untuk kelas ${nama} sudah diberi. Tiada hari ditambah lagi.`); }
+  const n = (await semua(env, belum, had, MULA_KELAS, t)).length;
+  if (!buat) return dm(env, id, `Kelas ${nama} batal dan tak sempat diganti?\n\nSaya akan tambah 7 hari kepada ${ahli.length} ahli` + (n ? `, dan ${n} orang yang dah bayar tapi belum START` : "") + ".\n\nTak boleh diundur. Kalau betul, taip:\n/ganti YA");
+  // Satu transaksi: semua jadi, atau tiada satu pun. Kunci mesti dimasukkan dahulu; dua arahan serentak = yang kedua gagal tanpa menambah apa-apa.
+  try {
+    await env.GENG.batch([
+      q(env, "INSERT INTO tetapan (k,v) VALUES (?,?)", kunci, String(t)),
+      q(env, "UPDATE bayaran SET hari=hari+7 WHERE pesanan IN (" + belum + ")", had, MULA_KELAS, t),
+      q(env, "INSERT INTO bayaran (pesanan,kod,nama,dibayar,hari,tg_id,dituntut) SELECT ?||tg_id, lower(hex(randomblob(16))), nama, ?, 7, tg_id, ? FROM ahli WHERE tamat>0 AND tamat>=?", GANTI + kunci.slice(6) + "-", t, t, had),
+    ]);
+  } catch (e) { if (!(await ambil(env, kunci))) throw e; }
+  await kiraSemula(env, kunci);
+  const luar = ahli.filter((a) => !a.dalam && a.dikeluarkan).length;
+  return dm(env, id, `Siap ✅ 7 hari ditambah kepada ${ahli.length} ahli` + (n ? ` dan ${n} orang yang belum START` : "") + ` untuk kelas ${nama}.` +
+    (luar ? `\n\n${luar} orang sudah keluar dari group. Mereka boleh masuk semula: taip /status kepada bot ini.` : "") + "\n\nBeritahu ahli dalam group PRO.");
+}
+// Kira semula tarikh tamat semua ahli yang dapat 7 hari itu, dalam dua bacaan dan satu tulisan sahaja (had query Cloudflare).
+async function kiraSemula(env, kunci) {
+  const s = new Map(), awal = GANTI + kunci.slice(6) + "-";
+  for (const b of await semua(env, "SELECT pesanan,dibayar,hari,batal,tg_id FROM bayaran WHERE tg_id IN (SELECT tg_id FROM bayaran WHERE substr(pesanan,1,?)=?) ORDER BY dibayar", awal.length, awal)) s.set(b.tg_id, [...(s.get(b.tg_id) || []), b]);
+  const j = JSON.stringify(Object.fromEntries([...s].map(([i, b]) => [i, kiraTamat(b)])));
+  await q(env, "UPDATE ahli SET tamat=(SELECT value FROM json_each(?) WHERE key=CAST(ahli.tg_id AS TEXT)) WHERE CAST(tg_id AS TEXT) IN (SELECT key FROM json_each(?))", j, j).run();
 }
 
 async function mintaMasuk(env, r) {
@@ -380,14 +424,14 @@ export async function berkala(env) {
 const NAMA_BOT = "Penjaga Pintu PRO";
 // Pastikan webhook, nama bot dan menu betul. Token tidak pernah keluar dari Worker.
 async function pasang(env) {
-  const url = LAMAN + "/api/geng/bot", i = await tg(env, "getWebhookInfo"), versi = "2-" + (await hmac(env.KUNCI, "geng-versi")).slice(0, 8);   // KUNCI bertukar = pasang semula
+  const url = LAMAN + "/api/geng/bot", i = await tg(env, "getWebhookInfo"), versi = "3-" + (await hmac(env.KUNCI, "geng-versi")).slice(0, 8);   // KUNCI bertukar = pasang semula
   if (i.url !== url || JENIS.some((x) => !(i.allowed_updates || []).includes(x)) || (await ambil(env, "versi")) !== versi) {
     const saya = await tg(env, "getMe");
     await letak(env, "bot", saya.username);
     await tg(env, "setMyDescription", { description: "Penjaga pintu Geng AI Adiel PRO. Tekan START untuk masuk group atau semak tarikh tamat pas anda." });
     await tg(env, "setMyCommands", { commands: [{ command: "status", description: "Semak tarikh tamat pas PRO" }] });
     const p = await ambil(env, "pemilik");
-    if (p) await tg(env, "setMyCommands", { scope: { type: "chat", chat_id: Number(p) }, commands: [["ahli", "Senarai ahli PRO"], ["pas", "Buat pas: /pas NAMA HARI"], ["pindah", "Ahli tukar akaun"], ["batal", "Tutup pas"], ["hadiah", "Link hadiah Kit MULA"], ["status", "Semak pas sendiri"]].map(([command, description]) => ({ command, description })) }).catch(() => {});
+    if (p) await tg(env, "setMyCommands", { scope: { type: "chat", chat_id: Number(p) }, commands: [["ahli", "Senarai ahli PRO"], ["pas", "Buat pas: /pas NAMA HARI"], ["pindah", "Ahli tukar akaun"], ["batal", "Tutup pas"], ["ganti", "Kelas batal: 7 hari untuk semua"], ["hadiah", "Link hadiah Kit MULA"], ["status", "Semak pas sendiri"]].map(([command, description]) => ({ command, description })) }).catch(() => {});
     await tg(env, "setWebhook", { url, secret_token: await rahsiaHook(env), allowed_updates: JENIS, max_connections: 10 });
     await letak(env, "versi", versi);
   }
@@ -419,7 +463,7 @@ async function segerakBCL(env) {
     .filter(({ no, jaya }) => { const b = ada.get(no); return no && !nota.has("tolak:" + no) && (b ? b.batal !== 2 && jaya !== !b.batal : jaya); });
   // Pesanan yang sudah hilang daripada 100 terbaru: semak dua pas aktif setiap larian, bergilir.
   const nampak = new Set(pro.map((x) => String(x.order_number || "").toUpperCase()));
-  const aktif = (await semua(env, "SELECT pesanan FROM bayaran WHERE batal=0 AND pesanan NOT LIKE 'MANUAL-%' AND dibayar+hari*86400>? ORDER BY pesanan", t)).map((x) => x.pesanan).filter((x) => !nampak.has(x));
+  const aktif = (await semua(env, "SELECT pesanan FROM bayaran WHERE batal=0 AND pesanan NOT LIKE 'MANUAL-%' AND MAX(dibayar,?)+hari*86400>? ORDER BY pesanan", MULA_KELAS, t)).map((x) => x.pesanan).filter((x) => !nampak.has(x));
   for (let i = 0; i < Math.min(2, aktif.length); i++) kerja.push({ no: aktif[(Math.floor(t / 600) * 2 + i) % aktif.length], ulang: true });
   let baki = LARIAN, habis = true;
   const tutup = [];
@@ -517,7 +561,7 @@ async function mingguan(env) {
   const t = kini(), d = new Date((t + MYT) * 1000), hari = tarikh(t);
   if (d.getUTCDay() !== 1 || d.getUTCHours() < 9 || (await ambil(env, "mingguan")) === hari) return;
   const n = async (s, ...v) => Number((await q(env, "SELECT COUNT(*) n FROM " + s, ...v).first()).n);
-  const aktif = await n("ahli WHERE tamat>?", t), baru = await n("bayaran WHERE batal=0 AND dibayar>?", t - 7 * HARI), tamat = await n("ahli WHERE tamat>? AND tamat<?", t, t + 7 * HARI), keluar = await n("ahli WHERE dikeluarkan>?", t - 7 * HARI);
+  const aktif = await n("ahli WHERE tamat>?", t), baru = await n("bayaran WHERE batal=0 AND pesanan NOT LIKE 'MANUAL-GANTI-%' AND dibayar>?", t - 7 * HARI), tamat = await n("ahli WHERE tamat>? AND tamat<?", t, t + 7 * HARI), keluar = await n("ahli WHERE dikeluarkan>?", t - 7 * HARI);
   await letak(env, "mingguan", hari);
   await lapor(env, `Geng PRO minggu ini\n• Ahli aktif: ${aktif}\n• Bayaran 7 hari lepas: ${baru}\n• Tamat dalam 7 hari: ${tamat}\n• Keluar 7 hari lepas: ${keluar}`);
 }

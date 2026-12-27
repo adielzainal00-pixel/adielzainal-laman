@@ -60,12 +60,12 @@ async function masuk(w, id, oleh, dulu = "left") {
   w.ahli.set(id, "member");
   await G.terima(w.env, { chat_member: { chat: { id: GRUP }, from: { id: oleh }, old_chat_member: { status: dulu, user: { id } }, new_chat_member: { status: "member", user: { id, first_name: "U" + id } } } });
 }
-async function sedia(mula = "2026-12-29T10:00:00") {
+async function sedia(mula = "2027-01-26T10:00:00") {
   const w = dunia(mula); await w.cron();
   await G.terima(w.env, { my_chat_member: { chat: { id: GRUP, type: "supergroup", title: "PRO" }, from: { id: PEMILIK }, new_chat_member: { status: "administrator", can_invite_users: true, can_restrict_members: true, user: { id: 99, is_bot: true } } } });
   return w;
 }
-async function aliMasuk(w, id = 10, no = "A1", emel = "ali@x.com", masa = "2026-12-29 09:00:00") {
+async function aliMasuk(w, id = 10, no = "A1", emel = "ali@x.com", masa = "2027-01-26 09:00:00") {
   w.bayar(no, emel, masa); await w.cron(); await w.tulis(id, "/start " + w.kod(no)); await w.minta1(id);
 }
 // override helper: f(cara, body) -> Response | undefined
@@ -74,5 +74,5 @@ const E = (c, d, p) => J({ ok: false, error_code: c, description: d, parameters:
 function pintas(f) { const asal = globalThis.fetch; globalThis.fetch = async (u, o = {}) => { u = String(u); const c = u.includes("api.bcl.my") ? "BCL " + u.split("/v1")[1] : u.split("/").pop(); return (await f(c, JSON.parse(o.body || "{}"))) || asal(u, o); }; return () => { globalThis.fetch = asal; }; }
 const adminUpd = (chat, type = "supergroup", from = PEMILIK) => ({ my_chat_member: { chat: { id: chat, type, title: "PRO" }, from: { id: from }, new_chat_member: { status: "administrator", can_invite_users: true, can_restrict_members: true, user: { id: 99, is_bot: true } } } });
 const kum = (w) => w.db.prepare("SELECT v FROM tetapan WHERE k='kumpulan'").get()?.v;
-test("D1 webhook errors, 20 pending: owner warned", async () => { const w = await sedia(); w.env.KUNCI = "baru"; w.hook.pending_update_count = 20; w.hook.last_error_message = "404 Not Found"; Object.defineProperty(w.hook, "last_error_date", { get: () => w.t - 60, enumerable: true }); await w.ke("2027-01-05T10:00:00"); assert.ok(w.kepada(PEMILIK, /404/).length); });
-test("D3 two cancelled orders processed after a D1 failure of recompute + /status after renewal in grace", async () => { const w = await sedia(); await aliMasuk(w); await w.ke("2027-01-30T10:00:00"); await w.tulis(10, "/status"); assert.ok(w.mesej.at(-1).teks.includes("28 Januari")); });
+test("D1 webhook errors, 20 pending: owner warned", async () => { const w = await sedia(); w.env.KUNCI = "baru"; w.hook.pending_update_count = 20; w.hook.last_error_message = "404 Not Found"; Object.defineProperty(w.hook, "last_error_date", { get: () => w.t - 60, enumerable: true }); await w.ke("2027-02-02T10:00:00"); assert.ok(w.kepada(PEMILIK, /404/).length); });
+test("D3 two cancelled orders processed after a D1 failure of recompute + /status after renewal in grace", async () => { const w = await sedia(); await aliMasuk(w); await w.ke("2027-02-27T10:00:00"); await w.tulis(10, "/status"); assert.ok(w.mesej.at(-1).teks.includes("25 Februari")); });

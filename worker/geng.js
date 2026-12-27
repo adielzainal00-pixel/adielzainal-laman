@@ -377,6 +377,7 @@ export async function berkala(env) {
   }
 }
 
+const NAMA_BOT = "Penjaga Pintu PRO";
 // Pastikan webhook, nama bot dan menu betul. Token tidak pernah keluar dari Worker.
 async function pasang(env) {
   const url = LAMAN + "/api/geng/bot", i = await tg(env, "getWebhookInfo"), versi = "2-" + (await hmac(env.KUNCI, "geng-versi")).slice(0, 8);   // KUNCI bertukar = pasang semula
@@ -390,6 +391,8 @@ async function pasang(env) {
     await tg(env, "setWebhook", { url, secret_token: await rahsiaHook(env), allowed_updates: JENIS, max_connections: 10 });
     await letak(env, "versi", versi);
   }
+  // Nama bot lain daripada nama group, supaya dua chat tidak nampak sama (Adiel, 27 Dis). Gagal = cuba lagi pusingan seterusnya.
+  if ((await ambil(env, "nama")) !== NAMA_BOT) await tg(env, "setMyName", { name: NAMA_BOT }).then(() => letak(env, "nama", NAMA_BOT)).catch((e) => console.log("geng nama", e && e.message));
   if (!(await ambil(env, "kumpulan"))) await lapor(env, "⚠️ Bot PRO belum kenal group PRO, jadi pembeli belum boleh masuk. Taip /jaga dalam group PRO.", "tiada-group", HARI);
   else if (!(await ambil(env, "pautan"))) await pautanMasuk(env);
   if (i.pending_update_count > 50 || kini() - (i.last_error_date || 0) < 1200) await lapor(env, `⚠️ Bot PRO: ${i.pending_update_count} mesej tersangkut. ${i.last_error_message || ""}`, "webhook", 6 * 3600);

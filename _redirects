@@ -1,6 +1,6 @@
 # Pautan bio ikut platform. Letak ni dalam bio supaya jualan WhatsApp tunjuk asal pelawat.
 /t        /?dari=threads    302
-/ig       /?dari=instagram  302
+/ig       /geng?dari=instagram  302
 /tt       /?dari=tiktok     302
 # Versi senarai pautan (gaya Linktree)
 /l/t      /links?dari=threads    302

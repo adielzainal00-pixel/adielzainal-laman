@@ -30,7 +30,7 @@ const SIRI_VIDEO = { claude: ["C"], autopilot: ["C", "H"], terusjalan: ["C", "H"
 const PRODUK_LAIN = { claude: { nama: "Claude Untuk Pemula", fail: [] }, autopilot: { nama: "Pakej Bisnes Autopilot", fail: [] } };
 
 // Kit (borang BCL 23113; lama RM3, baru siap pakai RM10): pembeli ebook dapat semua kit ini percuma. Kit baru: tambah id di sini juga.
-const KIT_SEMUA = ["projek", "plan", "bijak", "opus", "setup", "agent", "belajar", "creator", "repo", "motion", "loop", "cheat", "edit", "mula", "percuma", "bot", "mcp", "video", "cari", "iklan", "mahal", "animasi", "phone", "studio", "website", "preset", "rumah", "duet", "wan", "ads", "sijil", "widget", "build", "2027", "kartun"];
+const KIT_SEMUA = ["whatsapp", "projek", "plan", "bijak", "opus", "setup", "agent", "belajar", "creator", "repo", "motion", "loop", "cheat", "edit", "mula", "percuma", "bot", "mcp", "video", "cari", "iklan", "mahal", "animasi", "phone", "studio", "website", "preset", "rumah", "duet", "wan", "ads", "sijil", "widget", "build", "2027", "kartun"];
 // Combo RM20 (item BCL "Kit COMBO", Adiel 26 Dis 2026) = 31 kit lama ini sahaja. Senarai ditutup: jangan tambah kit RM10 di sini.
 const KIT_COMBO = ["setup", "agent", "belajar", "creator", "repo", "motion", "loop", "cheat", "edit", "mula", "percuma", "bot", "mcp", "video", "cari", "iklan", "mahal", "animasi", "phone", "studio", "website", "preset", "rumah", "duet", "wan", "ads", "sijil", "widget", "build", "2027", "kartun"];
 const PRODUK_EBOOK = ["claude", "autopilot", "terusjalan"];
@@ -424,7 +424,7 @@ function json(obj, status = 200) {
 }
 const kepalaHtml = (tajuk) => `<!doctype html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${tajuk} | Adiel Zainal</title><link rel="stylesheet" href="/kecil.css?v=9"></head><body><main class="bingkai">`;
 function tiada() {
-  const html = kepalaHtml("Halaman tiada") + `<div class="kepala"><a href="/">Adiel Zainal</a><span>404</span></div><h1>Halaman ini tiada.</h1><p class="lead">Pautan mungkin tersalah taip atau sudah ditukar. Cari dari sini:</p><p><a class="btn" href="/pakej">Lihat 4 pakej servis</a></p><p><a class="btn garis" href="/kit">Semua kit RM3</a></p><p><a class="btn garis" href="${WA}" target="_blank" rel="noopener">Tanya di WhatsApp</a></p></main></body></html>`;
+  const html = kepalaHtml("Halaman tiada") + `<div class="kepala"><a href="/">Adiel Zainal</a><span>404</span></div><h1>Halaman ini tiada.</h1><p class="lead">Pautan mungkin tersalah taip atau sudah ditukar. Cari dari sini:</p><p><a class="btn" href="/pakej">Lihat 4 pakej servis</a></p><p><a class="btn garis" href="/kit">Lihat semua kit</a></p><p><a class="btn garis" href="${WA}" target="_blank" rel="noopener">Tanya di WhatsApp</a></p></main></body></html>`;
   return new Response(html, { status: 404, headers: { "Cache-Control": "no-store", "Content-Type": "text/html; charset=utf-8" } });
 }
 function halaman(mesej, status) {

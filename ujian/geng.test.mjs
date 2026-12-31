@@ -131,7 +131,7 @@ test("kuantiti 2 = 60 hari; PRO bersama kit RM10", () => {
   assert.equal(G.dariBCL({ items: [{ item: "Kit BIJAK" }, { item: "Kit PRO · Geng AI Adiel PRO (1 bulan)" }] }).hari, 30); assert.equal(G.dariBCL({ items: [{ item: "Kit REPO" }] }), null);
 });
 test("cron terhenti 6 hari: ahli tetap diberi peringatan dan 24 jam", async () => {
-  const w = await sedia(); await aliMasuk(w); w.t = myt("2027-03-03T10:00:00"); await w.cron(); assert.ok(w.ahli.has(10)); assert.equal(w.kepada(10, /Sambung dalam masa 2 hari/).length, 1);
+  const w = await sedia(); await aliMasuk(w); w.t = myt("2027-03-03T10:00:00"); await w.cron(); assert.ok(w.ahli.has(10)); assert.equal(w.kepada(10, /Dalam 2 hari lagi anda keluar/).length, 1);
   w.t += 20 * 3600; await w.cron(); assert.ok(w.ahli.has(10)); w.t += 5 * 3600; await w.cron(); assert.ok(!w.ahli.has(10));
 });
 test("tiada mesej antara 9 malam dan 9 pagi", async () => {

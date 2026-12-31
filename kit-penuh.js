@@ -51,7 +51,7 @@
     var w = el("div", "geng pro"), T = {
       baru: ["Satu langkah lagi untuk masuk group PRO", "Pas anda sah sehingga " + g.tamat + ".", "Buka Telegram →", g.pautan],
       aktif: ["Pas PRO anda aktif", "Sah sehingga " + g.tamat + ". Kit asas anda ada di bawah.", "Buka Telegram →", g.pautan],
-      tamat: ["Pas PRO anda sudah tamat", "Kit asas di bawah kekal milik anda. Mahu ikut kelas Jumaat semula?", "Sambung RM49 →", "/sambung"],
+      tamat: ["Pas PRO anda sudah tamat", "Kit asas di bawah kekal milik anda. Kelas Jumaat kini percuma dalam group Geng AI Adiel.", "Masuk percuma →", "/kelas"],
       batal: ["Pas PRO ini telah ditutup", "Kalau ini satu kesilapan, mesej saya dengan no. pesanan anda.", "WhatsApp →", "https://wa.me/601128209209"]
     }[g.pas];
     if (!T) return;

@@ -133,8 +133,9 @@
    Kit baru (siap pakai): tambah item "Kit <KUNCI>" RM10 dalam borang BCL 23113 (slug kit), salin ID item ke medan item, dan letak harga: 10.
    Tanpa medan harga = kit asas RM3. PRO.item = 0 bermaksud belum dijual. */
 // Geng AI Adiel PRO ganti combo RM20 (Adiel, 26 Dis 2026). id "combo" kekal supaya /combo lama tetap jalan.
+// DITUTUP 1 Jan 2027: kelas Jumaat jadi percuma (Adiel, pelan 30 Dis 2026). item: 0 menyorok semua tawaran PRO. Undur: item: 58085 dan hidupkan item itu di BCL.
 // Item BCL 58085 "Kit PRO · Geng AI Adiel PRO (1 bulan)", dihidupkan 26 Dis 2026. Undur: kembalikan COMBO item 57569 RM20. Kit siap pakai RM10 dan kit baru TIDAK termasuk dalam PRO.
-var PRO = { id: "geng", kunci: "PRO", item: 58085, harga: 49, tajuk: "Geng AI Adiel PRO",
+var PRO = { id: "geng", kunci: "PRO", item: 0, harga: 49, tajuk: "Geng AI Adiel PRO",
   terang: "Masuk hari ini, 31 kit asas terus jadi milik anda. Lepas itu kita belajar bersama secara live, setiap Jumaat 9.00 malam. Tersangkut? Tanya dalam group PRO. Terlepas kelas? Ada rakaman dan nota. Kelas pertama 8 Januari 2027, dan 30 hari anda bermula pada tarikh itu jika anda masuk awal. Kit siap pakai RM10 dibeli asing." };
 var GENG_PERCUMA = "/kelas";
 var BORANG_KIT = "https://sassoneworldwide.bcl.my/form/kit";
@@ -220,6 +221,7 @@ var KIT = [
   var k = "";
   try { k = (new URLSearchParams(location.search).get("k") || location.hash.slice(1) || "").toLowerCase(); } catch (e) {}
   if (k === "combo") k = "geng";
+  if (k === "geng" && !PRO.item) { location.replace("/geng"); return; }
   try { sessionStorage.setItem("dari", "Threads"); } catch (e) {}
   // Senarai: setiap kad ke skrin satu kit (kit?k=<id>), sama macam pautan /<keyword>.
   var harga = function (x) { return x.harga || 3; };
@@ -228,7 +230,7 @@ var KIT = [
   var dapatPro = '<span class="dapat"><span>🎁 <span>Combo 31 kit asas</span></span><span>🔴 <span>Kelas live setiap Jumaat</span></span></span>';
   var baris = function (href, cls, t, s, h) { return '<a class="' + cls + '" href="' + href + '"><span><b>' + t + '</b>' + s + '</span><strong>' + h + '</strong></a>'; };
   document.getElementById("harga-kit").innerHTML =
-    baris("kit?k=geng", "pilihan", "Geng AI Adiel PRO", dapatPro, "RM49<small>sebulan</small>") +
+    (PRO.item ? baris("kit?k=geng", "pilihan", "Geng AI Adiel PRO", dapatPro, "RM49<small>sebulan</small>") : "") +
     (siap.length ? baris("#kit-siap", "", "Kit siap pakai", "Fail siap, terus guna", "RM10") : "") +
     baris("#kit-asas", "", "Kit asas", "Pilih satu atau lebih", "RM3");
   var kad = function (x) {
@@ -244,12 +246,12 @@ var KIT = [
   try { simpan = JSON.parse(localStorage.getItem("pembeli_kit") || "{}"); } catch (e) {}
   // Datang dari /<keyword>: satu skrin untuk kit itu, borang terus terbuka dan terisi, boleh tambah kit lain.
   var utama = null;
-  KIT.concat([PRO]).forEach(function (x) { if (x.id === k) utama = x; });
+  KIT.concat(PRO.item ? [PRO] : []).forEach(function (x) { if (x.id === k) utama = x; });
   if (utama) {
     document.body.classList.add("satu");
     var sasar = document.getElementById(utama.id);
     var lain = (utama === PRO ? siap : KIT).filter(function (x) { return x.id !== utama.id; });
-    var tambahPro = utama !== PRO && harga(utama) !== 3;   // kit siap pakai RM10
+    var tambahPro = PRO.item && utama !== PRO && harga(utama) !== 3;   // kit siap pakai RM10
     var f = document.createElement("form");
     f.className = "beli-kit";
     f.innerHTML =
@@ -269,7 +271,7 @@ var KIT = [
           '<p class="cara-bayar">Pembeli ebook: kit ini percuma. <a href="/kit-penuh?k=' + esc(utama.id) + '">Buka dengan no. pesanan</a></p>');
     sasar.appendChild(f);
     // Kit asas RM3 sudah termasuk dalam PRO: tawarkan PRO sebagai ganti, bukan tambahan.
-    if (harga(utama) === 3) {
+    if (PRO.item && harga(utama) === 3) {
       var tawar = document.createElement("div");
       tawar.className = "harga-kit pro-satu";
       tawar.innerHTML = baris("kit?k=geng", "", "Geng AI Adiel PRO", dapatPro + "Termasuk kit " + esc(utama.kunci) + " ini", "RM" + PRO.harga + "<small>sebulan</small>");

@@ -15,7 +15,6 @@ const TANGGUH = 2 * HARI;          // selepas tamat, sebelum dikeluarkan
 const MYT = 8 * 3600;
 const INGAT = 3 * HARI + 15 * 3600;   // tamat 11:59 malam, jadi peringatan keluar 9 pagi, 3 hari sebelum tarikh itu
 const LAMAN = "https://adielzainal.com";
-const SAMBUNG = LAMAN + "/sambung";
 const WA = "https://wa.me/601128209209";
 const LARIAN = 4;                  // ahli setiap langkah, setiap larian cron: had 50 query D1 dan 50 fetch satu larian. Bakinya 10 minit kemudian.
 const JENIS = ["message", "chat_join_request", "chat_member", "my_chat_member"];
@@ -188,16 +187,17 @@ export async function untukPembeli(env, pesanan, rek) {
 const TEKS = {
   masuk: (t) => `Selamat datang ke Geng AI Adiel PRO 🎉\n\nPas anda sah sehingga ${tarikh(t)}.\n\nTekan butang di bawah, kemudian tekan "Request to Join". Saya terus luluskan.\n\n🔴 Kelas live setiap Jumaat, 9.00 malam. Kelas pertama: 8 Januari 2027.`,
   sambung: (t) => `Terima kasih, pas anda disambung ✅\n\nSah sehingga ${tarikh(t)}.`,
-  status: (t) => `Pas PRO anda sah sehingga ${tarikh(t)}.\n\nMahu sambung? Bayar bila-bila masa. Baki hari anda tidak hilang.`,
-  tamat: "Pas PRO anda sudah tamat.\n\n31 kit asas kekal milik anda, dan group percuma masih terbuka. Mahu masuk semula? Tekan butang di bawah.",
+  status: (t) => `Pas PRO anda sah sehingga ${tarikh(t)}.`,
+  tamat: "Pas PRO anda sudah tamat.\n\n31 kit asas kekal milik anda, dan kelas Jumaat kini percuma dalam group Geng AI Adiel. Tekan butang di bawah.",
   tiada: "Hai! Saya penjaga pintu Geng AI Adiel PRO.\n\nSaya belum jumpa pas untuk akaun Telegram ini. Kalau anda sudah bayar, buka semula halaman kit dalam e-mel anda dan tekan butang Telegram di situ.",
   dipakai: "Pas ini sudah digunakan oleh akaun Telegram lain. Satu bayaran untuk satu akaun.\n\nTukar nombor atau akaun? Mesej Adiel dengan no. pesanan anda.",
   batal: "Pas PRO ini telah ditutup. Kalau ini satu kesilapan, mesej Adiel dengan no. pesanan anda.",
-  h3: (t) => `Pas PRO anda tamat pada ${tarikh(t)}, lagi ${Math.max(1, Math.floor((t - kini()) / HARI))} hari.\n\nMahu terus ikut kelas Jumaat? Sambung RM49 untuk 30 hari lagi. Baki hari anda tidak hilang.\n\nTidak mahu sambung? Tidak perlu buat apa-apa. Tiada potongan automatik.`,
-  h0: (t) => `Pas PRO anda tamat pada ${tarikh(t)}.\n\nSambung dalam masa 2 hari untuk kekal dalam group. Selepas itu, anda keluar dari group PRO sahaja. 31 kit asas dan group percuma tetap ada.`,
-  keluar: "Tempoh PRO anda sudah tamat, jadi anda telah keluar dari group PRO.\n\n31 kit asas kekal milik anda, dan group percuma masih terbuka. Terima kasih kerana belajar bersama saya.\n\nMahu masuk semula? Bila-bila masa.",
+  h3: (t) => `Pas PRO anda tamat pada ${tarikh(t)}, lagi ${Math.max(1, Math.floor((t - kini()) / HARI))} hari.\n\nKelas Jumaat kini percuma dalam group Geng AI Adiel, jadi tidak perlu bayar lagi. Tekan butang di bawah untuk masuk.`,
+  h0: (t) => `Pas PRO anda tamat pada ${tarikh(t)}.\n\nDalam 2 hari lagi anda keluar dari group PRO sahaja. 31 kit asas kekal milik anda, dan kelas Jumaat kini percuma dalam group Geng AI Adiel.`,
+  keluar: "Tempoh PRO anda sudah tamat, jadi anda telah keluar dari group PRO.\n\n31 kit asas kekal milik anda, dan kelas Jumaat kini percuma dalam group Geng AI Adiel. Terima kasih kerana belajar bersama saya.",
 };
-const B_SAMBUNG = ["Sambung RM49", SAMBUNG], B_MASUK_PRO = ["Masuk PRO · RM49", SAMBUNG], B_PERCUMA = ["Group percuma", LAMAN + "/kelas"], B_WA = ["Mesej Adiel di WhatsApp", WA];
+// PRO ditutup 1 Jan 2027: butang Sambung/Masuk PRO dibuang, kelas Jumaat percuma dalam group biasa.
+const B_PERCUMA = ["Group percuma", LAMAN + "/kelas"], B_WA = ["Mesej Adiel di WhatsApp", WA];
 
 export async function hook(req, env) {
   const tolak = new Response("Tiada", { status: 404 });
@@ -244,14 +244,14 @@ async function peribadi(env, m) {
       return dm(env, id, b ? `Ujian berjaya ✅ Pas ${b.pesanan} (${b.nama}) sah sehingga ${tarikh(kiraTamat([b]))}. Pas ini TIDAK diikat pada akaun anda.` : TEKS.tiada);
     }
     const r = /^[a-f0-9]{32}$/.test(kod) ? await tuntut(env, kod, id, namaTg(m.from)) : { hasil: "tiada" };
-    if (r.hasil !== "ok") return dm(env, id, TEKS[r.hasil], r.hasil === "tiada" ? butang(B_MASUK_PRO, B_WA) : butang(B_WA));
+    if (r.hasil !== "ok") return dm(env, id, TEKS[r.hasil], r.hasil === "tiada" ? butang(B_WA) : butang(B_WA));
     const a = await cariAhli(env, id);
     if (!sah(a)) {   // START selepas tempoh habis: jangan ingatkan atau "keluarkan" orang yang memang tak di dalam
       if (!a.dalam) await q(env, "UPDATE ahli SET ingat3=tamat, ingat0=tamat, dikeluarkan=? WHERE tg_id=?", kini(), id).run();
-      return dm(env, id, TEKS.tamat, butang(B_MASUK_PRO, B_PERCUMA));
+      return dm(env, id, TEKS.tamat, butang(B_PERCUMA));
     }
     if (a.dalam && !(await masihDalam(env, id))) a.dalam = 0;
-    if (a.dalam) return dm(env, id, r.baru ? TEKS.sambung(a.tamat) : TEKS.status(a.tamat), r.baru ? null : butang(B_SAMBUNG));
+    if (a.dalam) return dm(env, id, r.baru ? TEKS.sambung(a.tamat) : TEKS.status(a.tamat), r.baru ? null : butang(B_PERCUMA));
     const g = await ambil(env, "kumpulan");
     if (g) await tg(env, "approveChatJoinRequest", { chat_id: Number(g), user_id: id }).catch(() => {});
     const p = await pautanMasuk(env);
@@ -260,10 +260,10 @@ async function peribadi(env, m) {
   }
   if (String(id) === (await ambil(env, "pemilik")) && cmd !== "/status") return pemilik(env, id, cmd, lagi);
   const a = await cariAhli(env, id);
-  if (!a) return dm(env, id, TEKS.tiada, butang(B_MASUK_PRO, B_PERCUMA, B_WA));
-  if (!sah(a)) return dm(env, id, TEKS.tamat, butang(B_MASUK_PRO, B_PERCUMA));
+  if (!a) return dm(env, id, TEKS.tiada, butang(B_PERCUMA, B_WA));
+  if (!sah(a)) return dm(env, id, TEKS.tamat, butang(B_PERCUMA));
   const p = a.dalam ? "" : await pautanMasuk(env);
-  return dm(env, id, TEKS.status(a.tamat), p ? butang(["Masuk group PRO", p], B_SAMBUNG) : butang(B_SAMBUNG));
+  return dm(env, id, TEKS.status(a.tamat), p ? butang(["Masuk group PRO", p], B_PERCUMA) : butang(B_PERCUMA));
 }
 
 // Rekod "dalam" boleh ketinggalan kalau kemas kini keluar dan masuk sampai terbalik.
@@ -362,7 +362,7 @@ async function mintaMasuk(env, r) {
     if (e.kod !== 400) throw e;
     if (!/already|requester_missing/i.test(e.message)) await lapor(env, `⚠️ Tak dapat jawab permintaan masuk ${boleh ? baris(a) : namaTg(r.from)}: ${e.message}`, "minta-" + r.from.id, HARI);
   }
-  if (!boleh) await dm(env, r.user_chat_id || r.from.id, a ? TEKS.tamat : TEKS.tiada, butang(B_MASUK_PRO, B_PERCUMA, B_WA));
+  if (!boleh) await dm(env, r.user_chat_id || r.from.id, a ? TEKS.tamat : TEKS.tiada, butang(B_PERCUMA, B_WA));
 }
 
 const didalam = (x) => ["creator", "administrator", "member"].includes(x.status) || (x.status === "restricted" && x.is_member);
@@ -382,7 +382,7 @@ async function ahliBerubah(env, c) {
   }
   if (sah(a)) { await q(env, "UPDATE ahli SET dalam=1, dikeluarkan=NULL WHERE tg_id=?", u.id).run(); return; }
   await buang(env, c.chat.id, u.id);
-  await dm(env, u.id, TEKS.tiada, butang(B_MASUK_PRO, B_PERCUMA, B_WA));
+  await dm(env, u.id, TEKS.tiada, butang(B_PERCUMA, B_WA));
   await lapor(env, `${namaTg(u)} masuk group PRO tanpa pas, jadi saya keluarkan.`);
 }
 async function buang(env, chat, id) {
@@ -506,7 +506,7 @@ async function ingatkan(env) {
   for (const a of await semua(env, "SELECT * FROM ahli WHERE tamat>0 AND tamat-?<? AND ingat0<>tamat AND (tamat-?<? OR ingat3<>tamat) ORDER BY tamat LIMIT ?", t, INGAT, t, HARI, LARIAN)) {
     if (await padanBayaran(env, a)) continue;
     const akhir = a.tamat - t < HARI;
-    const sampai = await dm(env, a.tg_id, (akhir ? TEKS.h0 : TEKS.h3)(a.tamat), butang(B_SAMBUNG));
+    const sampai = await dm(env, a.tg_id, (akhir ? TEKS.h0 : TEKS.h3)(a.tamat), butang(B_PERCUMA));
     await q(env, akhir ? "UPDATE ahli SET ingat3=tamat, ingat0=tamat, ingat0_masa=? WHERE tg_id=?" : "UPDATE ahli SET ingat3=tamat WHERE ?>0 AND tg_id=?", t, a.tg_id).run();
     if (!sampai) await lapor(env, `${baris(a)} sekat bot, jadi peringatan tak sampai. Kalau perlu, mesej sendiri.`, "sekat-" + a.tg_id, 5 * HARI);
   }
@@ -528,7 +528,7 @@ async function keluarkanTamat(env) {
     catch (e) {
       { await lapor(env, `⚠️ Tak dapat keluarkan ${baris(a)}: ${e.message}`, "buang-" + a.tg_id, HARI); continue; }
     }
-    await dm(env, a.tg_id, a.tamat ? TEKS.keluar : TEKS.batal, a.tamat ? butang(B_MASUK_PRO, B_PERCUMA) : butang(B_WA));   // gagal sementara: larian seterusnya hantar semula
+    await dm(env, a.tg_id, a.tamat ? TEKS.keluar : TEKS.batal, a.tamat ? butang(B_PERCUMA) : butang(B_WA));   // gagal sementara: larian seterusnya hantar semula
     await q(env, "UPDATE ahli SET dalam=0, dikeluarkan=? WHERE tg_id=?", t, a.tg_id).run();
     await lapor(env, `Keluar dari PRO: ${baris(a)}`);
   }

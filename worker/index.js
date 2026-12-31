@@ -11,6 +11,7 @@
 import DATA from "./produk.json";
 import VIDEO from "./video.json";
 import { berkala, dariBCL, hook, untukPembeli } from "./geng.js";
+import { pilihanKombo, simpanKombo, hadPilih } from "./kombo.js";
 import { ambilHadiah } from "./hadiah.js";
 
 const HAD = 5;                    // muat turun setiap fail, setiap pesanan
@@ -33,6 +34,8 @@ const PRODUK_LAIN = { claude: { nama: "Claude Untuk Pemula", fail: [] }, autopil
 const KIT_SEMUA = ["laju", "whatsapp", "projek", "plan", "bijak", "opus", "setup", "agent", "belajar", "creator", "repo", "motion", "loop", "cheat", "edit", "mula", "percuma", "bot", "mcp", "video", "cari", "iklan", "mahal", "animasi", "phone", "studio", "website", "preset", "rumah", "duet", "wan", "ads", "sijil", "widget", "build", "2027", "kartun"];
 // Combo RM20 (item BCL "Kit COMBO", Adiel 26 Dis 2026) = 31 kit lama ini sahaja. Senarai ditutup: jangan tambah kit RM10 di sini.
 const KIT_COMBO = ["setup", "agent", "belajar", "creator", "repo", "motion", "loop", "cheat", "edit", "mula", "percuma", "bot", "mcp", "video", "cari", "iklan", "mahal", "animasi", "phone", "studio", "website", "preset", "rumah", "duet", "wan", "ads", "sijil", "widget", "build", "2027", "kartun"];
+// Kit siap pakai RM10: pilihan dalam Kombo RM39 (worker/kombo.js). Kit baru dalam KIT_SEMUA masuk sendiri ke sini.
+const KIT_SIAP = KIT_SEMUA.filter((k) => !KIT_COMBO.includes(k));
 const PRODUK_EBOOK = ["claude", "autopilot", "terusjalan"];
 // Bonus 50 pembeli terawal Pakej Terus Jalan (12.12, Adiel 11 Dis 2026): fail dengan "bonus50" dalam produk.json.
 // Slot dikira ikut pesanan pertama yang membuka halaman akses; pesanan yang sudah dapat slot kekal dapat.
@@ -179,6 +182,21 @@ async function kitBerbayar(req, env, ctx) {
   if (semak.ralat) return semak.ralat;
   const ebook = semak.rek.produk.some((p) => PRODUK_EBOOK.includes(p));
   const dibeli = ebook ? KIT_SEMUA : semak.rek.produk.filter((p) => p.startsWith("kit-")).map((p) => p.slice(4));
+  let kombo;
+  if (!ebook && semak.rek.produk.includes("kombo5")) {
+    const boleh = KIT_SIAP.filter((k) => !dibeli.includes(k));
+    let lima = await pilihanKombo(env, pesanan);
+    if (!lima && b.pilihan !== undefined) {
+      lima = await simpanKombo(env, pesanan, b.pilihan, boleh);
+      if (!lima) return json({ ok: false, ralat: "pilihan" }, 400);
+    }
+    if (lima) dibeli.unshift(...lima.filter((k) => !dibeli.includes(k)));
+    else {
+      const senarai = [];
+      for (const k of boleh) { const x = await env.PRODUK.get("kit/" + k + ".json", "json"); if (x) senarai.push({ id: k, tajuk: x.tajuk || "" }); }
+      kombo = { had: hadPilih(boleh), senarai };
+    }
+  }
   const pilih = id && dibeli.includes(id) ? [id] : dibeli;
   const kits = [];
   for (const k of pilih) {
@@ -189,7 +207,7 @@ async function kitBerbayar(req, env, ctx) {
   ctx.waitUntil(catatLog(env, "logkit:" + pesanan, { k: kits.map((x) => x.id).join(","), ip: req.headers.get("CF-Connecting-IP") || "" }));
   // Ahli PRO: pas satu akaun Telegram (worker/geng.js). Bot belum dipasang = pautan group dalam KV PRODUK "geng/pro".
   const geng = semak.rek.produk.includes("geng") ? await untukPembeli(env, pesanan, semak.rek) : { pro: false };
-  return json({ ok: true, nama: semak.rek.nama, bonus: ebook, geng, kit: kits[0].kit, kits });
+  return json({ ok: true, nama: semak.rek.nama, bonus: ebook, geng, kombo, kit: kits[0].kit, kits });
 }
 
 // ---------- POST /api/hadiah ----------
@@ -257,6 +275,11 @@ function kenalProduk(d, m, env) {
   }
   // kit berbayar: nama ITEM "Kit <KATA KUNCI>" sahaja (tajuk borang "Kit Keyword ..." bukan kit), dan hanya kit yang wujud
   const itemTeks = (m.items || []).map((i) => String(i && i.item || "")).join(" ").toLowerCase();
+  // Kombo RM39: 31 kit asas terus dibuka; 5 kit siap pakai ikut pilihan pembeli (kitBerbayar).
+  if (/\bkit kombo5\b/.test(itemTeks)) {
+    out.push("kombo5");
+    for (const id of KIT_COMBO) out.push("kit-" + id);
+  }
   for (const x of itemTeks.matchAll(/\bkit\s+([a-z0-9-]{2,30})\b/g)) {
     const ids = x[1] === "combo" ? KIT_COMBO : KIT_SEMUA.includes(x[1]) ? [x[1]] : [];
     for (const id of ids) if (!out.includes("kit-" + id)) out.push("kit-" + id);

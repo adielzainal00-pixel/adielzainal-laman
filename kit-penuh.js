@@ -16,6 +16,7 @@
     disekat: "Akses untuk pesanan ini telah ditutup. Mesej saya jika ini satu kesilapan.",
     belum_aktif: "Kit ini sedang disediakan. Cuba lagi sebentar, atau mesej saya dengan no. pesanan anda.",
     terlalu_kerap: "Terlalu banyak cubaan. Tunggu 1 minit, kemudian cuba lagi.",
+    pilihan: "Pilihan kit tidak lengkap. Pilih semula, kemudian cuba lagi.",
     sistem: "Sistem tak dapat semak pesanan sekarang. Cuba lagi dalam beberapa minit."
   };
   if (kit && !/^[a-z0-9-]{2,30}$/.test(kit)) kit = "";
@@ -29,6 +30,7 @@
 
   function papar(j) {
     isi.textContent = "";
+    if (j.kombo) paparPilih(j.kombo);
     paparGeng(j.geng || {});
     var senarai = j.kits && j.kits.length ? j.kits.map(function (x) { return x.kit; }) : [j.kit || {}];
     senarai.forEach(function (k, i) { if (i) isi.appendChild(el("hr", "")); paparSatu(k); });
@@ -36,12 +38,46 @@
     isi.hidden = false;
   }
 
+  // Kombo RM39: sahkan 5 kit siap pakai, sekali sahaja. Pilihan sebelum bayar (kit.html) terus ditanda.
+  function paparPilih(c) {
+    var w = el("form", "geng"), lama = [];
+    try { lama = JSON.parse(localStorage.getItem("pilihan_kombo") || "[]"); } catch (e) {}
+    if (!Array.isArray(lama)) lama = [];
+    lama = lama.filter(function (id) { return c.senarai.some(function (x) { return x.id === id; }); }).slice(0, c.had);
+    w.appendChild(el("b", "", "Satu langkah lagi: sahkan " + c.had + " kit pilihan anda"));
+    w.appendChild(el("p", "", "Selepas disahkan, pilihan tidak boleh ditukar. 31 kit asas anda sudah dibuka di bawah."));
+    c.senarai.forEach(function (x) {
+      var l = el("label", "pilih"), i = el("input", ""), t = el("span", "");
+      i.type = "checkbox"; i.value = x.id; i.checked = lama.indexOf(x.id) >= 0;
+      t.appendChild(el("b", "", x.id.toUpperCase())); t.appendChild(document.createTextNode(" " + x.tajuk));
+      l.appendChild(i); l.appendChild(t); w.appendChild(l);
+    });
+    var bt = el("button", "btn", ""), r = el("p", "ralat", ""); bt.type = "submit"; r.setAttribute("role", "alert");
+    w.appendChild(bt); w.appendChild(r);
+    var tanda = function () { return Array.prototype.filter.call(w.querySelectorAll("input"), function (i) { return i.checked; }); };
+    var kira = function () {
+      var n = tanda().length;
+      Array.prototype.forEach.call(w.querySelectorAll("input"), function (i) { i.disabled = n >= c.had && !i.checked; });
+      bt.disabled = n !== c.had; bt.textContent = n < c.had ? "Pilih " + (c.had - n) + " kit lagi" : "Sahkan dan buka kit";
+    };
+    w.addEventListener("change", kira); kira();
+    w.addEventListener("submit", function (ev) {
+      ev.preventDefault(); bt.disabled = true; r.textContent = "";
+      minta({ kit: "", pesanan: f.pesanan.value, emel: f.emel.value, pilihan: tanda().map(function (i) { return i.value; }) }).then(function (j) {
+        if (!j.ok) { r.textContent = RALAT[j.ralat] || RALAT.sistem; bt.disabled = false; return; }
+        try { localStorage.removeItem("pilihan_kombo"); } catch (e) {}
+        papar(j); window.scrollTo(0, 0);
+      }).catch(function () { r.textContent = RALAT.sistem; bt.disabled = false; });
+    });
+    isi.appendChild(w);
+  }
+
   // Selepas bayar: ahli PRO dapat pautan group PRO, pembeli kit lain diajak masuk group percuma.
   function paparGeng(g) {
     if (g.pas) return paparPas(g);
     var w = el("div", "geng" + (g.pro ? " pro" : "")), sah = /^https:\/\/t\.me\//.test(g.pautan || "");
-    w.appendChild(el("b", "", g.pro ? "Selamat datang ke Geng AI Adiel PRO" : "Tersangkut? Tanya dalam Geng AI Adiel"));
-    w.appendChild(el("p", "", g.pro ? (sah ? "Masuk group PRO dahulu. Kit asas anda ada di bawah." : "Mesej saya di WhatsApp 011-2820 9209 dengan no. pesanan untuk masuk group. Kit asas anda ada di bawah.") : "Group Telegram percuma. Satu prompt siap guna setiap Selasa, mulai 5 Januari."));
+    w.appendChild(el("b", "", g.pro ? "Selamat datang ke Geng AI Adiel PRO" : "Kit anda dah sedia. Jom sertai Geng AI Adiel, percuma"));
+    w.appendChild(el("p", "", g.pro ? (sah ? "Masuk group PRO dahulu. Kit asas anda ada di bawah." : "Mesej saya di WhatsApp 011-2820 9209 dengan no. pesanan untuk masuk group. Kit asas anda ada di bawah.") : "Setiap Jumaat, 9.00 malam, kita belajar guna AI bersama-sama di Telegram, mulai 8 Januari."));
     if (!g.pro || sah) { var a = el("a", "btn", g.pro ? "Masuk group PRO →" : "Masuk percuma →"); a.href = g.pro ? g.pautan : "/kelas"; a.target = "_blank"; a.rel = "noopener"; w.appendChild(a); }
     isi.appendChild(w);
   }
@@ -67,17 +103,17 @@
     isi.appendChild(w);
   }
 
+  function minta(badan) {
+    return fetch("/api/kit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(badan) }).then(function (r) { return r.json(); });
+  }
+
   var cubaan = 0, jadual = 0;
   function hantar() {
     clearTimeout(jadual);   // pembeli tekan butang semasa menunggu: jangan hantar dua kali
     mesej.textContent = "";
     butang.disabled = true;
     tunggu.hidden = false;
-    fetch("/api/kit", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ kit: kit, pesanan: f.pesanan.value, emel: f.emel.value })
-    }).then(function (r) { return r.json(); }).then(function (j) {
+    minta({ kit: kit, pesanan: f.pesanan.value, emel: f.emel.value }).then(function (j) {
       if (!j.ok) {
         mesej.textContent = RALAT[j.ralat] || RALAT.sistem;
         // Baru pulang dari BCL: bayaran mungkin belum direkod. Cuba semula sendiri (3 kali, 20 saat).

@@ -21,8 +21,8 @@ function sedia(items, m = {}) {
   s.ids = (j) => j.kits.map((x) => x.id);
   return s;
 }
-test("belum pilih: 31 kit asas dibuka, 6 pilihan ditunjuk tanpa isi kit", async () => {
-  const j = await sedia(["Kit KOMBO5"]).buka(); assert.equal(j.kits.length, 31); assert.equal(j.kombo.had, 5); assert.deepEqual(j.kombo.senarai.map((x) => x.id), SIAP); assert.ok(!JSON.stringify(j.kombo).includes("RAHSIA"));
+test("belum pilih: 31 kit asas dibuka, 7 pilihan ditunjuk tanpa isi kit", async () => {
+  const j = await sedia(["Kit KOMBO5"]).buka(); assert.equal(j.kits.length, 31); assert.equal(j.kombo.had, 5); assert.deepEqual(j.kombo.senarai.map((x) => x.id), ["browser", ...SIAP]); assert.ok(!JSON.stringify(j.kombo).includes("RAHSIA"));
 });
 test("pilih 5: dapat 36 kit, dan kekal bila dibuka semula", async () => {
   const w = sedia(["Kit KOMBO5"]), j = await w.buka({ pilihan: LIMA }); assert.equal(j.kits.length, 36); assert.ok(!w.ids(j).includes("opus")); assert.equal(j.kombo, undefined);
@@ -48,4 +48,8 @@ test("e-mel salah: tiada akses", async () => { const j = await sedia(["Kit KOMBO
 test("pembeli lama kekal: COMBO RM20 dapat 31, satu kit dapat satu, tiada pilihan kombo", async () => {
   const a = await sedia(["Kit COMBO"]).buka(); assert.equal(a.kits.length, 31); assert.equal(a.kombo, undefined);
   const b = await sedia(["Kit LAJU"]).buka({ pilihan: LIMA }); assert.deepEqual(b.kits.map((x) => x.id), ["laju"]); assert.equal(b.kombo, undefined);
+});
+test("kit BROWSER: item RM10 buka browser sahaja, dan boleh dipilih dalam kombo", async () => {
+  const a = await sedia(["Kit BROWSER"]).buka(); assert.deepEqual(a.kits.map((x) => x.id), ["browser"]);
+  const w = sedia(["Kit KOMBO5"]); const j = await w.buka({ pilihan: ["browser", ...LIMA.slice(1)] }); assert.ok(w.ids(j).includes("browser")); assert.equal(j.kits.length, 36);
 });
